@@ -1,6 +1,6 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.14 · World and community  
+**Version:** 0.15 · World and community  
 **Status:** World and community prototype 0.5 implemented, with the creator's weather, moon and first townspeople and provisional numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
@@ -460,6 +460,11 @@ P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0
 | D-61 | A harvest-all-ready button exists for testing | Established by creator |
 | D-62 | Completing a request for a named NPC boosts friendship by how difficult the potion was to make. For now difficulty is the days each ingredient takes to fully grow, plus 1 if it needs processing | Established by creator |
 | D-63 | Town map: inn and tavern in the center surrounded by a market square; a group of four houses in the upper right; other houses and businesses scattered; a river with a bridge; a wooded area; roads through and out of town; Asher and Fran's farm near the herbalist's home with room to be a farm; a mill on the river; a mountain and mining area so water runs mountain, stream, mill, town; a cemetery; plus other design-doc places. Placeholder names and generic details for now | Established by creator |
+| D-64 | Not talking to a villager at least once a day decreases friendship by 1 for every day they are not spoken to | Established by creator |
+| D-65 | The journal clears each time the player sleeps | Established by creator |
+| D-66 | Talk with a neighbor prompts for which neighbor, with no separate People heading | Established by creator |
+| D-67 | Garden: choose the seed, then click a space to plant; click a plant to harvest | Established by creator |
+| D-68 | The family recipe book is its own page with dropdowns for ingredients and recipes; a known recipe with materials can be brewed the current way and from the book | Established by creator |
 | D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
 
 ## 11. Brainstorm inbox
@@ -580,3 +585,11 @@ The creator's decisions for this milestone are D-56 to D-60. This section record
 - **Town map (D-63):** drawn in Town as a diagram like the garden beds. Clicking a place shows its name, kind and one generic line. It does not change travel. Places from the creator's description: inn, tavern, market square, four houses, scattered houses and businesses, river, bridge, woods, roads west, east and south, the farm beside the herbalist's cottage, the mill, mountains and mining area, the stream flowing from the mountains through the mill to the town, and the cemetery. Places added from this document: hot springs, the Dust mill as the mill on the river with its still pond, the parents' retirement home, an eatery, the supplies seller, market stalls for food sellers and traveling traders, an empty storefront that could be bought later, the woodland path, and road notes for the smaller and larger settlements and the wilderness. Left off on purpose: the volcanic caverns, to avoid spoiling the Dimming mystery, and a mushroom habitat, which is still open (the woods note mentions full-moon mushrooms).
 - **Placeholders:** every place name and detail, the positions of the extra houses and businesses, and which direction the larger and smaller settlements lie.
 - **Method:** the map was drawn by hand as SVG from common village-map conventions. No outside map program or reference maps were used; the build environment's network access did not reach them.
+
+## 18. 0.5.2 — friendship decay and interface changes
+
+- **Decay (D-64):** on sleep, each villager not talked to that day loses 1 friendship. Stand-ins: friendship cannot go below 0, and fulfilling a request does not count as talking.
+- **Journal (D-65):** cleared on sleep; the wake-up line is the first entry of the new day. This supersedes the earlier 40-entry history.
+- **Talking (D-66):** one Town activity opens a prompt listing Asher, Fran and Mitzie with their friendship numbers. The anonymous "talk with a neighbor" chore from the foundation build is retired.
+- **Garden (D-67):** a seed row sits above the beds. Clicking an empty space plants the chosen seed, clicking a ready plant harvests it, and clicking any other plant shows its details and removal. Harvest all remains.
+- **Recipe book (D-68):** a side-panel button opens the book in the main panel. Recipes, Ingredients and Failed brews are collapsible. Each known recipe has a Brew button that uses the same rules as the kettle, so it needs the player to be home.

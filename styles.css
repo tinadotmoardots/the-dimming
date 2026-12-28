@@ -22,3 +22,9 @@
 .town-map .place:hover .building,.town-map .place:hover .square,.town-map .place:hover .cemetery,.town-map .place:hover .field,.town-map .place:hover .bridge{stroke:var(--focus)}
 .town-map .place.selected .building,.town-map .place.selected .square,.town-map .place.selected .cemetery,.town-map .place.selected .field,.town-map .place.selected .bridge,.town-map .place.selected .mountain,.town-map .place.selected .tree,.town-map .place.selected .mine{stroke:var(--accent);stroke-width:2}.town-map .place.selected .river,.town-map .place.selected .stream{stroke:#8fb7d8}.town-map .place.selected .map-label{fill:var(--accent)}
 .town-map .place:focus-visible .map-label{fill:var(--focus);text-decoration:underline}
+.seed-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.seed-row button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.talk-prompt{margin-top:2px}
+#book-toggle[aria-pressed=true]{border-color:var(--accent)}
+#main.book-open .scene,#main.book-open .main-content>*:not(#feedback):not(#book-page){display:none}
+.book-page details{border:1px solid var(--line);border-radius:7px;padding:10px 14px;margin-top:12px}.book-page details[open] summary{margin-bottom:8px}
+.book-page .book-recipe{display:grid;grid-template-columns:1fr minmax(170px,220px);gap:12px;align-items:center;margin-bottom:8px}.book-page .book-recipe .book-row{margin:0}

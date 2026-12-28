@@ -13,21 +13,24 @@
   function dispatch(action){const result=G.apply(state,action);if(!result.ok){feedback(result.message,true);return;}state=result.state;persist();render();feedback(result.message);}
   function element(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function button(text,cls,action,detail){const b=element('button',cls);b.type='button';b.append(element('span','',text));if(detail)b.append(element('span','cost',detail));b.addEventListener('click',()=>dispatch(action));return b;}
-  function travelButton(to,label,cls='secondary'){return button(label,cls,{type:'travel',to});}
+  function travelButton(to,label,cls='secondary'){const b=button(label,cls,{type:'travel',to});b.addEventListener('click',()=>{if(bookOpen){bookOpen=false;render();}});return b;}
   let selectedPlot=0, selectedPlant=Object.keys(G.PLANTS)[0];
   function checkedButton(text,action,detail){const b=button(text,'activity',action,detail),why=G.available(state,action);b.disabled=!!why;if(why)b.title=why;return b;}
   function renderGarden(){
     const panel=$('garden-panel');panel.hidden=state.location!=='garden';panel.replaceChildren();if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Garden beds'),element('span','muted',`${state.garden.plots.filter(Boolean).length} / ${state.garden.plots.length} occupied`));panel.append(heading);
     const reserve=element('div','garden-reserve'),line=element('div','garden-line');line.append(element('strong','','Dust reserve'),element('span','',`${state.garden.dust} / ${G.GARDEN.dustDays} days`));const meter=element('progress');meter.max=G.GARDEN.dustDays;meter.value=state.garden.dust;meter.setAttribute('aria-label','Dust reserve');reserve.append(line,meter,checkedButton('Replenish Dust',{type:'replenishDust'},'1 Dust · −5 energy'));if(state.inventory.growthTonic||state.garden.tonic)reserve.append(checkedButton('Pour growth tonic',{type:'usePotion',item:'growthTonic'},state.garden.tonic?'Applied today':`${state.inventory.growthTonic} held`));{const ready=G.readyPlots(state).length;reserve.append(checkedButton('Harvest all ready plants',{type:'harvestAll'},ready?`${ready} ready · −${G.GARDEN.harvestCost} energy each`:'None ready'));}reserve.append(element('span','muted',state.weather==='rain'?'Watered by rain':state.completed.includes('water')?'Watered today':'Needs water'));if(state.weather==='storm')reserve.append(element('span','muted',`Storm tonight · each plant has a ${Math.round(G.WEATHER.stormDamage*100)}% chance of being destroyed`));panel.append(reserve);
+    const seeds=element('div','seed-row');seeds.setAttribute('role','group');seeds.setAttribute('aria-label','Seeds');
+    for(const [id,p] of Object.entries(G.PLANTS)){const b=element('button','activity');b.type='button';b.setAttribute('aria-pressed',String(selectedPlant===id));b.append(element('span','',`${p.name} seeds`),element('span','cost',`${state.inventory[p.seed]} held · ${p.seasons.join(', ')}`));b.addEventListener('click',()=>{selectedPlant=id;renderGarden();});seeds.append(b);}
+    panel.append(seeds);
     const beds=element('div','garden-beds');for(let i=0;i<G.GARDEN.beds;i++){
       const bed=element('section','garden-bed');bed.append(element('h3','',`Bed ${i+1}`));const spaces=element('div','garden-spaces');
-      for(let j=0;j<G.GARDEN.spacesPerBed;j++){const index=i*G.GARDEN.spacesPerBed+j,plot=state.garden.plots[index],status=G.plotStatus(state,plot);const b=element('button',`plot ${status.toLowerCase().replaceAll(' ','-')}`);b.type='button';b.setAttribute('aria-pressed',String(selectedPlot===index));b.setAttribute('aria-label',`Bed ${i+1}, space ${j+1}: ${plot?G.PLANTS[plot.plant].name:'Empty'}, ${status}`);b.append(element('span','plot-number',String(j+1)),element('span','plot-name',plot?G.PLANTS[plot.plant].name:'Empty'),element('span','plot-status',plot&&status==='Growing'?`${plot.progress}/${G.PLANTS[plot.plant].days} days`:status));b.addEventListener('click',()=>{selectedPlot=index;renderGarden();});spaces.append(b);}
+      for(let j=0;j<G.GARDEN.spacesPerBed;j++){const index=i*G.GARDEN.spacesPerBed+j,plot=state.garden.plots[index],status=G.plotStatus(state,plot);const b=element('button',`plot ${status.toLowerCase().replaceAll(' ','-')}`);b.type='button';b.setAttribute('aria-pressed',String(selectedPlot===index));const does=!plot?`plant ${G.PLANTS[selectedPlant].name.toLowerCase()}`:status==='Ready'?'harvest':'show details';b.setAttribute('aria-label',`Bed ${i+1}, space ${j+1}: ${plot?G.PLANTS[plot.plant].name:'Empty'}, ${status}. Click to ${does}`);b.title=does[0].toUpperCase()+does.slice(1);b.append(element('span','plot-number',String(j+1)),element('span','plot-name',plot?G.PLANTS[plot.plant].name:'Empty'),element('span','plot-status',plot&&status==='Growing'?`${plot.progress}/${G.PLANTS[plot.plant].days} days`:status));b.addEventListener('click',()=>{selectedPlot=index;if(!plot)dispatch({type:'plant',plot:index,plant:selectedPlant});else if(status==='Ready')dispatch({type:'harvest',plot:index});else renderGarden();});spaces.append(b);}
       bed.append(spaces);beds.append(bed);
     }panel.append(beds);
-    const detail=element('div','plot-detail'),plot=state.garden.plots[selectedPlot];detail.append(element('h3','',`Bed ${Math.floor(selectedPlot/G.GARDEN.spacesPerBed)+1} · Space ${selectedPlot%G.GARDEN.spacesPerBed+1}`));
-    if(!plot){const select=element('select','seed-select');select.setAttribute('aria-label','Choose seeds');for(const [id,p] of Object.entries(G.PLANTS)){const opt=element('option','',`${p.name} (${state.inventory[p.seed]}) · ${p.seasons.join(', ')}`);opt.value=id;select.append(opt);}select.value=selectedPlant;select.addEventListener('change',()=>{selectedPlant=select.value;renderGarden();});detail.append(select);const action={type:'plant',plot:selectedPlot,plant:selectedPlant},why=G.available(state,action);detail.append(checkedButton('Plant',{...action},why||`−${G.GARDEN.plantCost} energy`));}
-    else{const p=G.PLANTS[plot.plant];detail.append(element('p','',`${p.name} · ${G.plotStatus(state,plot)}`),element('p','muted',`Growth ${plot.progress}/${p.days} · ${p.seasons.join(', ')} · ${p.harvest.part}${p.harvest.regrow?' (regrows)':' (whole plant)'}`));if(plot.neglect&&!plot.dead)detail.append(element('p','muted',`Neglect: ${plot.neglect}/${G.GARDEN.neglectLimit} days`));if(!plot.dead){const action={type:'harvest',plot:selectedPlot};detail.append(checkedButton(`Harvest ${p.harvest.part}`,action,G.available(state,action)||`−${G.GARDEN.harvestCost} energy`));}const remove={type:'removePlant',plot:selectedPlot};const clear=checkedButton(plot.dead?'Clear dead plant':'Remove plant',remove,`−${G.GARDEN.removeCost} energy`);if(!plot.dead){const confirmButton=element('button','secondary','Remove plant');confirmButton.type='button';confirmButton.disabled=!!G.available(state,remove);confirmButton.addEventListener('click',()=>{confirmButton.replaceWith(clear);clear.querySelector('span').textContent='Confirm removal';});detail.append(confirmButton);}else detail.append(clear);}
+    const plot=state.garden.plots[selectedPlot];if(!plot)return;
+    const detail=element('div','plot-detail');detail.append(element('h3','',`Bed ${Math.floor(selectedPlot/G.GARDEN.spacesPerBed)+1} · Space ${selectedPlot%G.GARDEN.spacesPerBed+1}`));
+    {const p=G.PLANTS[plot.plant];detail.append(element('p','',`${p.name} · ${G.plotStatus(state,plot)}`),element('p','muted',`Growth ${plot.progress}/${p.days} · ${p.seasons.join(', ')} · ${p.harvest.part}${p.harvest.regrow?' (regrows)':' (whole plant)'}`));if(plot.neglect&&!plot.dead)detail.append(element('p','muted',`Neglect: ${plot.neglect}/${G.GARDEN.neglectLimit} days`));if(!plot.dead){const action={type:'harvest',plot:selectedPlot};detail.append(checkedButton(`Harvest ${p.harvest.part}`,action,G.available(state,action)||`−${G.GARDEN.harvestCost} energy`));}const remove={type:'removePlant',plot:selectedPlot};const clear=checkedButton(plot.dead?'Clear dead plant':'Remove plant',remove,`−${G.GARDEN.removeCost} energy`);if(!plot.dead){const confirmButton=element('button','secondary','Remove plant');confirmButton.type='button';confirmButton.disabled=!!G.available(state,remove);confirmButton.addEventListener('click',()=>{confirmButton.replaceWith(clear);clear.querySelector('span').textContent='Confirm removal';});detail.append(confirmButton);}else detail.append(clear);}
     panel.append(detail);
   }
   const lower=id=>G.ITEMS[id].name.toLowerCase();
@@ -117,16 +120,15 @@
     panel.append(root);
     const p=G.PLACES[selectedPlace],detail=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',p.kind));detail.append(line,element('span','muted',p.detail));panel.append(detail);
   }
-  function renderPeople(){
-    const panel=$('people-panel');panel.hidden=state.location!=='town';panel.replaceChildren();if(panel.hidden)return;
-    const heading=element('div','section-heading');heading.append(element('h2','','People'));panel.append(heading);
-    const grid=element('div','workbench');
-    for(const [id,p] of Object.entries(G.PEOPLE)){
-      const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',`Friendship ${state.relationships[id]}`));
-      box.append(line,element('span','muted',p.role),checkedButton(`Talk with ${p.name}`,{type:'talk',person:id},state.talked.includes(id)?'Talked today':`+${G.FRIENDSHIP.talk} friendship`));
-      grid.append(box);
-    }
-    panel.append(grid);
+  let talkOpen=false;
+  function renderTalk(activities){
+    if(state.location!=='town'){talkOpen=false;return;}
+    const ids=Object.keys(G.PEOPLE),left=ids.filter(id=>!state.talked.includes(id));
+    const open=element('button','activity');open.type='button';open.append(element('span','','Talk with a neighbor'),element('span','cost',left.length?'No energy cost':'Everyone talked to today'));open.disabled=!left.length;open.setAttribute('aria-expanded',String(talkOpen));open.addEventListener('click',()=>{talkOpen=!talkOpen;render();});activities.append(open);
+    if(!talkOpen||!left.length)return;
+    const box=element('div','plot-detail talk-prompt');box.setAttribute('role','group');box.setAttribute('aria-label','Choose a neighbor');box.append(element('strong','','Who do you want to talk with?'));
+    for(const id of ids){const action={type:'talk',person:id},why=G.available(state,action),b=element('button','activity');b.type='button';b.append(element('span','',G.PEOPLE[id].name),element('span','cost',`Friendship ${state.relationships[id]} · ${why?'talked today':`+${G.FRIENDSHIP.talk}`}`));b.disabled=!!why;if(why)b.title=why;b.addEventListener('click',()=>{talkOpen=false;dispatch(action);});box.append(b);}
+    const cancel=element('button','secondary','Never mind');cancel.type='button';cancel.addEventListener('click',()=>{talkOpen=false;render();});box.append(cancel);activities.append(box);
   }
   function renderShop(){
     const panel=$('shop-panel');panel.hidden=state.location!=='town';panel.replaceChildren();if(panel.hidden)return;
@@ -135,20 +137,26 @@
     for(const [id,g] of Object.entries(G.SHOP))list.append(checkedButton(`Buy ${g.name.toLowerCase()}`,{type:'buy',item:id},coins(g.price)));
     panel.append(list);
   }
+  let bookOpen=false;const bookSections={recipes:true,ingredients:false,failures:false};
+  function bookSection(id,title){const d=element('details');d.open=bookSections[id];d.append(element('summary','',title));d.addEventListener('toggle',()=>{bookSections[id]=d.open;});return d;}
   function renderBook(){
-    const book=$('recipe-book');book.replaceChildren();
+    const page=$('book-page');page.hidden=!bookOpen;page.replaceChildren();$('main').classList.toggle('book-open',bookOpen);
+    const toggle=$('book-toggle');toggle.setAttribute('aria-pressed',String(bookOpen));
+    if(!bookOpen)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','Family recipe book'));const close=element('button','secondary','Close');close.type='button';close.addEventListener('click',()=>{bookOpen=false;render();});heading.append(close);page.append(heading);
     const byPotion={};for(const key of state.recipes){const [a,b]=key.split('+'),potion=G.brewResult(a,b).potion;(byPotion[potion]=byPotion[potion]||[]).push([a,b]);}
-    book.append(element('h3','book-heading','Recipes'));
-    if(!state.recipes.length)book.append(element('p','muted','No recipes recorded.'));
+    const recipes=bookSection('recipes',`Recipes (${state.recipes.length})`);
+    if(!state.recipes.length)recipes.append(element('p','muted','No recipes recorded.'));
     for(const [potion,pairs] of Object.entries(byPotion)){
       const entry=element('div','book-entry');entry.append(element('strong','',G.ITEMS[potion].name),element('p','muted',G.POTIONS[potion].description));
-      for(const [a,b] of pairs){const ready=state.inventory[a]>0&&state.inventory[b]>0,missing=[a,b].filter(id=>!state.inventory[id]).map(lower);const row=element('p','book-row');row.append(element('span','',`${G.ITEMS[a].name} + ${lower(b)}`),element('small',ready?'ready':'muted',ready?'Can brew':`Need ${missing.join(' and ')}`));entry.append(row);}
-      book.append(entry);
+      for(const [a,b] of pairs){const ready=state.inventory[a]>0&&state.inventory[b]>0,missing=[a,b].filter(id=>!state.inventory[id]).map(lower);const row=element('div','book-recipe'),text=element('p','book-row');text.append(element('span','',`${G.ITEMS[a].name} + ${lower(b)}`),element('small',ready?'ready':'muted',ready?'Have the ingredients':`Need ${missing.join(' and ')}`));const action={type:'brew',ingredients:[a,b]},why=G.available(state,action);row.append(text,checkedButton('Brew',action,why||`−${G.BREW.cost} energy`));entry.append(row);}
+      recipes.append(entry);
     }
-    book.append(element('h3','book-heading','Ingredients'));
-    const known=G.knownProperties(state);
-    for(const id of Object.keys(G.INGREDIENTS)){const row=element('p','book-row');row.append(element('span','',G.ITEMS[id].name),element('small','muted',known[id].length?known[id].map(p=>G.PROPERTIES[p].name).join(', '):'Unknown'));book.append(row);}
-    if(state.failures.length){book.append(element('h3','book-heading','Failed brews'));for(const key of state.failures){const [a,b]=key.split('+');book.append(element('p','book-row muted',`${G.ITEMS[a].name} + ${lower(b)}`));}}
+    page.append(recipes);
+    const ingredients=bookSection('ingredients',`Ingredients (${Object.keys(G.INGREDIENTS).length})`),known=G.knownProperties(state);
+    for(const id of Object.keys(G.INGREDIENTS)){const row=element('p','book-row');row.append(element('span','',`${G.ITEMS[id].name} (${state.inventory[id]} held)`),element('small','muted',known[id].length?known[id].map(p=>G.PROPERTIES[p].name).join(', '):'Unknown'));ingredients.append(row);}
+    page.append(ingredients);
+    if(state.failures.length){const failures=bookSection('failures',`Failed brews (${state.failures.length})`);for(const key of state.failures){const [a,b]=key.split('+');failures.append(element('p','book-row muted',`${G.ITEMS[a].name} + ${lower(b)}`));}page.append(failures);}
   }
   function render(){
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.LOCATIONS[state.location];
@@ -164,9 +172,9 @@
     for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
     $('scene').classList.toggle('night',state.phase===4);$('scene-title').textContent=loc.name;$('scene-description').textContent=state.phase===4?loc.night:loc.day;
     const activities=$('activities');activities.replaceChildren();
-    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.inventory.warmingDraught){const action={type:'usePotion',item:'warmingDraught'},why=G.available(state,action);const b=button('Drink warming draught','activity',action,why?(state.draughtTaken?'Taken today':'Not tired'):`+${G.POTIONS.warmingDraught.energy} energy`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
-    renderGarden();renderOrders();renderMap();renderPeople();renderShop();renderWorkbench();renderBook();
+    renderTalk(activities);renderGarden();renderOrders();renderMap();renderShop();renderWorkbench();renderBook();
     const next=$('next-actions');next.replaceChildren();
     if(state.phase<3){const meal=p.meal;
       if(state.location==='home'&&state.pantry>0)next.append(button(`Eat ${meal.toLowerCase()} at home`,'primary',{type:'meal',source:'pantry'},'Full energy'));
@@ -184,6 +192,7 @@
   let resetPending=false;
   $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState(newSeed());persist();render();feedback('A new chapter begins.');});
   document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
+  $('book-toggle').addEventListener('click',()=>{bookOpen=!bookOpen;render();if(bookOpen)$('book-page').scrollIntoView({block:'nearest'});});
   render();if(storageWarning)feedback(storageWarning,true);
   for(const id of ['export','import','reset'])$(id).disabled=false;
   warning.hidden=true;

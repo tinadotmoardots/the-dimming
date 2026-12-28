@@ -26,7 +26,8 @@
     tidy:{label:'Tidy the cottage', location:'home', cost:10, once:true, result:'You sweep the floor and put the cottage in order.'},
     water:{label:'Water the garden', location:'garden', cost:10, once:true, result:'You water the beds carefully.'},
     weed:{label:'Clear the garden beds', location:'garden', cost:20, once:true, result:'You pull weeds and clear the beds.'},
-    chat:{label:'Talk with a neighbor', location:'town', cost:0, once:true, result:'You catch up with a familiar face. It is good to be among friends.'},
+    // Retired in 0.5.2: talking is now the talk action, which asks which neighbor. The id stays so older saves that completed it still load.
+    chat:{label:'Talk with a neighbor', location:'town', cost:0, once:true, retired:true, result:'You catch up with a familiar face. It is good to be among friends.'},
     visit:{label:'Visit your parents', location:'town', cost:0, once:true, result:'Your parents are settling into retirement. They remind you that you are always welcome at their table.'},
     wander:{label:'Wander along the path', location:'woods', cost:0, result:'You take in the quiet woodland and listen to the stream.'},
     forage:{label:'Forage', location:'woods', cost:15, result:'You gather a handful of wild herbs.', item:'wildHerb'},
@@ -90,7 +91,8 @@
     fran:{name:'Fran',role:'Farmer, married to Asher',talk:'Fran says Mitzie has been waking in the night. She hopes the tea will help her sleep.'},
     mitzie:{name:'Mitzie',role:'Their small daughter',talk:'Mitzie tells you, very seriously, that she has seen a monster.'}
   };
-  const FRIENDSHIP = {talk:1};
+  // Creator rule (0.5.2): each day a villager is not spoken to costs 1 friendship. Stand-in: friendship cannot fall below 0.
+  const FRIENDSHIP = {talk:1,decay:1};
   // Difficulty (creator rule, 0.5.1): for each ingredient in a potion's recipe, the days its plant takes to fully grow, plus 1 if it needs processing.
   // Foraged ingredients take 0 days. Stand-in: the recipe used is the family book's inherited one, or the easiest pair when there is none.
   function ingredientDifficulty(id){
@@ -230,7 +232,7 @@
       case 'travel': return !hasOwn(LOCATIONS,action.to) ? 'Unknown location.' : action.to===s.location ? 'You are already here.' : null;
       case 'activity': {
         const a=hasOwn(ACTIVITIES,action.id)?ACTIVITIES[action.id]:null;
-        if(!a) return 'Unknown activity.';
+        if(!a||a.retired) return 'Unknown activity.';
         if(a.location!==s.location) return 'You need to be in the right location.';
         if(a.once&&s.completed.includes(action.id)) return 'Already done today.';
         if(a.item&&s.inventory[a.item]>Number.MAX_SAFE_INTEGER-WEATHER.rainForage) return 'Inventory is full.';
@@ -372,7 +374,8 @@
       case 'meal': { const meal=PHASES[n.phase].meal; if(action.source==='pantry')n.pantry--; n.phase++; n.energy=MAX_ENERGY; message=action.source==='parents'?`You share ${meal.toLowerCase()} with your parents. There is always room for you at their table. Energy restored.`:`You eat ${meal.toLowerCase()} at home. Energy restored.`; break; }
       case 'nightfall': n.phase=4; message='You settle into the rocking chair. The last trace of twilight fades and the stars come into view.'; break;
       case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} let wrecked=0; if(n.weather==='storm')n.garden.plots.forEach((plot,i)=>{if(plot&&!plot.dead&&roll(n.seed,n.absoluteDay,100+i)<WEATHER.stormDamage){n.garden.plots[i]=null;wrecked++;}});
-        n.draughtTaken=false; n.absoluteDay++; const arrived=pendingOrders(n).length<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; n.energy=MAX_ENERGY; n.talked=[]; n.foraged=0;
+        n.draughtTaken=false; n.absoluteDay++; const arrived=pendingOrders(n).length<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; n.energy=MAX_ENERGY; for(const id of Object.keys(PEOPLE))if(!n.talked.includes(id))n.relationships[id]=Math.max(0,n.relationships[id]-FRIENDSHIP.decay); n.talked=[]; n.foraged=0;
+        n.log=[]; // Creator rule (0.5.2): the journal clears on sleep, so it holds the current day only.
         // Today's weather is settled on waking. Rain counts as the day's watering; rain and mist top up the garden's Dust reserve.
         n.weather=weatherFor(n.seed,n.absoluteDay); n.completed=n.weather==='rain'?['water']:[];
         if(n.weather==='rain'||n.weather==='mist')n.garden.dust=Math.min(GARDEN.dustDays,n.garden.dust+WEATHER.dustGain);

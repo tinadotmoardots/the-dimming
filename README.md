@@ -1,4 +1,4 @@
-# The Dimming — World and community prototype 0.5.1
+# The Dimming — World and community prototype 0.5.2
 
 A text-first, single-player cozy fantasy life simulation. This build adds weather, a 28-day moon, rare mushrooms and the first named townspeople.
 
@@ -31,7 +31,7 @@ A remote GitHub repository has not been created. When ready, create an empty pri
 - 5 AM wake, breakfast → 7 AM, lunch → noon, dinner → 6 PM, rocking chair → night, sleep → next day.
 - Full meal recovery, free safe movement, strenuous actions blocked when energy is insufficient, unlimited time inside phases.
 - Four seasons of 30 days, continuous seven-day week, automatic saving and portable saves.
-- Simple chores, family visits, safe woodland actions, repeatable foraging and a journal of the last 40 events (newest at bottom).
+- Simple chores, family visits, safe woodland actions, repeatable foraging and a journal of the current day (newest at bottom).
 
 ## What's intentionally provisional
 
@@ -86,5 +86,15 @@ The garden has a Harvest all ready plants button for testing. It harvests every 
 Fulfilling a request for a named customer gives friendship equal to the potion's difficulty times the quantity. Difficulty is the creator's rule: for each ingredient, the days its plant takes to fully grow, plus 1 if it needs processing. Calming tea is 5 (dried silverleaf 3 + 1, dried wild herbs 0 + 1), growth tonic is 9 and warming draught is 5. Foraged herbs count as 0 days. The recipe counted is the family book's inherited one, or the easiest pair when the book has none, which is a stand-in because the game does not track how each potion was brewed.
 
 Town shows a map. It is a reference diagram, and clicking a place shows a placeholder name and detail. The layout follows the creator's description; every name and detail is generic. The save format is unchanged from 0.5.
+
+## 0.5.2 — Interface and friendship changes
+
+- Each villager you do not talk to loses 1 friendship when you sleep, and friendship stops at 0. Fulfilling a request does not count as talking.
+- The journal clears each time you sleep.
+- Town has one Talk with a neighbor activity that asks who to talk with. The separate People section is gone, and the anonymous neighbor chat is retired.
+- In the garden, pick a seed, then click an empty space to plant it. Click a ready plant to harvest it. Clicking a growing plant shows its details and the Remove button.
+- The family recipe book opens as its own page from the side panel, with collapsible Recipes, Ingredients and Failed brews sections. A recipe you know can be brewed from the book when you are home with the ingredients, and the kettle on the workbench works as before.
+
+The save format is unchanged from 0.5.
 
 `node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).
