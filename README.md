@@ -1,4 +1,4 @@
-# The Dimming — World and community prototype 0.5
+# The Dimming — World and community prototype 0.5.1
 
 A text-first, single-player cozy fantasy life simulation. This build adds weather, a 28-day moon, rare mushrooms and the first named townspeople.
 
@@ -75,8 +75,16 @@ Each day has weather, shown beside the time. Clear days change nothing. Rain wat
 
 The moon runs a 28-day cycle with a full moon on day 15. Foraging in the woods during the Night phase of a full-moon day has a chance of finding a rare mushroom. Rare mushrooms have no use yet.
 
-Asher and Fran run a small farm with their small daughter, Mitzie. They are in town, and each can be talked to once a day for 1 friendship. The first calming tea request is theirs, for Mitzie's nightmares, and fulfilling one of their requests gives Asher and Fran 2 friendship each. Friendship numbers are shown for testing. Shops and people keep no hours yet.
+Asher and Fran run a small farm with their small daughter, Mitzie. They are in town, and each can be talked to once a day for 1 friendship. The first calming tea request is theirs, for Mitzie's nightmares, and fulfilling one of their requests gives Asher and Fran friendship based on the potion's difficulty (see 0.5.1). Friendship numbers are shown for testing. Shops and people keep no hours yet.
 
 The weather kinds and effects, the moon length, the mushrooms and the family are the creator's. The numbers are provisional: weather odds of 55% clear, 20% rain, 15% mist and 10% storm, a 25% chance per plant in a storm, a 50% mushroom chance per forage, the friendship gains, and the lines the family say. Schema 5 saves from 0.4 migrate to schema 6 automatically, keeping everything; the day of migration is clear. Schema 6 saves cannot load in earlier builds, so export a backup first.
+
+## 0.5.1 — Harvest all, difficulty and the town map
+
+The garden has a Harvest all ready plants button for testing. It harvests every ready plant at the usual 3 energy each and stops when energy runs out.
+
+Fulfilling a request for a named customer gives friendship equal to the potion's difficulty times the quantity. Difficulty is the creator's rule: for each ingredient, the days its plant takes to fully grow, plus 1 if it needs processing. Calming tea is 5 (dried silverleaf 3 + 1, dried wild herbs 0 + 1), growth tonic is 9 and warming draught is 5. Foraged herbs count as 0 days. The recipe counted is the family book's inherited one, or the easiest pair when the book has none, which is a stand-in because the game does not track how each potion was brewed.
+
+Town shows a map. It is a reference diagram, and clicking a place shows a placeholder name and detail. The layout follows the creator's description; every name and detail is generic. The save format is unchanged from 0.5.
 
 `node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).

@@ -6,6 +6,10 @@ Implemented from the creator's answers: four weather kinds with their effects (r
 
 Provisional numbers the creator has not set: weather odds (55/20/15/10), storm damage chance (25% per plant), rain forage yield (2), Dust gained from rain and mist (1 day of the reserve), full moon on day 15 of the cycle, mushroom chance (50% per forage, Night phase only), friendship gains (1 per daily talk, 2 per fulfilled request) and the family's lines. Also open: what rare mushrooms are for, what protects plants, where the family is found and when, and what friendship unlocks.
 
+### 0.5.1 additions (creator requests)
+
+A Harvest all ready plants button for testing; friendship from named customers' requests based on potion difficulty (growth days per ingredient plus 1 if processed, times quantity); and a town map in Town with placeholder places. No save format change. Open: whether difficulty should count the recipe actually brewed, whether quantity should multiply it, real names and details for the map's places, and whether the map should become the way to travel.
+
 ## Previous milestone: 0.4 — Making a living
 
 Implemented with provisional content: a persistent order record (requester, item, quantity, reward, day, status), an order box at home holding up to three unfilled requests, one request on a new game and one arriving each night from a fixed rotation while there is room, accept, decline and fulfill actions with payment exactly once, coins, a town supplies list (seeds, Dust, pantry meals) and schema 5 migration. Not done from the 0.4 list: nothing new for Dust collection (woodland panning from 0.2 is unchanged), and no deadlines, deliveries, shop hours, in-person customers or named customers.

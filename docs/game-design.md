@@ -1,6 +1,6 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.13 · World and community  
+**Version:** 0.14 · World and community  
 **Status:** World and community prototype 0.5 implemented, with the creator's weather, moon and first townspeople and provisional numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
@@ -457,6 +457,9 @@ P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0
 | D-58 | Asher and Fran, a married couple with a small daughter, Mitzie, operate a small farm and sell their excess products to businesses in town. They need calming tea for Mitzie's nightmares; she is convinced she has seen a monster | Established by creator |
 | D-59 | For now all relationship numbers are visible, for debugging and testing | Established by creator |
 | D-60 | Shops will keep hours eventually, not yet, so everything can be tested freely | Established by creator |
+| D-61 | A harvest-all-ready button exists for testing | Established by creator |
+| D-62 | Completing a request for a named NPC boosts friendship by how difficult the potion was to make. For now difficulty is the days each ingredient takes to fully grow, plus 1 if it needs processing | Established by creator |
+| D-63 | Town map: inn and tavern in the center surrounded by a market square; a group of four houses in the upper right; other houses and businesses scattered; a river with a bridge; a wooded area; roads through and out of town; Asher and Fran's farm near the herbalist's home with room to be a farm; a mill on the river; a mountain and mining area so water runs mountain, stream, mill, town; a cemetery; plus other design-doc places. Placeholder names and generic details for now | Established by creator |
 | D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
 
 ## 11. Brainstorm inbox
@@ -563,8 +566,17 @@ The creator's decisions for this milestone are D-56 to D-60. This section record
 - **Provisional numbers:** odds of 55% clear, 20% rain, 15% mist, 10% storm; 25% storm damage per plant; two herbs when foraging in rain.
 - **Moon (D-57):** the phase comes from the absolute day, with a new moon on day 1 of the cycle and a full moon on day 15. Foraging in the woods during the Night phase of a full-moon day has a 50% chance per forage of a rare mushroom. Night-only, the full-moon day and the 50% are stand-ins. Rare mushrooms are an inventory item with no use, and are not an ingredient or sellable.
 - **Farm family (D-58):** Asher, Fran and Mitzie are in town at all times. Each can be talked to once a day. The calming tea requests and the growth tonic request come from "Asher and Fran"; the calming tea request carries a note about Mitzie's nightmares. Putting the growth tonic request under the farm is a stand-in, as are the three lines they say. The tavern keeper and the traveling trader remain anonymous placeholders.
-- **Friendship (D-59):** one number per person, shown in town. Talking gives 1 once a day; fulfilling a request from Asher and Fran gives each of them 2. The gains are stand-ins and friendship unlocks nothing yet.
+- **Friendship (D-59):** one number per person, shown in town. Talking gives 1 once a day, a stand-in. Fulfilling a request from Asher and Fran follows D-62 (section 17). Friendship unlocks nothing yet.
 - **Schedules (D-60):** none built.
 - **Not built from the 0.5 list:** shared meals with townspeople, events, schedules, and conditional foraging beyond the rain bonus and full-moon mushrooms.
 - **Save:** schema 6 adds the seed, today's weather, friendship, who was talked to today, a daily forage count and rare mushrooms. Schema 5 saves migrate with everything kept; requests from "a neighbor" and "a farmer" become Asher and Fran's, and the day of migration is clear. Schemas 1 to 4 still migrate.
 - **Open for the creator:** the numbers above, what rare mushrooms do, other lunar effects, what protects plants from storms, where and when the family can be found, what friendship unlocks, and whether weather should follow the seasons.
+
+## 17. 0.5.1 — harvest all, difficulty friendship and town map
+
+- **Harvest all (D-61):** a garden button harvests every ready plant in order at the normal energy cost each and stops when energy runs out. It is a testing aid.
+- **Difficulty (D-62):** ingredient difficulty is the growth days of the plant it comes from, plus 1 if it is processed. Foraged wild herbs count as 0 days. Potion difficulty is the sum over its two ingredients. Calming tea 5, growth tonic 9, warming draught 5. Friendship gained by each named person on the request is difficulty times quantity.
+- **Stand-ins inside D-62:** the game does not record how a potion was brewed, so difficulty uses the family book's inherited recipe, or the easiest pair if the book has none (warming draught). Multiplying by quantity is also a stand-in.
+- **Town map (D-63):** drawn in Town as a diagram like the garden beds. Clicking a place shows its name, kind and one generic line. It does not change travel. Places from the creator's description: inn, tavern, market square, four houses, scattered houses and businesses, river, bridge, woods, roads west, east and south, the farm beside the herbalist's cottage, the mill, mountains and mining area, the stream flowing from the mountains through the mill to the town, and the cemetery. Places added from this document: hot springs, the Dust mill as the mill on the river with its still pond, the parents' retirement home, an eatery, the supplies seller, market stalls for food sellers and traveling traders, an empty storefront that could be bought later, the woodland path, and road notes for the smaller and larger settlements and the wilderness. Left off on purpose: the volcanic caverns, to avoid spoiling the Dimming mystery, and a mushroom habitat, which is still open (the woods note mentions full-moon mushrooms).
+- **Placeholders:** every place name and detail, the positions of the extra houses and businesses, and which direction the larger and smaller settlements lie.
+- **Method:** the map was drawn by hand as SVG from common village-map conventions. No outside map program or reference maps were used; the build environment's network access did not reach them.

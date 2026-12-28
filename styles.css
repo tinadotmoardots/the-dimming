@@ -11,3 +11,14 @@
 .recipe-book .book-entry{margin-bottom:12px}.recipe-book .book-entry>p.muted{margin:2px 0 4px}
 .recipe-book .book-row{display:flex;flex-direction:column;gap:1px;margin:0 0 6px;font-size:13px;line-height:1.35}
 .recipe-book .book-row small{font-size:12px}.recipe-book .book-row small.ready{color:var(--green)}
+.town-map{width:100%;height:auto;display:block;margin:14px 0 10px;border:1px solid var(--line);border-radius:7px;background:#1d2027}
+.town-map .place{cursor:pointer;outline:none}.town-map .map-label{font-size:12px;fill:var(--text);paint-order:stroke;stroke:#1d2027;stroke-width:3px;stroke-linejoin:round}.town-map>.map-label{pointer-events:none}.town-map .map-label.small{font-size:11px}.town-map .map-label.water{fill:#9dbcd6;font-style:italic}.town-map .map-label.faint{fill:var(--muted);font-style:italic;letter-spacing:.08em}
+.town-map .road{fill:none;stroke:#6f6756;stroke-width:6;stroke-linecap:round}.town-map .footpath{fill:none;stroke:#6f6756;stroke-width:2;stroke-dasharray:4 5}
+.town-map .stream{fill:none;stroke:#5d86a8;stroke-width:3.5;stroke-linecap:round}.town-map .river{fill:none;stroke:#5d86a8;stroke-width:11;stroke-linecap:round}.town-map .pond,.town-map .spring{fill:#5d86a8}.town-map .spring{fill:#7fa7b8}.town-map .flow{fill:none;stroke:#c9dceb;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.town-map .tree{fill:#35483f;stroke:#2a3932}.town-map .mountain{fill:#3c3f4c;stroke:#555a6a}.town-map .snow{fill:#8d93a4}.town-map .mine{fill:#15161b;stroke:#8d93a4}
+.town-map .field{fill:#3f4636;stroke:#59624b}.town-map .furrow{stroke:#59624b;stroke-width:1}.town-map .bed{fill:#3f4636;stroke:#59624b}
+.town-map .square{fill:#34363f;stroke:#565a66;stroke-dasharray:3 3}.town-map .stall{fill:#8c7a58}.town-map .building{fill:#5a5046;stroke:#8c7a58}.town-map .building.home{fill:#474c5b;stroke:#7b8296}.town-map .building.you{fill:#6b5a3a;stroke:var(--accent);stroke-width:2}
+.town-map .bridge{fill:#8c7a58;stroke:#c9b48a}.town-map .wheel{fill:none;stroke:#c9b48a;stroke-width:2}.town-map .cemetery{fill:#2b2f36;stroke:#6b7180;stroke-dasharray:5 3}.town-map .grave{fill:#8d93a4}.town-map .compass path{fill:var(--muted)}
+.town-map .place:hover .building,.town-map .place:hover .square,.town-map .place:hover .cemetery,.town-map .place:hover .field,.town-map .place:hover .bridge{stroke:var(--focus)}
+.town-map .place.selected .building,.town-map .place.selected .square,.town-map .place.selected .cemetery,.town-map .place.selected .field,.town-map .place.selected .bridge,.town-map .place.selected .mountain,.town-map .place.selected .tree,.town-map .place.selected .mine{stroke:var(--accent);stroke-width:2}.town-map .place.selected .river,.town-map .place.selected .stream{stroke:#8fb7d8}.town-map .place.selected .map-label{fill:var(--accent)}
+.town-map .place:focus-visible .map-label{fill:var(--focus);text-decoration:underline}

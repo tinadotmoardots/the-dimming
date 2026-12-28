@@ -90,7 +90,51 @@
     fran:{name:'Fran',role:'Farmer, married to Asher',talk:'Fran says Mitzie has been waking in the night. She hopes the tea will help her sleep.'},
     mitzie:{name:'Mitzie',role:'Their small daughter',talk:'Mitzie tells you, very seriously, that she has seen a monster.'}
   };
-  const FRIENDSHIP = {talk:1,order:2};
+  const FRIENDSHIP = {talk:1};
+  // Difficulty (creator rule, 0.5.1): for each ingredient in a potion's recipe, the days its plant takes to fully grow, plus 1 if it needs processing.
+  // Foraged ingredients take 0 days. Stand-in: the recipe used is the family book's inherited one, or the easiest pair when there is none.
+  function ingredientDifficulty(id){
+    let raw=id,processed=0;for(const p of Object.values(PROCESSES))for(const [from,to] of Object.entries(p.outputs))if(to===id){raw=from;processed=1;}
+    const plant=Object.values(PLANTS).find(p=>p.harvest.item===raw);return (plant?plant.days:0)+processed;
+  }
+  const pairDifficulty=key=>key.split('+').reduce((sum,id)=>sum+ingredientDifficulty(id),0);
+  function potionDifficulty(potion){
+    const makes=key=>{const r=brewResult(...key.split('+'));return !!r&&r.potion===potion;};
+    const inherited=INHERITED_RECIPES.find(makes);if(inherited)return pairDifficulty(inherited);
+    const ids=Object.keys(INGREDIENTS),all=[];for(const a of ids)for(const b of ids)if(a<b&&makes(pairKey(a,b)))all.push(pairDifficulty(pairKey(a,b)));
+    return all.length?Math.min(...all):0;
+  }
+  const orderFriendship=o=>CUSTOMERS[o.customer].people?potionDifficulty(o.item)*o.quantity:0;
+  // Places on the town map (0.5.1). The layout follows the creator's description; every name and detail is a generic placeholder.
+  const PLACES = {
+    inn:{name:'Inn',kind:'Business',detail:'Rooms for travelers passing through.'},
+    tavern:{name:'Tavern',kind:'Business',detail:'Meals, drinks and town gossip.'},
+    market:{name:'Market square',kind:'Public place',detail:'Stalls around the inn and tavern. Town food sellers and traveling traders set up here.'},
+    supplies:{name:'Supplies seller',kind:'Business',detail:'Seeds, Dust and pantry meals.'},
+    eatery:{name:'Eatery',kind:'Business',detail:'A small place to eat.'},
+    workshop:{name:'Workshop',kind:'Business',detail:'A tradesperson’s workshop.'},
+    storefront:{name:'Empty storefront',kind:'Business',detail:'A shop front that could be bought one day.'},
+    parents:{name:'Parents’ home',kind:'Home',detail:'A smaller home for your parents’ retirement.'},
+    houses:{name:'Four houses',kind:'Homes',detail:'A group of four family homes.'},
+    houseA:{name:'House',kind:'Home',detail:'A family home.'},
+    houseB:{name:'House',kind:'Home',detail:'A family home.'},
+    houseC:{name:'House',kind:'Home',detail:'A family home.'},
+    houseD:{name:'House',kind:'Home',detail:'A family home.'},
+    cottage:{name:'Herbalist’s cottage',kind:'Home',detail:'Your home, garden and order box.'},
+    farm:{name:'Asher and Fran’s farm',kind:'Farm',detail:'A small farm. Asher, Fran and Mitzie live here and sell what they can spare in town.'},
+    woods:{name:'Woods',kind:'Wild place',detail:'Safe woodland with a path. Wild herbs grow here, and rare mushrooms under a full moon.'},
+    mountains:{name:'Mountains',kind:'Wild place',detail:'High ground above the town. The stream begins here.'},
+    mine:{name:'Mining area',kind:'Work site',detail:'Diggings in the mountainside.'},
+    springs:{name:'Hot springs',kind:'Wild place',detail:'Warm pools where certain flowers grow.'},
+    stream:{name:'Mountain stream',kind:'Water',detail:'Runs down from the mountains to the mill. It carries Dust, and people pan here.'},
+    mill:{name:'Dust mill',kind:'Business',detail:'A family-run mill on the stream. Fine Dust settles in its still pond.'},
+    river:{name:'River',kind:'Water',detail:'Below the mill the stream widens and flows on through the town.'},
+    bridge:{name:'Bridge',kind:'Public place',detail:'Carries the main road over the river.'},
+    cemetery:{name:'Cemetery',kind:'Public place',detail:'A quiet burial ground at the edge of town.'},
+    roadWest:{name:'West road',kind:'Road',detail:'Leads to a smaller settlement.'},
+    roadEast:{name:'East road',kind:'Road',detail:'Leads to a larger settlement. Traveling merchants come this way.'},
+    roadSouth:{name:'South road',kind:'Road',detail:'Leads out toward the wilderness.'}
+  };
   // Chance comes from the saved seed, the day and a salt, so the same save always plays out the same way.
   function roll(seed,day,salt){let h=(seed^Math.imul(day+1,0x9E3779B1)^Math.imul(salt+1,0x85EBCA6B))>>>0;h=Math.imul(h^h>>>16,0x7FEB352D);h=Math.imul(h^h>>>15,0x846CA68B);return ((h^h>>>16)>>>0)/4294967296;}
   function weatherFor(seed,day){if(day===0)return 'clear';const total=WEATHER.odds.reduce((a,o)=>a+o[1],0);let r=roll(seed,day,0)*total;for(const [id,weight] of WEATHER.odds){if(r<weight)return id;r-=weight;}return WEATHER.odds[0][0];}
@@ -111,6 +155,8 @@
   const inSeason=(plant,day)=>PLANTS[plant].seasons.includes(calendar(day).season);
   const mature=plot=>plot&&!plot.dead&&plot.progress>=PLANTS[plot.plant].days;
   function plotStatus(s,plot){if(!plot)return 'Empty';if(plot.dead)return 'Dead';if(!inSeason(plot.plant,s.absoluteDay))return 'Out of season';if(mature(plot))return 'Ready';if(plot.neglect)return 'Neglected';return 'Growing';}
+  const readyPlots=s=>s.garden.plots.map((plot,i)=>mature(plot)&&inSeason(plot.plant,s.absoluteDay)?i:-1).filter(i=>i>=0);
+  function harvestPlot(n,i){const plot=n.garden.plots[i],p=PLANTS[plot.plant],h=p.harvest;n.energy-=GARDEN.harvestCost;n.inventory[h.item]+=h.quantity;if(h.returnSeed)n.inventory[p.seed]+=h.returnSeed;if(h.regrow)plot.progress=p.days-h.regrow;else n.garden.plots[i]=null;return h;}
   function updateGarden(n){
     const watered=n.completed.includes('water'), dust=n.garden.dust>0; let deaths=0;
     for(const plot of n.garden.plots){if(!plot||plot.dead)continue;
@@ -191,6 +237,11 @@
         if(action.id==='forage'&&s.inventory.rareMushroom>=Number.MAX_SAFE_INTEGER) return 'Inventory is full.';
         if(s.energy<a.cost) return 'Not enough energy. You can still travel, socialize and eat.';
         return null;
+      }
+      case 'harvestAll': {
+        if(s.location!=='garden')return 'Visit the garden first.';
+        if(!readyPlots(s).length)return 'Nothing is ready to harvest.';
+        return s.energy<GARDEN.harvestCost?'Not enough energy.':null;
       }
       case 'plant': case 'harvest': case 'removePlant': case 'replenishDust': {
         if(s.location!=='garden')return 'Visit the garden first.';
@@ -296,7 +347,11 @@
         break; }
       case 'talk': {const p=PEOPLE[action.person];n.talked.push(action.person);n.relationships[action.person]+=FRIENDSHIP.talk;message=p.talk;break;}
       case 'plant': {const p=PLANTS[action.plant];n.inventory[p.seed]--;n.energy-=GARDEN.plantCost;n.garden.plots[action.plot]={plant:action.plant,progress:0,neglect:0,dead:false};message=`You plant ${p.name} in bed ${Math.floor(action.plot/GARDEN.spacesPerBed)+1}.`;break;}
-      case 'harvest': {const plot=n.garden.plots[action.plot],p=PLANTS[plot.plant],h=p.harvest;n.energy-=GARDEN.harvestCost;n.inventory[h.item]+=h.quantity;if(h.returnSeed)n.inventory[p.seed]+=h.returnSeed;if(h.regrow)plot.progress=p.days-h.regrow;else n.garden.plots[action.plot]=null;message=`You harvest ${h.quantity} ${ITEMS[h.item].name.toLowerCase()}.${h.returnSeed?' You save a seed for replanting.':''}`;break;}
+      case 'harvestAll': {const ready=readyPlots(n),got={};let done=0;
+        for(const i of ready){if(n.energy<GARDEN.harvestCost)break;const h=harvestPlot(n,i);got[h.item]=Math.min(Number.MAX_SAFE_INTEGER,(got[h.item]||0)+h.quantity);done++;}
+        for(const id of Object.keys(n.inventory))n.inventory[id]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[id]);
+        message=`You harvest ${done} plant${done===1?'':'s'}: ${Object.entries(got).map(([id,q])=>`${q} ${ITEMS[id].name.toLowerCase()}`).join(', ')}.`+(done<ready.length?' You are too tired to harvest the rest.':'');break;}
+      case 'harvest': {const p=PLANTS[n.garden.plots[action.plot].plant],h=harvestPlot(n,action.plot);message=`You harvest ${h.quantity} ${ITEMS[h.item].name.toLowerCase()}.${h.returnSeed?' You save a seed for replanting.':''}`;break;}
       case 'removePlant': {const p=PLANTS[n.garden.plots[action.plot].plant];n.garden.plots[action.plot]=null;n.energy-=GARDEN.removeCost;message=`You clear the ${p.name.toLowerCase()} from its planting space.`;break;}
       case 'replenishDust': n.inventory.dust--;n.energy-=GARDEN.dustCost;n.garden.dust=GARDEN.dustDays;message='You replenish the garden’s Dust reserve.';break;
       case 'process': {const p=PROCESSES[action.process],out=p.outputs[action.item];n.inventory[action.item]--;n.energy-=p.cost;
@@ -310,7 +365,7 @@
         else{n.draughtTaken=true;n.energy=Math.min(MAX_ENERGY,n.energy+p.energy);message='You drink the warming draught. Heat spreads through your chest and your tiredness eases.';}break;}
       case 'acceptOrder': {const o=n.orders.find(o=>o.id===action.id);o.status='accepted';message=`You accept ${customerName(o)}’s request for ${o.quantity} ${ITEMS[o.item].name.toLowerCase()}.`;break;}
       case 'declineOrder': {const o=n.orders.find(o=>o.id===action.id);n.orders=n.orders.filter(x=>x!==o);message=`You set aside ${customerName(o)}’s request.`;break;}
-      case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';for(const id of CUSTOMERS[o.customer].people||[])n.relationships[id]+=FRIENDSHIP.order;
+      case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';for(const id of CUSTOMERS[o.customer].people||[])n.relationships[id]+=orderFriendship(o);
         const done=n.orders.filter(x=>x.status==='fulfilled');if(done.length>ORDERS.history)n.orders=n.orders.filter(x=>x!==done[0]);
         message=`You set out ${o.quantity} ${ITEMS[o.item].name.toLowerCase()} for ${customerName(o)} and collect ${coins(o.reward)}.`;break;}
       case 'buy': {const g=SHOP[action.item];n.money-=g.price;if(g.pantry)n.pantry++;else n.inventory[action.item]++;message=`You buy ${g.pantry?'a pantry meal':g.name.toLowerCase()} for ${coins(g.price)}.`;break;}
@@ -326,5 +381,5 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,REQUEST_NOTES,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,REQUEST_NOTES,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });
