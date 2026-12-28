@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.15 · World and community  
-**Status:** World and community prototype 0.5 implemented, with the creator's weather, moon and first townspeople and provisional numbers; broader first playable scope remains in development.  
+**Version:** 0.16 · Townspeople and quests  
+**Status:** Prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -465,6 +465,13 @@ P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0
 | D-66 | Talk with a neighbor prompts for which neighbor, with no separate People heading | Established by creator |
 | D-67 | Garden: choose the seed, then click a space to plant; click a plant to harvest | Established by creator |
 | D-68 | The family recipe book is its own page with dropdowns for ingredients and recipes; a known recipe with materials can be brewed the current way and from the book | Established by creator |
+| D-69 | Every house and shop has NPCs, every NPC has a house, and some have both a shop and a house | Established by creator |
+| D-70 | Rare mushrooms are a potion ingredient. There is one potion for each of the five senses. Eyes: more foraging materials. Smell: a hint about an ingredient when drunk before brewing. Taste: +5 to a dinner party's success when you cook the food yourself. Touch: sometimes a little extra Dust when panning. Hearing: effect not yet given | Established by creator |
+| D-71 | Love potion request with a note, signed by a particular townsman. Talking to him lets the player invite him to dinner, where the player explains love potions are not real and he should learn what she likes and ask her out properly | Established by creator; details left to the builder |
+| D-72 | Mitzie's nightmares is a full questline: calming tea request; worry before it and Mitzie's monster outside her window; thanks after it, Mitzie slept but does not think the monster is gone; noises on a night forage on the first night with no moon, found nothing; the father has watched and seen nothing; the mother feels watched in the back yard below Mitzie's window; Mitzie's description hints at the cure; it is a wild creature deterred by a special plant from the wilderness. Everyday family details are mixed in | Established by creator |
+| D-73 | After the first storm that causes crop loss, a carpenter offers to build a greenhouse for 1000 coins for now | Established by creator |
+| D-74 | Clicking a place on the map travels there, replacing the Places list | Established by creator |
+| D-75 | Seeds are bought from the town store. After the first year the player can create their own seeds; later, cross-pollination and deliberate breeding, perhaps taught by the farmers the player helps. Notes only for now | Established by creator |
 | D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
 
 ## 11. Brainstorm inbox
@@ -593,3 +600,14 @@ The creator's decisions for this milestone are D-56 to D-60. This section record
 - **Talking (D-66):** one Town activity opens a prompt listing Asher, Fran and Mitzie with their friendship numbers. The anonymous "talk with a neighbor" chore from the foundation build is retired.
 - **Garden (D-67):** a seed row sits above the beds. Clicking an empty space plants the chosen seed, clicking a ready plant harvests it, and clicking any other plant shows its details and removal. Harvest all remains.
 - **Recipe book (D-68):** a side-panel button opens the book in the main panel. Recipes, Ingredients and Failed brews are collapsible. Each known recipe has a Brew button that uses the same rules as the kettle, so it needs the player to be home.
+
+## 19. 0.6 — townspeople, senses potions, quests, greenhouse, map travel
+
+- **Townspeople (D-69):** thirteen people. Asher, Fran and Mitzie live and work on the farm. Placeholders: Hale and Odette (innkeepers), Bram (tavern keeper), Petra (supplies seller), Corin (carpenter), each living in one of the four houses; Garrick and Lise (millers), Nell (cook at the eatery), Ansel (market stallholder) and Tobias (mill hand), in the scattered houses. The empty storefront has no one because it is for sale, and the parents' home holds the unnamed parents. All can be talked to from Town once a day and all follow the daily decay rule. The tavern keeper customer is now Bram.
+- **Senses potions (D-70):** five herbs each gained one sense property that only a mushroom preparation shares, so each sense potion has one recipe: sight (rare mushrooms + silverleaf leaves), hearing (rare mushrooms + dried wild herbs), scent (dried mushrooms + dried silverleaf), taste (dried mushrooms + wild herbs), touch (ground mushrooms + ground emberroot). Which herb pairs with which sense, the names "sight potion" and so on, +1 herb per forage, the 50% panning chance and day-long duration are stand-ins. Scent reveals one unlearned property of an ingredient in the inventory and records it in the book. Taste and hearing have no effect yet. Ground mushrooms are also Bitter, which adds three bitter draught combinations.
+- **Mitzie's nightmares (D-72):** stages 0 to 3 are built. The "night with no moon" is the new-moon day, day 1 of the lunar cycle, in the Night phase, while foraging in the woods. Mitzie's description (shiny eyes, snuffling, an empty pot of strong-smelling leaves it would not pass) is a stand-in written to carry the hint. The wilderness step is on the roadmap.
+- **Love potion (D-71):** the letter arrives the morning after the first tea is delivered. Tobias, a placeholder, signed it. Talking to him moves the quest to "invite him to dinner", which waits on dinner parties. The woman is not named.
+- **Greenhouse (D-73):** the offer follows the first night a storm destroys a plant. Corin builds it in Town for 1000 coins. It protects every bed, a stand-in.
+- **Map travel (D-74):** the map opens from the side panel. Cottage, garden and woods are their own destinations; the stream leads to the woods; every town building, the farm, mill, bridge and cemetery lead to Town. Mountains, mine, hot springs and roads are shown and cannot be reached.
+- **Seeds (D-75):** harvests no longer return seeds. Starting seeds remain as provisional starting assets. Seed-making and cross-pollination are recorded on the roadmap.
+- **Save:** schema 7. Schema 6 saves migrate with everything kept; Mitzie's quest starts after the tea if a calming tea request from the farm was already fulfilled.

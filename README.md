@@ -1,6 +1,6 @@
-# The Dimming — World and community prototype 0.5.2
+# The Dimming — Townspeople and quests prototype 0.6
 
-A text-first, single-player cozy fantasy life simulation. This build adds weather, a 28-day moon, rare mushrooms and the first named townspeople.
+A text-first, single-player cozy fantasy life simulation. This build adds townspeople for every house and shop, five senses potions, the start of two quests, a greenhouse and travel by map.
 
 ## Play on your Mac
 
@@ -96,5 +96,17 @@ Town shows a map. It is a reference diagram, and clicking a place shows a placeh
 - The family recipe book opens as its own page from the side panel, with collapsible Recipes, Ingredients and Failed brews sections. A recipe you know can be brewed from the book when you are home with the ingredients, and the kettle on the workbench works as before.
 
 The save format is unchanged from 0.5.
+
+## 0.6 — Townspeople, senses potions and quests
+
+- **Travel by map.** The side panel has a Map button. Click a place to go there. Your cottage, garden and the woods are their own places; every building in town leads to Town for now. The mountains, mine, hot springs and roads cannot be reached yet.
+- **Townspeople.** Thirteen people live in the houses and work in the shops. Talk with a neighbor lists them all. Selecting a place on the map while you are in town shows who lives or works there. Everyone except Asher, Fran and Mitzie has a placeholder name and generic lines.
+- **Senses potions.** Rare mushrooms can be dried or ground. Sight potion is rare mushrooms and silverleaf leaves; hearing is rare mushrooms and dried wild herbs; scent is dried mushrooms and dried silverleaf; taste is dried mushrooms and wild herbs; touch is ground mushrooms and ground emberroot. Sight adds a handful of herbs to each forage for the day. Touch gives a 50% chance of extra Dust when panning for the day. Scent reveals one unlearned property of an ingredient you are holding. Taste waits for dinner parties, and hearing has no effect yet.
+- **Mitzie's nightmares.** The family's talk changes as the quest moves: worry before the tea, thanks after it, then noises when you forage at night on a new moon (day 1 of the lunar cycle), then clues from Asher, Fran and Mitzie. The last step, fetching a plant from the wilderness, is not built. Notes under the order box show where each quest stands.
+- **Love potion letter.** It arrives the morning after the first tea is delivered, signed by Tobias. Talking to him leads to a dinner invitation, which waits for dinner parties.
+- **Greenhouse.** After the first storm that destroys a plant, Corin the carpenter offers to build one for 1000 coins. Once built, storms no longer damage the garden.
+- **Seeds.** Harvesting no longer returns a seed. The starting seeds are kept, and more come from Supplies in town.
+
+Schema 6 saves from 0.5 migrate to schema 7 automatically, keeping everything. Schema 7 saves cannot load in earlier builds, so export a backup first.
 
 `node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).

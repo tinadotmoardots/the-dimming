@@ -5,7 +5,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 6, MAX_ENERGY = 100;
+  const VERSION = 7, MAX_ENERGY = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
   const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const PHASES = [
@@ -39,33 +39,43 @@
   const GARDEN = {beds:6, spacesPerBed:4, dustDays:7, neglectLimit:3, plantCost:2, harvestCost:3, removeCost:2, dustCost:5};
   const PLANTS = {
     silverleaf:{name:'Silverleaf', seed:'silverleafSeed', seasons:['Spring','Summer'], days:3, harvest:{part:'leaves',item:'silverleafLeaf',quantity:2,regrow:2}},
-    emberroot:{name:'Emberroot', seed:'emberrootSeed', seasons:['Spring','Autumn'], days:4, harvest:{part:'root',item:'emberrootRoot',quantity:1,regrow:0,returnSeed:1}}
+    emberroot:{name:'Emberroot', seed:'emberrootSeed', seasons:['Spring','Autumn'], days:4, harvest:{part:'root',item:'emberrootRoot',quantity:1,regrow:0}}
   };
   const V3_ITEMS = ['wildHerb','dust','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot'];
   const ITEMS = {wildHerb:{name:'Wild herbs'},dust:{name:'Dust'},silverleafSeed:{name:'Silverleaf seeds'},emberrootSeed:{name:'Emberroot seeds'},silverleafLeaf:{name:'Silverleaf leaves'},emberrootRoot:{name:'Emberroot roots'},
     driedSilverleaf:{name:'Dried silverleaf'},driedWildHerb:{name:'Dried wild herbs'},groundEmberroot:{name:'Ground emberroot'},
-    rareMushroom:{name:'Rare mushrooms'},
+    rareMushroom:{name:'Rare mushrooms'},driedMushroom:{name:'Dried mushrooms'},groundMushroom:{name:'Ground mushrooms'},
+    sightPotion:{name:'Sight potion'},scentPotion:{name:'Scent potion'},tastePotion:{name:'Taste potion'},touchPotion:{name:'Touch potion'},hearingPotion:{name:'Hearing potion'},
     calmingTea:{name:'Calming tea'},growthTonic:{name:'Growth tonic'},warmingDraught:{name:'Warming draught'},bitterDraught:{name:'Bitter draught'}};
   // Herbalism 0.3. All names, properties, recipes, effects and costs below are provisional test content.
   const EQUIPMENT = {dryingRack:{name:'Drying rack'},mortar:{name:'Mortar and pestle'},kettle:{name:'Kettle'}};
-  const PROPERTIES = {soothing:{name:'Soothing',potion:'calmingTea'},quickening:{name:'Quickening',potion:'growthTonic'},warming:{name:'Warming',potion:'warmingDraught'},bitter:{name:'Bitter',potion:'bitterDraught'}};
-  // Each ingredient or preparation has two properties. A brew of two ingredients expresses the property they share.
-  const INGREDIENTS = {silverleafLeaf:['quickening','bitter'],driedSilverleaf:['soothing','quickening'],wildHerb:['bitter','soothing'],driedWildHerb:['soothing','warming'],emberrootRoot:['warming','bitter'],groundEmberroot:['warming','quickening']};
+  const PROPERTIES = {soothing:{name:'Soothing',potion:'calmingTea'},quickening:{name:'Quickening',potion:'growthTonic'},warming:{name:'Warming',potion:'warmingDraught'},bitter:{name:'Bitter',potion:'bitterDraught'},
+    sight:{name:'Sight',potion:'sightPotion'},scent:{name:'Scent',potion:'scentPotion'},taste:{name:'Taste',potion:'tastePotion'},touch:{name:'Touch',potion:'touchPotion'},hearing:{name:'Hearing',potion:'hearingPotion'}};
+  // A brew of two ingredients expresses the one property they share. From 0.6 five herbs also carry one sense property each,
+  // which only a mushroom preparation shares, so every sense potion has exactly one recipe. Which herb carries which sense is a stand-in.
+  const INGREDIENTS = {silverleafLeaf:['quickening','bitter','sight'],driedSilverleaf:['soothing','quickening','scent'],wildHerb:['bitter','soothing','taste'],driedWildHerb:['soothing','warming','hearing'],emberrootRoot:['warming','bitter'],groundEmberroot:['warming','quickening','touch'],
+    rareMushroom:['sight','hearing'],driedMushroom:['scent','taste'],groundMushroom:['touch','bitter']};
   const PROCESSES = {
-    dry:{name:'Dry',equipment:'dryingRack',cost:2,overnight:true,capacity:6,outputs:{silverleafLeaf:'driedSilverleaf',wildHerb:'driedWildHerb'}},
-    grind:{name:'Grind',equipment:'mortar',cost:5,outputs:{emberrootRoot:'groundEmberroot'}}
+    dry:{name:'Dry',equipment:'dryingRack',cost:2,overnight:true,capacity:6,outputs:{silverleafLeaf:'driedSilverleaf',wildHerb:'driedWildHerb',rareMushroom:'driedMushroom'}},
+    grind:{name:'Grind',equipment:'mortar',cost:5,outputs:{emberrootRoot:'groundEmberroot',rareMushroom:'groundMushroom'}}
   };
   const BREW = {equipment:'kettle',cost:10};
   const POTIONS = {
     calmingTea:{description:'A mild tea for restless nights. Customers ask for it.'},
     growthTonic:{description:'Poured on the beds, it gives tended plants an extra day of growth overnight.',use:'garden'},
     warmingDraught:{description:'Restores some energy once a day.',use:'energy',energy:25},
-    bitterDraught:{description:'Unpleasant, with no known use.'}
+    bitterDraught:{description:'Unpleasant, with no known use.'},
+    // The five senses (creator, 0.6). Effects for sight, scent, taste and touch are the creator's; the numbers and the hearing potion are stand-ins.
+    sightPotion:{description:'Sharpens your eyes for the day. Foraging finds one more handful of wild herbs.',use:'sense',sense:'sight',forage:1},
+    scentPotion:{description:'Drunk before brewing, it reveals one property of an ingredient you are holding.',use:'hint'},
+    tastePotion:{description:'Adds 5 to a dinner party’s success when you cook the food yourself. Dinner parties are not in the game yet.'},
+    touchPotion:{description:'Steadies your hands for the day. Panning sometimes yields extra Dust.',use:'sense',sense:'touch',chance:0.5},
+    hearingPotion:{description:'Sharpens your hearing. No use yet.'}
   };
   const INHERITED_RECIPES = ['driedSilverleaf+driedWildHerb','driedSilverleaf+groundEmberroot'];
   // Making a living 0.4. Customers, prices, order rules, shop stock and the currency are provisional test content.
-  // The farm family is the creator's. The tavern keeper and the trader are anonymous placeholders.
-  const CUSTOMERS = {farmFamily:{name:'Asher and Fran',people:['asher','fran']},tavernKeeper:{name:'The tavern keeper'},trader:{name:'A traveling trader'}};
+  // The farm family is the creator's. Bram the tavern keeper is a placeholder townsperson; the trader is anonymous.
+  const CUSTOMERS = {farmFamily:{name:'Asher and Fran',people:['asher','fran']},tavernKeeper:{name:'Bram',people:['bram']},trader:{name:'A traveling trader'}};
   const LEGACY_CUSTOMERS = {neighbor:'farmFamily',farmer:'farmFamily'};
   const REQUEST_NOTES = {'farmFamily:calmingTea':'For Mitzie’s nightmares. She is convinced she has seen a monster.'};
   const PRICES = {calmingTea:6,warmingDraught:8,growthTonic:10};
@@ -86,11 +96,58 @@
   const WEATHERS = {clear:{name:'Clear'},rain:{name:'Rain'},mist:{name:'Mist'},storm:{name:'Storm'}};
   const WEATHER = {odds:[['clear',55],['rain',20],['mist',15],['storm',10]],dustGain:1,rainForage:2,stormDamage:0.25};
   const MOON = {cycle:28,fullDay:14,mushroomChance:0.5,phases:[[0,'New moon'],[6,'Waxing crescent'],[7,'First quarter'],[13,'Waxing gibbous'],[14,'Full moon'],[20,'Waning gibbous'],[21,'Last quarter'],[27,'Waning crescent']]};
+  // Townspeople (0.6). Asher, Fran and Mitzie are the creator's. Everyone else is a placeholder: names, roles, homes and lines are generic.
+  // Every person has a home on the map; some also have a workplace. `lines` are everyday remarks that rotate by day.
   const PEOPLE = {
-    asher:{name:'Asher',role:'Farmer, married to Fran',talk:'Asher tells you about the farm. He and Fran sell what they can spare to businesses around town.'},
-    fran:{name:'Fran',role:'Farmer, married to Asher',talk:'Fran says Mitzie has been waking in the night. She hopes the tea will help her sleep.'},
-    mitzie:{name:'Mitzie',role:'Their small daughter',talk:'Mitzie tells you, very seriously, that she has seen a monster.'}
+    asher:{name:'Asher',role:'Farmer',home:'farm',work:'farm',lines:['Asher tells you about the farm. He and Fran sell what they can spare to businesses around town.','Asher is mending a fence. He says the hens have been laying well.']},
+    fran:{name:'Fran',role:'Farmer',home:'farm',work:'farm',lines:['Fran is sorting vegetables for the market. She saves the best ones for Mitzie.','Fran says the kitchen garden is her favorite part of the farm.']},
+    mitzie:{name:'Mitzie',role:'Asher and Fran’s daughter',home:'farm',lines:['Mitzie shows you a drawing of the farm cat.','Mitzie is counting eggs out loud and loses her place when she sees you.']},
+    hale:{name:'Hale',role:'Innkeeper',home:'house1',work:'inn',lines:['Hale says the inn has been quiet this week.','Hale is airing out the guest rooms.']},
+    odette:{name:'Odette',role:'Innkeeper',home:'house1',work:'inn',lines:['Odette asks how the garden is coming along.','Odette is folding linens for the inn.']},
+    bram:{name:'Bram',role:'Tavern keeper',home:'house2',work:'tavern',lines:['Bram says the stew is good today.','Bram is wiping down tables and humming.']},
+    petra:{name:'Petra',role:'Supplies seller',home:'house3',work:'supplies',lines:['Petra says a new crate of seeds came in.','Petra is counting stock and nods hello.']},
+    corin:{name:'Corin',role:'Carpenter',home:'house4',work:'workshop',lines:['Corin is planing a board. He says good timber is hard to come by.','Corin shows you a chair he is repairing.']},
+    garrick:{name:'Garrick',role:'Miller',home:'houseA',work:'mill',lines:['Garrick says the stream is running well.','Garrick is checking the mill wheel.']},
+    lise:{name:'Lise',role:'Miller',home:'houseA',work:'mill',lines:['Lise says the mill pond needs clearing again.','Lise is weighing out measures of Dust.']},
+    nell:{name:'Nell',role:'Cook',home:'houseB',work:'eatery',lines:['Nell says she is trying a new soup.','Nell is chopping onions and waves with the knife.']},
+    ansel:{name:'Ansel',role:'Market stallholder',home:'houseC',work:'market',lines:['Ansel says the market was busy this morning.','Ansel is stacking crates behind his stall.']},
+    tobias:{name:'Tobias',role:'Mill hand',home:'houseD',work:'mill',lines:['Tobias says the work at the mill keeps him busy.','Tobias is carrying sacks and stops to say hello.']}
   };
+  // Mitzie's nightmares (creator questline, 0.6). Stages: 0 tea requested, 1 tea delivered, 2 noises heard on a moonless night, 3 Mitzie's hint heard.
+  // The stages and what each person conveys are the creator's. The wording, the creature's description and the final step are stand-ins.
+  const QUEST_LINES = {
+    'mitzie:0:asher':'Asher looks tired. He says Mitzie has not been sleeping well, and he is worried about her.',
+    'mitzie:0:fran':'Fran says Mitzie wakes most nights now. She hopes the calming tea will help, because she is worried.',
+    'mitzie:0:mitzie':'Mitzie tells you, very seriously, that there is a monster outside her window.',
+    'mitzie:1:asher':'Asher thanks you for the tea. Mitzie slept all night for the first time in weeks.',
+    'mitzie:1:fran':'Fran thanks you warmly. Mitzie slept the whole night through.',
+    'mitzie:1:mitzie':'Mitzie says she slept great. She does not think the monster is gone, though.',
+    'mitzie:2:asher':'Asher says he has sat outside at night, waiting and watching. He has not seen anything.',
+    'mitzie:2:fran':'Fran says she feels watched when she is in the back yard, where Mitzie’s window faces.',
+    'mitzie:2:mitzie':'Mitzie describes the monster. It has shiny eyes and it snuffles under her window. It used to stop at the corner where a pot of strong-smelling leaves sat, and it never came past. The pot is empty now. That sounds like a wild creature, and a plant once kept it away.',
+    'mitzie:3:asher':'Asher asks whether you have found anything that might keep the creature away.',
+    'mitzie:3:fran':'Fran says she would feel better with something growing under Mitzie’s window again.',
+    'mitzie:3:mitzie':'Mitzie asks if the plant will make the creature sneeze.',
+    'love:1:tobias':'Tobias goes red when you mention the letter. He would rather not talk about it in the lane. An invitation to dinner might get him talking.'
+  };
+  const QUEST_NOTES = {
+    mitzie:['Asher and Fran want calming tea for Mitzie’s nightmares.','Mitzie is sleeping, but she does not think the monster is gone. Forage in the woods on a night with no moon.','You heard something in the woods and found nothing. Ask Asher, Fran and Mitzie what they have noticed.','Mitzie’s monster is a wild creature that a certain plant keeps away. The plant grows in the wilderness, which cannot be reached yet.'],
+    love:['','A letter in the order box: “I need a love potion. I will pay whatever it costs. Please do not tell anyone. — Tobias”','Tobias will not talk about his letter in the lane. Inviting him to dinner is not possible yet.']
+  };
+  const GREENHOUSE = {price:1000,builder:'corin'};
+  // Where clicking a map place takes you (0.6). The game still has four locations; every building in town leads to Town for now.
+  const TOWN_PLACES=['inn','tavern','market','supplies','eatery','workshop','storefront','parents','house1','house2','house3','house4','houseA','houseB','houseC','houseD','farm','mill','bridge','cemetery'];
+  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':TOWN_PLACES.includes(id)?'town':null;
+  const peopleAt=id=>Object.keys(PEOPLE).filter(person=>PEOPLE[person].home===id||PEOPLE[person].work===id);
+  function talkLine(n,id){
+    const p=PEOPLE[id],q=n.quests,key=['asher','fran','mitzie'].includes(id)?`mitzie:${q.mitzie}:${id}`:id==='tobias'&&q.love===1?'love:1:tobias':null;
+    if(key&&hasOwn(QUEST_LINES,key)){
+      const first=!n.heard.includes(key);
+      if(first){n.heard.push(key);if(key==='mitzie:2:mitzie')q.mitzie=3;if(key==='love:1:tobias')q.love=2;}
+      if(first||n.absoluteDay%2===0)return QUEST_LINES[key];
+    }
+    return p.lines[n.absoluteDay%p.lines.length];
+  }
   // Creator rule (0.5.2): each day a villager is not spoken to costs 1 friendship. Stand-in: friendship cannot fall below 0.
   const FRIENDSHIP = {talk:1,decay:1};
   // Difficulty (creator rule, 0.5.1): for each ingredient in a potion's recipe, the days its plant takes to fully grow, plus 1 if it needs processing.
@@ -114,15 +171,19 @@
     market:{name:'Market square',kind:'Public place',detail:'Stalls around the inn and tavern. Town food sellers and traveling traders set up here.'},
     supplies:{name:'Supplies seller',kind:'Business',detail:'Seeds, Dust and pantry meals.'},
     eatery:{name:'Eatery',kind:'Business',detail:'A small place to eat.'},
-    workshop:{name:'Workshop',kind:'Business',detail:'A tradesperson’s workshop.'},
+    workshop:{name:'Carpenter’s workshop',kind:'Business',detail:'Timber, tools and repairs.'},
     storefront:{name:'Empty storefront',kind:'Business',detail:'A shop front that could be bought one day.'},
     parents:{name:'Parents’ home',kind:'Home',detail:'A smaller home for your parents’ retirement.'},
-    houses:{name:'Four houses',kind:'Homes',detail:'A group of four family homes.'},
+    house1:{name:'House',kind:'Home',detail:'One of four family homes.'},
+    house2:{name:'House',kind:'Home',detail:'One of four family homes.'},
+    house3:{name:'House',kind:'Home',detail:'One of four family homes.'},
+    house4:{name:'House',kind:'Home',detail:'One of four family homes.'},
     houseA:{name:'House',kind:'Home',detail:'A family home.'},
     houseB:{name:'House',kind:'Home',detail:'A family home.'},
     houseC:{name:'House',kind:'Home',detail:'A family home.'},
     houseD:{name:'House',kind:'Home',detail:'A family home.'},
-    cottage:{name:'Herbalist’s cottage',kind:'Home',detail:'Your home, garden and order box.'},
+    cottage:{name:'Herbalist’s cottage',kind:'Home',detail:'Your home, workbench and order box.'},
+    gardenPlot:{name:'Your garden',kind:'Garden',detail:'Six beds behind the cottage.'},
     farm:{name:'Asher and Fran’s farm',kind:'Farm',detail:'A small farm. Asher, Fran and Mitzie live here and sell what they can spare in town.'},
     woods:{name:'Woods',kind:'Wild place',detail:'Safe woodland with a path. Wild herbs grow here, and rare mushrooms under a full moon.'},
     mountains:{name:'Mountains',kind:'Wild place',detail:'High ground above the town. The stream begins here.'},
@@ -143,12 +204,14 @@
   const moonPhase=day=>{const d=day%MOON.cycle;return {day:d,name:MOON.phases.find(p=>d<=p[0])[1],full:d===MOON.fullDay};};
   const validSeed=seed=>Number.isInteger(seed)&&seed>=0&&seed<=0xFFFFFFFF;
   const initialWorld = seed => ({seed:validSeed(seed)?seed:0,weather:'clear',relationships:Object.fromEntries(Object.keys(PEOPLE).map(id=>[id,0])),talked:[],foraged:0});
+  const initialStory = () => ({quests:{mitzie:0,love:0},heard:[],senses:[],hints:[],greenhouse:'none'});
   const pairKey=(a,b)=>[a,b].sort().join('+');
   const validPair=key=>{if(typeof key!=='string')return false;const p=key.split('+');return p.length===2&&p[0]<p[1]&&hasOwn(INGREDIENTS,p[0])&&hasOwn(INGREDIENTS,p[1]);};
   function brewResult(a,b){const shared=INGREDIENTS[a].find(p=>INGREDIENTS[b].includes(p));return shared?{property:shared,potion:PROPERTIES[shared].potion}:null;}
   // Properties the player has learned: one per recorded recipe, for both of its ingredients.
-  function knownProperties(s){const known={};for(const id of Object.keys(INGREDIENTS))known[id]=[];for(const key of s.recipes){const [a,b]=key.split('+'),r=brewResult(a,b);for(const id of [a,b])if(!known[id].includes(r.property))known[id].push(r.property);}return known;}
-  const initialInventory = () => ({wildHerb:0,dust:3,silverleafSeed:12,emberrootSeed:12,silverleafLeaf:0,emberrootRoot:0,driedSilverleaf:0,driedWildHerb:0,groundEmberroot:0,rareMushroom:0,calmingTea:0,growthTonic:0,warmingDraught:0,bitterDraught:0});
+  function knownProperties(s){const known={};for(const id of Object.keys(INGREDIENTS))known[id]=[];for(const key of s.recipes){const [a,b]=key.split('+'),r=brewResult(a,b);for(const id of [a,b])if(!known[id].includes(r.property))known[id].push(r.property);}for(const h of s.hints||[]){const [id,prop]=h.split(':');if(!known[id].includes(prop))known[id].push(prop);}return known;}
+  // Starting seeds and Dust are provisional starting assets. From 0.6 more seeds must be bought in town.
+  const initialInventory = () => ({...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),dust:3,silverleafSeed:12,emberrootSeed:12});
   const initialRack = () => Object.fromEntries(Object.keys(PROCESSES.dry.outputs).map(id=>[id,0]));
   const rackCount = s => Object.values(s.rack).reduce((a,b)=>a+b,0);
   const initialHerbalism = () => ({rack:initialRack(),equipment:Object.keys(EQUIPMENT),recipes:[...INHERITED_RECIPES],failures:[],draughtTaken:false});
@@ -169,7 +232,7 @@
     n.garden.tonic=false;n.garden.dust=Math.max(0,n.garden.dust-1);return deaths;
   }
   const LOG_LIMIT = 40;
-  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
+  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
   const calendar = (day) => ({year:Math.floor(day/120)+1, season:SEASONS[Math.floor((day%120)/30)], day:day%30+1, weekday:WEEKDAYS[day%7]});
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const clone = s => JSON.parse(JSON.stringify(s));
@@ -183,8 +246,8 @@
   function validInventory(inv,ids){return !!inv&&typeof inv==='object'&&!Array.isArray(inv)&&Object.keys(inv).length===ids.length&&ids.every(id=>hasOwn(inv,id)&&Number.isSafeInteger(inv[id])&&inv[id]>=0);}
   function validGarden(g){return !!g&&Number.isInteger(g.dust)&&g.dust>=0&&g.dust<=GARDEN.dustDays&&Array.isArray(g.plots)&&g.plots.length===GARDEN.beds*GARDEN.spacesPerBed&&g.plots.every(p=>p===null||(p&&hasOwn(PLANTS,p.plant)&&Number.isInteger(p.progress)&&p.progress>=0&&p.progress<=PLANTS[p.plant].days&&Number.isInteger(p.neglect)&&p.neglect>=0&&p.neglect<=GARDEN.neglectLimit&&typeof p.dead==='boolean'&&p.dead===(p.neglect===GARDEN.neglectLimit)));}
   const uniqueList=(list,ok)=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(ok);
-  function validHerbalism(s){
-    const rackIds=Object.keys(PROCESSES.dry.outputs);
+  const OLD_RACK=['silverleafLeaf','wildHerb'],OLD_PEOPLE=['asher','fran','mitzie'];
+  function validHerbalism(s,rackIds=Object.keys(PROCESSES.dry.outputs)){
     return !!s.rack&&typeof s.rack==='object'&&!Array.isArray(s.rack)&&Object.keys(s.rack).length===rackIds.length&&rackIds.every(id=>hasOwn(s.rack,id)&&Number.isInteger(s.rack[id])&&s.rack[id]>=0)&&rackCount(s)<=PROCESSES.dry.capacity&&
       uniqueList(s.equipment,id=>typeof id==='string'&&hasOwn(EQUIPMENT,id))&&
       uniqueList(s.recipes,key=>validPair(key)&&!!brewResult(...key.split('+')))&&uniqueList(s.failures,key=>validPair(key)&&!brewResult(...key.split('+')))&&
@@ -202,16 +265,25 @@
     const pending=pendingOrders(s).length;
     return pending<=ORDERS.capacity&&s.orders.length-pending<=ORDERS.history;
   }
-  function validWorld(s){
-    const ids=Object.keys(PEOPLE),r=s.relationships;
+  function validWorld(s,ids=Object.keys(PEOPLE)){
+    const r=s.relationships;
     return validSeed(s.seed)&&typeof s.weather==='string'&&hasOwn(WEATHERS,s.weather)&&!!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===ids.length&&ids.every(id=>hasOwn(r,id)&&Number.isSafeInteger(r[id])&&r[id]>=0)&&
-      uniqueList(s.talked,id=>typeof id==='string'&&hasOwn(PEOPLE,id))&&Number.isSafeInteger(s.foraged)&&s.foraged>=0;
+      uniqueList(s.talked,id=>typeof id==='string'&&ids.includes(id))&&Number.isSafeInteger(s.foraged)&&s.foraged>=0;
   }
-  const V4_ITEMS=Object.keys(ITEMS).filter(id=>id!=='rareMushroom');
-  const validV4=s=>validCore(s,4)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s);
-  const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
-  function validState(s) {return validCore(s,VERSION)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s);}
-  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople). Existing progress is kept; new fields start at their defaults.
+  function validStory(s){
+    const q=s.quests;
+    return !!q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).length===2&&Number.isInteger(q.mitzie)&&q.mitzie>=0&&q.mitzie<=3&&Number.isInteger(q.love)&&q.love>=0&&q.love<=2&&
+      uniqueList(s.heard,key=>typeof key==='string'&&hasOwn(QUEST_LINES,key))&&
+      uniqueList(s.senses,id=>typeof id==='string'&&Object.values(POTIONS).some(p=>p.sense===id))&&
+      uniqueList(s.hints,h=>{if(typeof h!=='string')return false;const [id,prop,extra]=h.split(':');return extra===undefined&&hasOwn(INGREDIENTS,id)&&INGREDIENTS[id].includes(prop);})&&
+      ['none','offered','built'].includes(s.greenhouse);
+  }
+  const V4_ITEMS=[...V3_ITEMS,'driedSilverleaf','driedWildHerb','groundEmberroot','calmingTea','growthTonic','warmingDraught','bitterDraught'],V6_ITEMS=[...V4_ITEMS,'rareMushroom'];
+  const validV4=s=>validCore(s,4)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK);
+  const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
+  const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
+  function validState(s) {return validCore(s,VERSION)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s);}
+  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
     let n=null;
@@ -221,11 +293,17 @@
     else if(validV4(s)&&!hasOwn(s,'orders')&&!hasOwn(s,'money'))n=clone(s);
     if(n)n={...n,...initialTrade(n.absoluteDay)};
     else if(validV5(s)&&!hasOwn(s,'weather')&&!hasOwn(s,'seed')){n=clone(s);for(const o of n.orders)if(hasOwn(LEGACY_CUSTOMERS,o.customer))o.customer=LEGACY_CUSTOMERS[o.customer];}
+    // The day a pre-0.5 save is migrated stays clear, so no weather is applied retroactively.
+    if(n)n={...n,...initialWorld(0)};
+    else if(validV6(s)&&!hasOwn(s,'quests')&&!hasOwn(s,'greenhouse'))n=clone(s);
     if(!n)return null;
-    // The day a save is migrated stays clear, so no weather is applied retroactively.
-    n={...n,inventory:{...initialInventory(),...n.inventory},...initialWorld(0),version:VERSION};
+    // New items, rack hooks and townspeople start at zero. Mitzie's quest starts after the tea if a calming tea request from the farm was already fulfilled.
+    const story=initialStory();if(n.orders.some(o=>o.customer==='farmFamily'&&o.item==='calmingTea'&&o.status==='fulfilled'))story.quests.mitzie=1;
+    n={...n,inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory},rack:{...initialRack(),...n.rack},relationships:{...initialWorld(0).relationships,...n.relationships},...story,version:VERSION};
     return validState(n)?n:null;
   }
+  // Scent potion: the ingredients in hand that still have an unlearned property, as 'ingredient:property' in a fixed order.
+  function hintChoices(s){const known=knownProperties(s),out=[];for(const id of Object.keys(INGREDIENTS))if(s.inventory[id]>0)for(const prop of INGREDIENTS[id])if(!known[id].includes(prop))out.push(`${id}:${prop}`);return out;}
   function available(s, action) {
     if (!action || typeof action.type!=='string') return 'Unknown action.';
     switch(action.type) {
@@ -235,7 +313,7 @@
         if(!a||a.retired) return 'Unknown activity.';
         if(a.location!==s.location) return 'You need to be in the right location.';
         if(a.once&&s.completed.includes(action.id)) return 'Already done today.';
-        if(a.item&&s.inventory[a.item]>Number.MAX_SAFE_INTEGER-WEATHER.rainForage) return 'Inventory is full.';
+        if(a.item&&s.inventory[a.item]>Number.MAX_SAFE_INTEGER-WEATHER.rainForage-1) return 'Inventory is full.';
         if(action.id==='forage'&&s.inventory.rareMushroom>=Number.MAX_SAFE_INTEGER) return 'Inventory is full.';
         if(s.energy<a.cost) return 'Not enough energy. You can still travel, socialize and eat.';
         return null;
@@ -301,6 +379,8 @@
           if(s.garden.tonic)return 'The beds have already had tonic today.';
           return s.garden.plots.some(plot=>plot&&!plot.dead)?null:'Nothing is growing.';
         }
+        if(p.use==='sense')return s.senses.includes(p.sense)?'It is already working today.':null;
+        if(p.use==='hint')return hintChoices(s).length?null:'Nothing you are holding has a property left to learn.';
         if(s.draughtTaken)return 'One draught a day is enough.';
         return s.energy>=MAX_ENERGY?'You are not tired.':null;
       }
@@ -308,6 +388,12 @@
         if(typeof action.person!=='string'||!hasOwn(PEOPLE,action.person))return 'There is no one by that name.';
         if(s.location!=='town')return 'They are in town.';
         return s.talked.includes(action.person)?'You have already talked today.':null;
+      }
+      case 'buildGreenhouse': {
+        if(s.greenhouse==='built')return 'You already have a greenhouse.';
+        if(s.greenhouse!=='offered')return 'No one has offered to build one.';
+        if(s.location!=='town')return `${PEOPLE[GREENHOUSE.builder].name} is in town.`;
+        return s.money<GREENHOUSE.price?'Not enough coins.':null;
       }
       case 'acceptOrder': case 'declineOrder': case 'fulfillOrder': {
         if(s.location!=='home')return 'The order box is outside your cottage.';
@@ -346,8 +432,14 @@
         if(action.id==='forage'){const rain=n.weather==='rain';n.inventory[a.item]+=rain?WEATHER.rainForage:1;n.foraged++;if(rain)message='The rain has brought up fresh growth. You gather twice as many wild herbs.';
           if(n.phase===4&&moonPhase(n.absoluteDay).full&&roll(n.seed,n.absoluteDay,1000+n.foraged)<MOON.mushroomChance){n.inventory.rareMushroom++;message+=' Under the full moon you find a rare mushroom.';}}
         else if(a.item)n.inventory[a.item]++;
+        if(action.id==='forage'){
+          if(n.senses.includes('sight')){n.inventory[a.item]+=POTIONS.sightPotion.forage;message+=' Your sharpened eyes pick out an extra handful.';}
+          if(n.quests.mitzie===1&&n.phase===4&&moonPhase(n.absoluteDay).day===0){n.quests.mitzie=2;message+=' Something moves in the dark off the path. You follow the sound, but you are not fast enough and find nothing.';}
+        }
+        if(action.id==='pan'&&n.senses.includes('touch')&&roll(n.seed,n.absoluteDay,3000+n.log.length)<POTIONS.touchPotion.chance&&n.inventory.dust<Number.MAX_SAFE_INTEGER){n.inventory.dust++;message+=' Your steady hands catch a little extra.';}
         break; }
-      case 'talk': {const p=PEOPLE[action.person];n.talked.push(action.person);n.relationships[action.person]+=FRIENDSHIP.talk;message=p.talk;break;}
+      case 'talk': {n.talked.push(action.person);n.relationships[action.person]+=FRIENDSHIP.talk;message=talkLine(n,action.person);break;}
+      case 'buildGreenhouse': n.money-=GREENHOUSE.price;n.greenhouse='built';message=`${PEOPLE[GREENHOUSE.builder].name} builds a greenhouse over your garden beds. Storms can no longer reach your plants.`;break;
       case 'plant': {const p=PLANTS[action.plant];n.inventory[p.seed]--;n.energy-=GARDEN.plantCost;n.garden.plots[action.plot]={plant:action.plant,progress:0,neglect:0,dead:false};message=`You plant ${p.name} in bed ${Math.floor(action.plot/GARDEN.spacesPerBed)+1}.`;break;}
       case 'harvestAll': {const ready=readyPlots(n),got={};let done=0;
         for(const i of ready){if(n.energy<GARDEN.harvestCost)break;const h=harvestPlot(n,i);got[h.item]=Math.min(Number.MAX_SAFE_INTEGER,(got[h.item]||0)+h.quantity);done++;}
@@ -361,28 +453,32 @@
         else{n.inventory[out]++;message=`You grind the ${ITEMS[action.item].name.toLowerCase()} into ${ITEMS[out].name.toLowerCase()}.`;}break;}
       case 'brew': {const [a,b]=action.ingredients,key=pairKey(a,b),r=brewResult(a,b);n.inventory[a]--;n.inventory[b]--;n.energy-=BREW.cost;
         if(!r){const first=!n.failures.includes(key);if(first)n.failures.push(key);message='The brew turns murky and has to be thrown out. These two have nothing in common.'+(first?' You note it in the family book.':'');}
-        else{const first=!n.recipes.includes(key);if(first)n.recipes.push(key);n.inventory[r.potion]++;message=`You brew ${ITEMS[r.potion].name.toLowerCase()}.`+(first?` Both ingredients are ${PROPERTIES[r.property].name.toLowerCase()}. You record the recipe in the family book.`:'');}break;}
+        else{const first=!n.recipes.includes(key);if(first)n.recipes.push(key);n.inventory[r.potion]++;message=`You brew ${ITEMS[r.potion].name.toLowerCase()}.`+(first?` Both ingredients share the ${PROPERTIES[r.property].name.toLowerCase()} property. You record the recipe in the family book.`:'');}break;}
       case 'usePotion': {const p=POTIONS[action.item];n.inventory[action.item]--;
         if(p.use==='garden'){n.garden.tonic=true;message='You pour growth tonic over the beds. Tended plants will grow faster tonight.';}
+        else if(p.use==='sense'){n.senses.push(p.sense);message=`You drink the ${ITEMS[action.item].name.toLowerCase()}. It will last until you sleep.`;}
+        else if(p.use==='hint'){const choices=hintChoices(n),h=choices[Math.floor(roll(n.seed,n.absoluteDay,2000+n.hints.length)*choices.length)],[id,prop]=h.split(':');n.hints.push(h);message=`You drink the scent potion and breathe in. The ${ITEMS[id].name.toLowerCase()} smell ${PROPERTIES[prop].name.toLowerCase()}. You note it in the family book.`;}
         else{n.draughtTaken=true;n.energy=Math.min(MAX_ENERGY,n.energy+p.energy);message='You drink the warming draught. Heat spreads through your chest and your tiredness eases.';}break;}
       case 'acceptOrder': {const o=n.orders.find(o=>o.id===action.id);o.status='accepted';message=`You accept ${customerName(o)}’s request for ${o.quantity} ${ITEMS[o.item].name.toLowerCase()}.`;break;}
       case 'declineOrder': {const o=n.orders.find(o=>o.id===action.id);n.orders=n.orders.filter(x=>x!==o);message=`You set aside ${customerName(o)}’s request.`;break;}
-      case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';for(const id of CUSTOMERS[o.customer].people||[])n.relationships[id]+=orderFriendship(o);
+      case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';if(o.customer==='farmFamily'&&o.item==='calmingTea'&&n.quests.mitzie===0)n.quests.mitzie=1;for(const id of CUSTOMERS[o.customer].people||[])n.relationships[id]+=orderFriendship(o);
         const done=n.orders.filter(x=>x.status==='fulfilled');if(done.length>ORDERS.history)n.orders=n.orders.filter(x=>x!==done[0]);
         message=`You set out ${o.quantity} ${ITEMS[o.item].name.toLowerCase()} for ${customerName(o)} and collect ${coins(o.reward)}.`;break;}
       case 'buy': {const g=SHOP[action.item];n.money-=g.price;if(g.pantry)n.pantry++;else n.inventory[action.item]++;message=`You buy ${g.pantry?'a pantry meal':g.name.toLowerCase()} for ${coins(g.price)}.`;break;}
       case 'meal': { const meal=PHASES[n.phase].meal; if(action.source==='pantry')n.pantry--; n.phase++; n.energy=MAX_ENERGY; message=action.source==='parents'?`You share ${meal.toLowerCase()} with your parents. There is always room for you at their table. Energy restored.`:`You eat ${meal.toLowerCase()} at home. Energy restored.`; break; }
       case 'nightfall': n.phase=4; message='You settle into the rocking chair. The last trace of twilight fades and the stars come into view.'; break;
-      case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} let wrecked=0; if(n.weather==='storm')n.garden.plots.forEach((plot,i)=>{if(plot&&!plot.dead&&roll(n.seed,n.absoluteDay,100+i)<WEATHER.stormDamage){n.garden.plots[i]=null;wrecked++;}});
-        n.draughtTaken=false; n.absoluteDay++; const arrived=pendingOrders(n).length<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; n.energy=MAX_ENERGY; for(const id of Object.keys(PEOPLE))if(!n.talked.includes(id))n.relationships[id]=Math.max(0,n.relationships[id]-FRIENDSHIP.decay); n.talked=[]; n.foraged=0;
+      case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} let wrecked=0; if(n.weather==='storm'&&n.greenhouse!=='built')n.garden.plots.forEach((plot,i)=>{if(plot&&!plot.dead&&roll(n.seed,n.absoluteDay,100+i)<WEATHER.stormDamage){n.garden.plots[i]=null;wrecked++;}});
+        n.draughtTaken=false; n.absoluteDay++; const arrived=pendingOrders(n).length<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; n.energy=MAX_ENERGY; for(const id of Object.keys(PEOPLE))if(!n.talked.includes(id))n.relationships[id]=Math.max(0,n.relationships[id]-FRIENDSHIP.decay); n.talked=[]; n.foraged=0; n.senses=[];
+        const offer=wrecked>0&&n.greenhouse==='none'; if(offer)n.greenhouse='offered';
+        const letter=n.quests.mitzie>=1&&n.quests.love===0; if(letter)n.quests.love=1;
         n.log=[]; // Creator rule (0.5.2): the journal clears on sleep, so it holds the current day only.
         // Today's weather is settled on waking. Rain counts as the day's watering; rain and mist top up the garden's Dust reserve.
         n.weather=weatherFor(n.seed,n.absoluteDay); n.completed=n.weather==='rain'?['water']:[];
         if(n.weather==='rain'||n.weather==='mist')n.garden.dust=Math.min(GARDEN.dustDays,n.garden.dust+WEATHER.dustGain);
-        const sky={clear:'',rain:' Rain is falling. It waters the beds and adds to the garden’s Dust reserve.',mist:' Mist hangs over the garden and adds to its Dust reserve.',storm:' A storm is blowing in. Unprotected plants may not survive the night.'}[n.weather]+(moonPhase(n.absoluteDay).full?' The moon will be full tonight.':''); message='You sleep soundly and wake to a new day.'+(dried?' The herbs on the drying rack are ready.':'')+(arrived?' There is a new request in the order box.':'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:'')+(wrecked?` The storm destroyed ${wrecked} garden plant${wrecked===1?'':'s'}.`:'')+sky; break;}
+        const sky={clear:'',rain:' Rain is falling. It waters the beds and adds to the garden’s Dust reserve.',mist:' Mist hangs over the garden and adds to its Dust reserve.',storm:' A storm is blowing in. Unprotected plants may not survive the night.'}[n.weather]+(moonPhase(n.absoluteDay).full?' The moon will be full tonight.':''); message='You sleep soundly and wake to a new day.'+(dried?' The herbs on the drying rack are ready.':'')+(arrived?' There is a new request in the order box.':'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:'')+(wrecked?` The storm destroyed ${wrecked} garden plant${wrecked===1?'':'s'}.`:'')+(offer?` ${PEOPLE[GREENHOUSE.builder].name} the carpenter sends word that he could build you a greenhouse for ${coins(GREENHOUSE.price)}.`:'')+(letter?' There is a letter in the order box.':'')+sky.replace('Unprotected plants may not survive the night.',n.greenhouse==='built'?'The greenhouse will keep your plants safe.':'Unprotected plants may not survive the night.'); break;}
     }
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,REQUEST_NOTES,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,REQUEST_NOTES,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,peopleAt,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });

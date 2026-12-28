@@ -1,6 +1,26 @@
 # Development plan
 
-## Current milestone: 0.5 — World and community
+## Current milestone: 0.6 — Townspeople, senses potions and quests
+
+Implemented from the creator's answers: townspeople for every house and shop, each with a home; the map as the way to travel; five senses potions using rare mushrooms; the first stages of Mitzie's nightmares; the love potion letter; the carpenter's greenhouse offer after the first storm loss; and seeds bought only in town. Save schema 7.
+
+## Roadmap: waiting on the creator
+
+Each item below is partly built or noted and needs a decision before it can move.
+
+1. **Dinner parties.** Needed by the taste potion (+5 success when you cook) and by Tobias's invitation. Open: how a guest is invited, what cooking is, what "success" measures and what it is out of, and what a good dinner gives.
+2. **Mitzie's nightmares, final step.** Open: what the creature is, what the deterrent plant is called, how the wilderness is reached, what danger means there, and what the family gives in return. Built so far ends at "the plant grows in the wilderness".
+3. **Love potion conversation.** The dinner scene where the player explains that love potions are not real and he should learn what she likes and ask her out. Open: who she is, and what happens afterwards. Waits on item 1.
+4. **Hearing potion.** It can be brewed and has no effect. Open: what sharper hearing does.
+5. **Placeholder townspeople.** Hale, Odette, Bram, Petra, Corin, Garrick, Lise, Nell, Ansel and Tobias are stand-in names with generic lines. Open: real names, households, personalities, and whether the parents get names and friendship.
+6. **Buildings as places.** Every town building currently leads to the single Town screen. Open: whether each building should be its own place with its own people and activities, and whether people should be found only at home or work.
+7. **Seed-making.** Creator note: after the first year the player can create their own seeds; later, cross-pollination and deliberate breeding, possibly taught by the farmers the player helps. Not built. Open: what unlocks it and how it works.
+8. **Greenhouse scope.** One purchase protects all six beds from storms. Open: whether it should cover only some spaces, and whether it also changes seasons, as earlier greenhouse notes suggest.
+9. **Rare mushroom supply.** Mushrooms appear only when foraging at night on the one full-moon day in 28, at 50%. Five potions depend on them. Open: whether that is too scarce.
+10. **Starting assets.** A new game still starts with 12 seeds of each kind and 0 coins so the first request can be made. Open: whether the start should be coins and no seeds now that seeds are bought.
+11. **Schedules and shared meals.** Deferred by the creator so everything can be tested freely.
+
+## Previous milestone: 0.5 — World and community
 
 Implemented from the creator's answers: four weather kinds with their effects (rain waters, adds Dust and doubles foraged herbs; mist adds Dust; storms destroy some unprotected plants), a 28-day moon, a chance of rare mushrooms when foraging on a full-moon night, the farm family (Asher, Fran and their daughter Mitzie) as the first named townspeople and the calming tea customers, visible friendship numbers, a seed stored in the save for all chance, and schema 6 migration. Not done from the 0.5 list, by the creator's choice or because it was not asked for: shop and people schedules (deferred so everything can be tested freely), shared meals with townspeople, events, and plant protection against storms. Conditional foraging now has weather and moon to build on; only the rain bonus and full-moon mushrooms use them so far.
 
@@ -32,7 +52,7 @@ Implemented foundation and 24 independently planted spaces in six beds, shared D
 
 ## Next milestone: not yet chosen
 
-Candidates from the lists below: the rest of 0.5 (schedules, shared meals, events), a use for rare mushrooms, plant protection, or the childhood tutorial. The creator decides.
+The roadmap above lists what is waiting. Dinner parties unblock the most (items 1 and 3 and the taste potion).
 
 ## 0.3 scope as planned (kept for reference)
 

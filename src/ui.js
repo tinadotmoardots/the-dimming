@@ -13,13 +13,13 @@
   function dispatch(action){const result=G.apply(state,action);if(!result.ok){feedback(result.message,true);return;}state=result.state;persist();render();feedback(result.message);}
   function element(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function button(text,cls,action,detail){const b=element('button',cls);b.type='button';b.append(element('span','',text));if(detail)b.append(element('span','cost',detail));b.addEventListener('click',()=>dispatch(action));return b;}
-  function travelButton(to,label,cls='secondary'){const b=button(label,cls,{type:'travel',to});b.addEventListener('click',()=>{if(bookOpen){bookOpen=false;render();}});return b;}
+  function travelButton(to,label,cls='secondary'){const b=button(label,cls,{type:'travel',to});b.addEventListener('click',()=>{if(bookOpen||mapOpen){bookOpen=false;mapOpen=false;render();}});return b;}
   let selectedPlot=0, selectedPlant=Object.keys(G.PLANTS)[0];
   function checkedButton(text,action,detail){const b=button(text,'activity',action,detail),why=G.available(state,action);b.disabled=!!why;if(why)b.title=why;return b;}
   function renderGarden(){
     const panel=$('garden-panel');panel.hidden=state.location!=='garden';panel.replaceChildren();if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Garden beds'),element('span','muted',`${state.garden.plots.filter(Boolean).length} / ${state.garden.plots.length} occupied`));panel.append(heading);
-    const reserve=element('div','garden-reserve'),line=element('div','garden-line');line.append(element('strong','','Dust reserve'),element('span','',`${state.garden.dust} / ${G.GARDEN.dustDays} days`));const meter=element('progress');meter.max=G.GARDEN.dustDays;meter.value=state.garden.dust;meter.setAttribute('aria-label','Dust reserve');reserve.append(line,meter,checkedButton('Replenish Dust',{type:'replenishDust'},'1 Dust · −5 energy'));if(state.inventory.growthTonic||state.garden.tonic)reserve.append(checkedButton('Pour growth tonic',{type:'usePotion',item:'growthTonic'},state.garden.tonic?'Applied today':`${state.inventory.growthTonic} held`));{const ready=G.readyPlots(state).length;reserve.append(checkedButton('Harvest all ready plants',{type:'harvestAll'},ready?`${ready} ready · −${G.GARDEN.harvestCost} energy each`:'None ready'));}reserve.append(element('span','muted',state.weather==='rain'?'Watered by rain':state.completed.includes('water')?'Watered today':'Needs water'));if(state.weather==='storm')reserve.append(element('span','muted',`Storm tonight · each plant has a ${Math.round(G.WEATHER.stormDamage*100)}% chance of being destroyed`));panel.append(reserve);
+    const reserve=element('div','garden-reserve'),line=element('div','garden-line');line.append(element('strong','','Dust reserve'),element('span','',`${state.garden.dust} / ${G.GARDEN.dustDays} days`));const meter=element('progress');meter.max=G.GARDEN.dustDays;meter.value=state.garden.dust;meter.setAttribute('aria-label','Dust reserve');reserve.append(line,meter,checkedButton('Replenish Dust',{type:'replenishDust'},'1 Dust · −5 energy'));if(state.inventory.growthTonic||state.garden.tonic)reserve.append(checkedButton('Pour growth tonic',{type:'usePotion',item:'growthTonic'},state.garden.tonic?'Applied today':`${state.inventory.growthTonic} held`));{const ready=G.readyPlots(state).length;reserve.append(checkedButton('Harvest all ready plants',{type:'harvestAll'},ready?`${ready} ready · −${G.GARDEN.harvestCost} energy each`:'None ready'));}reserve.append(element('span','muted',state.weather==='rain'?'Watered by rain':state.completed.includes('water')?'Watered today':'Needs water'));if(state.greenhouse==='built')reserve.append(element('span','muted','Greenhouse · plants are safe from storms'));else if(state.weather==='storm')reserve.append(element('span','muted',`Storm tonight · each plant has a ${Math.round(G.WEATHER.stormDamage*100)}% chance of being destroyed`));panel.append(reserve);
     const seeds=element('div','seed-row');seeds.setAttribute('role','group');seeds.setAttribute('aria-label','Seeds');
     for(const [id,p] of Object.entries(G.PLANTS)){const b=element('button','activity');b.type='button';b.setAttribute('aria-pressed',String(selectedPlant===id));b.append(element('span','',`${p.name} seeds`),element('span','cost',`${state.inventory[p.seed]} held · ${p.seasons.join(', ')}`));b.addEventListener('click',()=>{selectedPlant=id;renderGarden();});seeds.append(b);}
     panel.append(seeds);
@@ -65,7 +65,7 @@
   function renderOrders(){
     const panel=$('orders-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
     const pending=G.pendingOrders(state),heading=element('div','section-heading');heading.append(element('h2','','Order box'),element('span','muted',`${pending.length} / ${G.ORDERS.capacity} requests`));panel.append(heading);
-    if(!pending.length){panel.append(element('p','muted','The box is empty.'));return;}
+    if(!pending.length)panel.append(element('p','muted','The box is empty.'));
     const grid=element('div','workbench');
     for(const o of pending){
       const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',coins(o.reward)));
@@ -75,17 +75,20 @@
       box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));
       grid.append(box);
     }
-    panel.append(grid);
+    if(pending.length)panel.append(grid);
+    const notes=[G.QUEST_NOTES.mitzie[state.quests.mitzie],G.QUEST_NOTES.love[state.quests.love]].filter(Boolean);
+    if(notes.length){const box=element('div','plot-detail notes');box.append(element('strong','','Notes'));for(const text of notes)box.append(element('span','muted',text));panel.append(box);}
   }
   // Town map. Geometry lives here; names and details come from G.PLACES.
   const NS='http://www.w3.org/2000/svg';
   function svg(tag,attrs,parent,text){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;if(parent)parent.append(n);return n;}
-  let selectedPlace='market';
+  let selectedPlace='cottage',mapOpen=false;
+  const HERE={home:'cottage',garden:'gardenPlot',woods:'woods',town:'market'};
   function renderMap(){
-    const panel=$('map-panel');panel.hidden=state.location!=='town';panel.replaceChildren();if(panel.hidden)return;
-    const heading=element('div','section-heading');heading.append(element('h2','','Town map'));panel.append(heading);
+    const panel=$('map-page');panel.hidden=!mapOpen;panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','Map'));const close=element('button','secondary','Close');close.type='button';close.addEventListener('click',()=>{mapOpen=false;render();});heading.append(close);panel.append(heading);
     const root=svg('svg',{viewBox:'0 0 900 620',class:'town-map',role:'group','aria-label':'Town map'});
-    const place=id=>{const g=svg('g',{class:'place'+(selectedPlace===id?' selected':''),tabindex:'0',role:'button','aria-label':G.PLACES[id].name,'aria-pressed':String(selectedPlace===id)},root);const pick=()=>{selectedPlace=id;renderMap();const again=$('map-panel').querySelector(`[data-place="${id}"]`);if(again)again.focus();};g.dataset.place=id;g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});svg('title',{},g,G.PLACES[id].name);return g;};
+    const place=id=>{const route=G.placeRoute(id),here=HERE[state.location]===id;const g=svg('g',{class:'place'+(selectedPlace===id?' selected':'')+(here?' here':'')+(route?'':' closed'),tabindex:'0',role:'button','aria-label':G.PLACES[id].name+(here?', you are here':route&&route!==state.location?`, go to ${G.LOCATIONS[route].name}`:''),'aria-pressed':String(selectedPlace===id)},root);const pick=()=>{selectedPlace=id;if(route&&route!==state.location){mapOpen=false;dispatch({type:'travel',to:route});return;}renderMap();const again=$('map-page').querySelector(`[data-place="${id}"]`);if(again)again.focus();};g.dataset.place=id;g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});svg('title',{},g,G.PLACES[id].name);return g;};
     const label=(g,x,y,text,anchor='middle',cls='map-label')=>svg('text',{x,y,'text-anchor':anchor,class:cls},g,text);
     const building=(id,x,y,w,h,text,cls='building',lx,ly,anchor)=>{const g=place(id);svg('rect',{x,y,width:w,height:h,rx:3,class:cls},g);if(text)label(g,lx===undefined?x+w/2:lx,ly===undefined?y+h+13:ly,text,anchor);return g;};
     // Woods
@@ -112,13 +115,16 @@
     building('supplies',286,252,50,32,'Supplies',undefined,311,246);building('storefront',288,316,48,30,'Empty storefront',undefined,312,360);building('eatery',528,322,46,30,'Eatery');
     building('parents',296,384,38,30,'Parents’ home','building home');building('workshop',792,206,48,30,'Workshop');
     building('houseA',118,262,34,28,'House','building home');building('houseB',462,400,36,30,'House','building home');building('houseC',500,188,34,28,'House','building home');building('houseD',700,338,36,30,'House','building home');
-    g=place('houses');for(const [x,y] of [[712,78],[772,78],[712,132],[772,132]])svg('rect',{x,y,width:42,height:34,rx:3,class:'building home'},g);label(g,763,186,'Four houses');
+    [[712,78],[772,78],[712,132],[772,132]].forEach(([x,y],i)=>building('house'+(i+1),x,y,42,34,null,'building home'));label(root,763,186,'Four houses');
     g=place('cemetery');svg('rect',{x:742,y:470,width:108,height:78,rx:4,class:'cemetery'},g);for(const [x,y] of [[758,488],[782,488],[806,488],[830,488],[758,514],[782,514],[806,514],[830,514]])svg('path',{d:`M${x-4} ${y+8} v-8 a4 4 0 0 1 8 0 v8 z`,class:'grave'},g);label(g,796,564,'Cemetery');
-    g=place('cottage');svg('rect',{x:256,y:456,width:44,height:34,rx:3,class:'building you'},g);for(let i=0;i<6;i++)svg('rect',{x:308+(i%3)*17,y:460+Math.floor(i/3)*14,width:14,height:10,class:'bed'},g);label(g,300,506,'Herbalist’s cottage');
+    g=place('cottage');svg('rect',{x:256,y:456,width:44,height:34,rx:3,class:'building you'},g);label(g,262,506,'Herbalist’s cottage');
+    g=place('gardenPlot');svg('rect',{x:304,y:455,width:56,height:32,rx:3,class:'garden-hit'},g);for(let i=0;i<6;i++)svg('rect',{x:308+(i%3)*17,y:460+Math.floor(i/3)*14,width:14,height:10,class:'bed'},g);if(state.greenhouse==='built')svg('rect',{x:305,y:456,width:54,height:30,rx:4,class:'greenhouse'},g);label(g,372,476,'Garden','start','map-label small');
     label(root,820,606,'Wilderness','middle','map-label faint');
     g=svg('g',{class:'compass',transform:'translate(866 44)'},root);svg('path',{d:'M0 -20 L6 6 L0 0 L-6 6 Z'},g);label(g,0,-25,'N','middle','map-label small');
     panel.append(root);
-    const p=G.PLACES[selectedPlace],detail=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',p.kind));detail.append(line,element('span','muted',p.detail));panel.append(detail);
+    const p=G.PLACES[selectedPlace],detail=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',p.kind));detail.append(line,element('span','muted',p.detail));
+    const who=G.peopleAt(selectedPlace).map(id=>{const person=G.PEOPLE[id];return `${person.name} (${person.role.toLowerCase()}, ${person.home===selectedPlace?(person.work===selectedPlace?'lives and works here':'lives here'):'works here'})`;});if(selectedPlace==='parents')who.push('Your parents');if(who.length)detail.append(element('span','',who.join(' · ')));
+    const route=G.placeRoute(selectedPlace);detail.append(element('span','muted',!route?'Cannot be reached yet.':route===state.location?'You are here.':`Leads to ${G.LOCATIONS[route].name}.`));panel.append(detail);
   }
   let talkOpen=false;
   function renderTalk(activities){
@@ -127,7 +133,7 @@
     const open=element('button','activity');open.type='button';open.append(element('span','','Talk with a neighbor'),element('span','cost',left.length?'No energy cost':'Everyone talked to today'));open.disabled=!left.length;open.setAttribute('aria-expanded',String(talkOpen));open.addEventListener('click',()=>{talkOpen=!talkOpen;render();});activities.append(open);
     if(!talkOpen||!left.length)return;
     const box=element('div','plot-detail talk-prompt');box.setAttribute('role','group');box.setAttribute('aria-label','Choose a neighbor');box.append(element('strong','','Who do you want to talk with?'));
-    for(const id of ids){const action={type:'talk',person:id},why=G.available(state,action),b=element('button','activity');b.type='button';b.append(element('span','',G.PEOPLE[id].name),element('span','cost',`Friendship ${state.relationships[id]} · ${why?'talked today':`+${G.FRIENDSHIP.talk}`}`));b.disabled=!!why;if(why)b.title=why;b.addEventListener('click',()=>{talkOpen=false;dispatch(action);});box.append(b);}
+    for(const id of ids){const action={type:'talk',person:id},why=G.available(state,action),b=element('button','activity');b.type='button';b.append(element('span','',`${G.PEOPLE[id].name} · ${G.PEOPLE[id].role}`),element('span','cost',`Friendship ${state.relationships[id]} · ${why?'talked today':`+${G.FRIENDSHIP.talk}`}`));b.disabled=!!why;if(why)b.title=why;b.addEventListener('click',()=>{talkOpen=false;dispatch(action);});box.append(b);}
     const cancel=element('button','secondary','Never mind');cancel.type='button';cancel.addEventListener('click',()=>{talkOpen=false;render();});box.append(cancel);activities.append(box);
   }
   function renderShop(){
@@ -140,7 +146,7 @@
   let bookOpen=false;const bookSections={recipes:true,ingredients:false,failures:false};
   function bookSection(id,title){const d=element('details');d.open=bookSections[id];d.append(element('summary','',title));d.addEventListener('toggle',()=>{bookSections[id]=d.open;});return d;}
   function renderBook(){
-    const page=$('book-page');page.hidden=!bookOpen;page.replaceChildren();$('main').classList.toggle('book-open',bookOpen);
+    const page=$('book-page');page.hidden=!bookOpen;page.replaceChildren();$('main').classList.toggle('book-open',bookOpen||mapOpen);
     const toggle=$('book-toggle');toggle.setAttribute('aria-pressed',String(bookOpen));
     if(!bookOpen)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Family recipe book'));const close=element('button','secondary','Close');close.type='button';close.addEventListener('click',()=>{bookOpen=false;render();});heading.append(close);page.append(heading);
@@ -167,14 +173,15 @@
     const inventory=$('inventory');inventory.replaceChildren();
     for(const [id,item] of Object.entries(G.ITEMS)){if(!state.inventory[id])continue;const row=element('div','pantry');row.append(element('span','',item.name),element('strong','',state.inventory[id]));inventory.append(row);}
     const places=$('places');places.replaceChildren();
-    for(const [id,l] of Object.entries(G.LOCATIONS)){const b=travelButton(id,l.name,'place');if(state.location===id){b.setAttribute('aria-current','true');b.disabled=true;b.append(element('small','','HERE'));}places.append(b);}
+    {const here=element('div','pantry');here.append(element('span','','You are at'),element('strong','',G.LOCATIONS[state.location].name));const b=element('button','place','Map');b.type='button';b.id='map-toggle';b.setAttribute('aria-pressed',String(mapOpen));b.addEventListener('click',()=>{mapOpen=!mapOpen;if(mapOpen){bookOpen=false;selectedPlace=HERE[state.location];}render();});places.append(here,b);}
     const rhythm=$('rhythm');rhythm.replaceChildren();
     for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
     $('scene').classList.toggle('night',state.phase===4);$('scene-title').textContent=loc.name;$('scene-description').textContent=state.phase===4?loc.night:loc.day;
     const activities=$('activities');activities.replaceChildren();
     for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
-    if(state.inventory.warmingDraught){const action={type:'usePotion',item:'warmingDraught'},why=G.available(state,action);const b=button('Drink warming draught','activity',action,why?(state.draughtTaken?'Taken today':'Not tired'):`+${G.POTIONS.warmingDraught.energy} energy`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
-    renderTalk(activities);renderGarden();renderOrders();renderMap();renderShop();renderWorkbench();renderBook();
+    for(const [id,potion] of Object.entries(G.POTIONS)){if(!state.inventory[id]||!['energy','sense','hint'].includes(potion.use))continue;const action={type:'usePotion',item:id},why=G.available(state,action);const b=button(`Drink ${lower(id)}`,'activity',action,why||(potion.use==='energy'?`+${potion.energy} energy`:potion.use==='sense'?'Lasts until you sleep':'Reveals a property'));b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    if(state.location==='town'&&state.greenhouse==='offered'){const action={type:'buildGreenhouse'},why=G.available(state,action);const b=button(`Have ${G.PEOPLE[G.GREENHOUSE.builder].name} build a greenhouse`,'activity',action,why||`${G.GREENHOUSE.price} coins`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    renderTalk(activities);renderGarden();renderOrders();renderMap();$('map-page').classList.toggle('map-open',mapOpen);renderShop();renderWorkbench();renderBook();
     const next=$('next-actions');next.replaceChildren();
     if(state.phase<3){const meal=p.meal;
       if(state.location==='home'&&state.pantry>0)next.append(button(`Eat ${meal.toLowerCase()} at home`,'primary',{type:'meal',source:'pantry'},'Full energy'));
@@ -192,7 +199,7 @@
   let resetPending=false;
   $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState(newSeed());persist();render();feedback('A new chapter begins.');});
   document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
-  $('book-toggle').addEventListener('click',()=>{bookOpen=!bookOpen;render();if(bookOpen)$('book-page').scrollIntoView({block:'nearest'});});
+  $('book-toggle').addEventListener('click',()=>{bookOpen=!bookOpen;if(bookOpen)mapOpen=false;render();if(bookOpen)$('book-page').scrollIntoView({block:'nearest'});});
   render();if(storageWarning)feedback(storageWarning,true);
   for(const id of ['export','import','reset'])$(id).disabled=false;
   warning.hidden=true;
