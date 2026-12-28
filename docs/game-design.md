@@ -1,6 +1,6 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.16 · Townspeople and quests  
+**Version:** 0.17 · Townspeople and quests  
 **Status:** Prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
@@ -472,6 +472,11 @@ P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0
 | D-73 | After the first storm that causes crop loss, a carpenter offers to build a greenhouse for 1000 coins for now | Established by creator |
 | D-74 | Clicking a place on the map travels there, replacing the Places list | Established by creator |
 | D-75 | Seeds are bought from the town store. After the first year the player can create their own seeds; later, cross-pollination and deliberate breeding, perhaps taught by the farmers the player helps. Notes only for now | Established by creator |
+| D-76 | The plant that wards off Mitzie's creature is grown by the player and delivered to the family, and is also an ingredient in a potion that repels hostile creatures from the player when drunk | Established by creator |
+| D-77 | Schedules, when implemented: empty streets before breakfast except early starters; houses turn the player away before breakfast unless invited for a meal; Sunday to Saturday week; each business closed on a different weekday and open after breakfast, with the inn and tavern open 24 hours; work ends after dinner and everything else closes; some people visit the springs or the tavern on some days, some are night owls; an edgy teen at the cemetery, someone who fishes in the river, someone who brings goods from the bigger settlement | Established by creator; not yet built |
+| D-78 | Clicking a building on the map gives only the options for things that are in it | Established by creator |
+| D-79 | Quest steps are sparked by speaking with a character, not by hints in the order box | Established by creator |
+| D-80 | Talk with a neighbor offers only the neighbor whose house the player is at | Established by creator |
 | D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
 
 ## 11. Brainstorm inbox
@@ -611,3 +616,13 @@ The creator's decisions for this milestone are D-56 to D-60. This section record
 - **Map travel (D-74):** the map opens from the side panel. Cottage, garden and woods are their own destinations; the stream leads to the woods; every town building, the farm, mill, bridge and cemetery lead to Town. Mountains, mine, hot springs and roads are shown and cannot be reached.
 - **Seeds (D-75):** harvests no longer return seeds. Starting seeds remain as provisional starting assets. Seed-making and cross-pollination are recorded on the roadmap.
 - **Save:** schema 7. Schema 6 saves migrate with everything kept; Mitzie's quest starts after the tea if a calming tea request from the farm was already fulfilled.
+
+## 20. 0.6.1 — buildings as places
+
+- **Buildings (D-78):** the inn, tavern, supplies seller's shop, eatery, carpenter's workshop, empty storefront, parents' home, the eight houses, the farm, the Dust mill and the cemetery are locations. The market square is the old Town location. Supplies are bought only at the shop, parents' meals and visits happen at their home, and the greenhouse is arranged at the workshop. Houses are named for their placeholder residents.
+- **Talking (D-80):** a person can be talked to where they live or work. Until schedules exist they can be found at either place at any time. This is a stand-in that schedules will replace.
+- **Quest spark (D-79):** the order box shows only the love potion letter. Mitzie's line after the tea now mentions that the monster comes out when there is no moon, and the night noises require that at least one family member has given their after-tea line. Mitzie's added sentence is a stand-in.
+- **Week (D-77, part):** Sunday to Saturday. Day 1 of a new game is a Sunday. Existing saves keep their day count, so their weekday name shifts by one.
+- **Brew buttons:** the creator reported missing Brew buttons. The kettle now always shows one, disabled with the reason, and the recipe book buttons wrap on a narrow window. Where the buttons were missing was not confirmed.
+- **Save:** schema 8, same shape as 7.
+- **Notes for later (D-76, D-77):** the repelling potion and the schedule specification are on the roadmap in the development plan.

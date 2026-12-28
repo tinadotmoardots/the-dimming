@@ -33,3 +33,4 @@
 .town-map .place.closed{cursor:default}.town-map .place.closed .map-label{fill:var(--muted)}
 #map-toggle[aria-pressed=true]{border-color:var(--accent)}.notes{margin-top:12px}
 .talk-prompt{max-height:none}
+.book-page .book-recipe{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.book-page .book-recipe button{min-height:44px}

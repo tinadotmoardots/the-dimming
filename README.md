@@ -1,4 +1,4 @@
-# The Dimming — Townspeople and quests prototype 0.6
+# The Dimming — Townspeople and quests prototype 0.6.1
 
 A text-first, single-player cozy fantasy life simulation. This build adds townspeople for every house and shop, five senses potions, the start of two quests, a greenhouse and travel by map.
 
@@ -108,5 +108,15 @@ The save format is unchanged from 0.5.
 - **Seeds.** Harvesting no longer returns a seed. The starting seeds are kept, and more come from Supplies in town.
 
 Schema 6 saves from 0.5 migrate to schema 7 automatically, keeping everything. Schema 7 saves cannot load in earlier builds, so export a backup first.
+
+## 0.6.1 — Buildings as places
+
+- Each building on the map is its own place. Supplies are bought at the supplies seller's shop, meals with your parents happen at their home, and Corin's greenhouse offer is at his workshop. The market square, empty storefront and cemetery can be visited. The mountains, mine, hot springs and roads still cannot.
+- Talk with a neighbor offers only the people who live or work where you are standing. Until schedules exist, a person can be found at home or at work at any time, once a day.
+- The order box no longer carries quest hints. Mitzie now says the monster comes out when there is no moon, and the night noises can only happen after someone in the family has spoken to you about the tea working.
+- The kettle always shows a Brew button, greyed out with the reason when you hold fewer than two ingredients. Recipe book Brew buttons stack under the recipe on a narrow window.
+- The week runs Sunday to Saturday, so day 1 of a new game is a Sunday.
+
+Schema 7 saves from 0.6 load as schema 8 with nothing lost; a save standing in Town is in the market square.
 
 `node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).

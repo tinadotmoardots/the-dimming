@@ -9,16 +9,23 @@ Implemented from the creator's answers: townspeople for every house and shop, ea
 Each item below is partly built or noted and needs a decision before it can move.
 
 1. **Dinner parties.** Needed by the taste potion (+5 success when you cook) and by Tobias's invitation. Open: how a guest is invited, what cooking is, what "success" measures and what it is out of, and what a good dinner gives.
-2. **Mitzie's nightmares, final step.** Open: what the creature is, what the deterrent plant is called, how the wilderness is reached, what danger means there, and what the family gives in return. Built so far ends at "the plant grows in the wilderness".
+2. **Mitzie's nightmares, final step.** Creator direction: the player grows the plant and delivers it to Mitzie's family to ward off the creature, and the same plant is an ingredient in a potion that repels hostile creatures from the player when drunk. Open: what the creature is, what the plant and the potion are called, how the wilderness is reached, what danger means there, how long the plant takes to grow, what else goes in the repelling potion, and what the family gives in return. Built so far ends at Mitzie's clue.
 3. **Love potion conversation.** The dinner scene where the player explains that love potions are not real and he should learn what she likes and ask her out. Open: who she is, and what happens afterwards. Waits on item 1.
 4. **Hearing potion.** It can be brewed and has no effect. Open: what sharper hearing does.
 5. **Placeholder townspeople.** Hale, Odette, Bram, Petra, Corin, Garrick, Lise, Nell, Ansel and Tobias are stand-in names with generic lines. Open: real names, households, personalities, and whether the parents get names and friendship.
-6. **Buildings as places.** Every town building currently leads to the single Town screen. Open: whether each building should be its own place with its own people and activities, and whether people should be found only at home or work.
+6. **Buildings as places.** Built in 0.6.1: each building is its own place and offers only what is in it. Open: what the inn, tavern, eatery, mill, market stalls and cemetery offer beyond conversation.
 7. **Seed-making.** Creator note: after the first year the player can create their own seeds; later, cross-pollination and deliberate breeding, possibly taught by the farmers the player helps. Not built. Open: what unlocks it and how it works.
 8. **Greenhouse scope.** One purchase protects all six beds from storms. Open: whether it should cover only some spaces, and whether it also changes seasons, as earlier greenhouse notes suggest.
 9. **Rare mushroom supply.** Mushrooms appear only when foraging at night on the one full-moon day in 28, at 50%. Five potions depend on them. Open: whether that is too scarce.
 10. **Starting assets.** A new game still starts with 12 seeds of each kind and 0 coins so the first request can be made. Open: whether the start should be coins and no seeds now that seeds are bought.
-11. **Schedules and shared meals.** Deferred by the creator so everything can be tested freely.
+11. **Schedules.** Not built; the creator gave this specification for when they are (0.6.1):
+    - Before breakfast the town streets are empty except for a few early starters heading to work. Going to someone's house before breakfast, unless invited for a meal, gives a message suggesting the player come back later in the day.
+    - The week is Sunday to Saturday (already in the build).
+    - Each business is closed on a different day of the week and opens after breakfast. The inn and tavern are open 24 hours.
+    - People finish work after dinner, and then everything is closed unless it is always open.
+    - Evenings and days off: some people go to the hot springs on some days, some go to the tavern, some are night owls. There should be an edgy teen who likes to hang out at the cemetery, someone who likes to fish in the river, and someone who goes to the bigger settlement and returns with goods.
+    - Open: which business closes on which day, who the early starters and night owls are, names for the teen, the angler and the trader, whether a closed shop can still be entered to talk, and how meal invitations are given (ties to item 1).
+12. **Shared meals with townspeople.** Deferred with schedules; depends on item 1.
 
 ## Previous milestone: 0.5 — World and community
 

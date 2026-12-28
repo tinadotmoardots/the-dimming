@@ -5,9 +5,10 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 7, MAX_ENERGY = 100;
+  const VERSION = 8, MAX_ENERGY = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
-  const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  // Creator rule (0.6.1): the week runs Sunday to Saturday.
+  const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const PHASES = [
     {name:'Early morning', time:'5:00 AM', meal:'Breakfast'},
     {name:'Morning', time:'7:00 AM', meal:'Lunch'},
@@ -18,7 +19,7 @@
   const LOCATIONS = {
     home: {name:'Home', subtitle:'Your cottage', day:'A faint grey light rests against the window. The cottage is quiet, with a few familiar belongings and the work your father left in your hands.', night:'The window reflects the warm lamplight. Beyond it the stars are sharp and countless. Your rocking chair sits near the window.'},
     garden: {name:'Garden', subtitle:'Behind the cottage', day:'The garden beds lie beneath a muted violet sky. There is always something to tend here, even on the quietest days.', night:'The beds are still beneath the stars. A small lantern marks the path back to the cottage.'},
-    town: {name:'Town', subtitle:'The village lane', day:'Familiar faces pass along the lane. A few lamps burn even in the day, and someone calls a greeting from a doorway.', night:'Lamplight spills from shuttered windows. The lane is quieter now, but you still feel at home.'},
+    town: {name:'Market square', subtitle:'The village lane', day:'Familiar faces pass along the lane. A few lamps burn even in the day, and someone calls a greeting from a doorway.', night:'Lamplight spills from shuttered windows. The lane is quieter now, but you still feel at home.'},
     woods: {name:'Woodland path', subtitle:'A safe path near town', day:'Tall trees rise above the path. Their leaves are unusually lush near the stream. You can wander here without worrying about danger.', night:'The trees frame a clear, star-filled sky. You follow the familiar path, well within the safe woods.'}
   };
   const ACTIVITIES = {
@@ -28,7 +29,7 @@
     weed:{label:'Clear the garden beds', location:'garden', cost:20, once:true, result:'You pull weeds and clear the beds.'},
     // Retired in 0.5.2: talking is now the talk action, which asks which neighbor. The id stays so older saves that completed it still load.
     chat:{label:'Talk with a neighbor', location:'town', cost:0, once:true, retired:true, result:'You catch up with a familiar face. It is good to be among friends.'},
-    visit:{label:'Visit your parents', location:'town', cost:0, once:true, result:'Your parents are settling into retirement. They remind you that you are always welcome at their table.'},
+    visit:{label:'Visit your parents', location:'parents', cost:0, once:true, result:'Your parents are settling into retirement. They remind you that you are always welcome at their table.'},
     wander:{label:'Wander along the path', location:'woods', cost:0, result:'You take in the quiet woodland and listen to the stream.'},
     forage:{label:'Forage', location:'woods', cost:15, result:'You gather a handful of wild herbs.', item:'wildHerb'},
     pan:{label:'Pan for Dust', location:'woods', cost:25, result:'You carefully pan the stream and collect a small measure of Dust.', item:'dust'},
@@ -121,7 +122,7 @@
     'mitzie:0:mitzie':'Mitzie tells you, very seriously, that there is a monster outside her window.',
     'mitzie:1:asher':'Asher thanks you for the tea. Mitzie slept all night for the first time in weeks.',
     'mitzie:1:fran':'Fran thanks you warmly. Mitzie slept the whole night through.',
-    'mitzie:1:mitzie':'Mitzie says she slept great. She does not think the monster is gone, though.',
+    'mitzie:1:mitzie':'Mitzie says she slept great. She does not think the monster is gone, though. She says it comes out when there is no moon.',
     'mitzie:2:asher':'Asher says he has sat outside at night, waiting and watching. He has not seen anything.',
     'mitzie:2:fran':'Fran says she feels watched when she is in the back yard, where Mitzie’s window faces.',
     'mitzie:2:mitzie':'Mitzie describes the monster. It has shiny eyes and it snuffles under her window. It used to stop at the corner where a pot of strong-smelling leaves sat, and it never came past. The pot is empty now. That sounds like a wild creature, and a plant once kept it away.',
@@ -131,13 +132,19 @@
     'love:1:tobias':'Tobias goes red when you mention the letter. He would rather not talk about it in the lane. An invitation to dinner might get him talking.'
   };
   const QUEST_NOTES = {
-    mitzie:['Asher and Fran want calming tea for Mitzie’s nightmares.','Mitzie is sleeping, but she does not think the monster is gone. Forage in the woods on a night with no moon.','You heard something in the woods and found nothing. Ask Asher, Fran and Mitzie what they have noticed.','Mitzie’s monster is a wild creature that a certain plant keeps away. The plant grows in the wilderness, which cannot be reached yet.'],
-    love:['','A letter in the order box: “I need a love potion. I will pay whatever it costs. Please do not tell anyone. — Tobias”','Tobias will not talk about his letter in the lane. Inviting him to dinner is not possible yet.']
+    // Creator rule (0.6.1): quest steps are sparked by talking with people, so the order box carries no hints. Only the letter itself is shown.
+    love:['','“I need a love potion. I will pay whatever it costs. Please do not tell anyone. — Tobias”','“I need a love potion. I will pay whatever it costs. Please do not tell anyone. — Tobias”']
   };
   const GREENHOUSE = {price:1000,builder:'corin'};
   // Where clicking a map place takes you (0.6). The game still has four locations; every building in town leads to Town for now.
-  const TOWN_PLACES=['inn','tavern','market','supplies','eatery','workshop','storefront','parents','house1','house2','house3','house4','houseA','houseB','houseC','houseD','farm','mill','bridge','cemetery'];
-  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':TOWN_PLACES.includes(id)?'town':null;
+  // From 0.6.1 each of these buildings is its own location, and only what is in it can be done there (creator rule).
+  const VISITABLE={inn:'the inn',tavern:'the tavern',supplies:'the supplies seller’s shop',eatery:'the eatery',workshop:'the carpenter’s workshop',storefront:'the empty storefront',parents:'your parents’ home',
+    house1:'Hale and Odette’s house',house2:'Bram’s house',house3:'Petra’s house',house4:'Corin’s house',houseA:'Garrick and Lise’s house',houseB:'Nell’s house',houseC:'Ansel’s house',houseD:'Tobias’s house',
+    farm:'Asher and Fran’s farm',mill:'the Dust mill',cemetery:'the cemetery'};
+  function isLocation(id){return typeof id==='string'&&(hasOwn(LOCATIONS,id)||hasOwn(VISITABLE,id));}
+  function locationInfo(id){return hasOwn(LOCATIONS,id)?LOCATIONS[id]:{name:PLACES[id].name,day:PLACES[id].detail,night:PLACES[id].detail};}
+  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'||id==='bridge'?'town':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
+  const placeOf=location=>location==='home'?'cottage':location==='garden'?'gardenPlot':location==='town'?'market':location;
   const peopleAt=id=>Object.keys(PEOPLE).filter(person=>PEOPLE[person].home===id||PEOPLE[person].work===id);
   function talkLine(n,id){
     const p=PEOPLE[id],q=n.quests,key=['asher','fran','mitzie'].includes(id)?`mitzie:${q.mitzie}:${id}`:id==='tobias'&&q.love===1?'love:1:tobias':null;
@@ -174,14 +181,14 @@
     workshop:{name:'Carpenter’s workshop',kind:'Business',detail:'Timber, tools and repairs.'},
     storefront:{name:'Empty storefront',kind:'Business',detail:'A shop front that could be bought one day.'},
     parents:{name:'Parents’ home',kind:'Home',detail:'A smaller home for your parents’ retirement.'},
-    house1:{name:'House',kind:'Home',detail:'One of four family homes.'},
-    house2:{name:'House',kind:'Home',detail:'One of four family homes.'},
-    house3:{name:'House',kind:'Home',detail:'One of four family homes.'},
-    house4:{name:'House',kind:'Home',detail:'One of four family homes.'},
-    houseA:{name:'House',kind:'Home',detail:'A family home.'},
-    houseB:{name:'House',kind:'Home',detail:'A family home.'},
-    houseC:{name:'House',kind:'Home',detail:'A family home.'},
-    houseD:{name:'House',kind:'Home',detail:'A family home.'},
+    house1:{name:'Hale and Odette’s house',kind:'Home',detail:'One of four family homes.'},
+    house2:{name:'Bram’s house',kind:'Home',detail:'One of four family homes.'},
+    house3:{name:'Petra’s house',kind:'Home',detail:'One of four family homes.'},
+    house4:{name:'Corin’s house',kind:'Home',detail:'One of four family homes.'},
+    houseA:{name:'Garrick and Lise’s house',kind:'Home',detail:'A family home.'},
+    houseB:{name:'Nell’s house',kind:'Home',detail:'A family home.'},
+    houseC:{name:'Ansel’s house',kind:'Home',detail:'A family home.'},
+    houseD:{name:'Tobias’s house',kind:'Home',detail:'A family home.'},
     cottage:{name:'Herbalist’s cottage',kind:'Home',detail:'Your home, workbench and order box.'},
     gardenPlot:{name:'Your garden',kind:'Garden',detail:'Six beds behind the cottage.'},
     farm:{name:'Asher and Fran’s farm',kind:'Farm',detail:'A small farm. Asher, Fran and Mitzie live here and sell what they can spare in town.'},
@@ -239,7 +246,7 @@
   function validCore(s,version) {
     return !!s && s.version===version && Number.isSafeInteger(s.absoluteDay) && s.absoluteDay>=0 && s.absoluteDay<Number.MAX_SAFE_INTEGER &&
       Number.isInteger(s.phase) && s.phase>=0 && s.phase<5 && Number.isInteger(s.energy) && s.energy>=0 && s.energy<=MAX_ENERGY &&
-      hasOwn(LOCATIONS,s.location) && Number.isSafeInteger(s.pantry) && s.pantry>=0 &&
+      (version>=8?isLocation(s.location):typeof s.location==='string'&&hasOwn(LOCATIONS,s.location)) && Number.isSafeInteger(s.pantry) && s.pantry>=0 &&
       Array.isArray(s.completed) && new Set(s.completed).size===s.completed.length && s.completed.every(id=>hasOwn(ACTIVITIES,id)&&ACTIVITIES[id].once) &&
       Array.isArray(s.log) && s.log.length<=LOG_LIMIT && s.log.every(e=>e && Number.isSafeInteger(e.day)&&e.day>=0&&e.day<=s.absoluteDay&&Number.isInteger(e.phase)&&e.phase>=0&&e.phase<5&&typeof e.text==='string'&&e.text.length<=500);
   }
@@ -282,10 +289,13 @@
   const validV4=s=>validCore(s,4)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK);
   const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
   const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
-  function validState(s) {return validCore(s,VERSION)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s);}
-  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse). Existing progress is kept; new fields start at their defaults.
+  const validFull=(s,version)=>validCore(s,version)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s);
+  function validState(s) {return validFull(s,VERSION);}
+  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
+    // 7 → 8: buildings became locations. The save shape is unchanged; a save standing in Town is now in the market square.
+    if(validFull(s,7)) return {...clone(s),version:VERSION};
     let n=null;
     if((validCore(s,1)&&!hasOwn(s,'inventory')||validCore(s,2)&&validInventory(s.inventory,['wildHerb']))&&!hasOwn(s,'garden'))n={...clone(s),inventory:{...initialInventory(),wildHerb:s.inventory?s.inventory.wildHerb:0},garden:initialGarden()};
     else if(validCore(s,3)&&validInventory(s.inventory,V3_ITEMS)&&validGarden(s.garden)&&!hasOwn(s,'recipes')){n=clone(s);n.inventory={...initialInventory(),...n.inventory};n.garden={dust:n.garden.dust,tonic:false,plots:n.garden.plots};}
@@ -307,7 +317,7 @@
   function available(s, action) {
     if (!action || typeof action.type!=='string') return 'Unknown action.';
     switch(action.type) {
-      case 'travel': return !hasOwn(LOCATIONS,action.to) ? 'Unknown location.' : action.to===s.location ? 'You are already here.' : null;
+      case 'travel': return !isLocation(action.to) ? 'Unknown location.' : action.to===s.location ? 'You are already here.' : null;
       case 'activity': {
         const a=hasOwn(ACTIVITIES,action.id)?ACTIVITIES[action.id]:null;
         if(!a||a.retired) return 'Unknown activity.';
@@ -386,13 +396,13 @@
       }
       case 'talk': {
         if(typeof action.person!=='string'||!hasOwn(PEOPLE,action.person))return 'There is no one by that name.';
-        if(s.location!=='town')return 'They are in town.';
+        if(!peopleAt(placeOf(s.location)).includes(action.person))return `${PEOPLE[action.person].name} is not here.`;
         return s.talked.includes(action.person)?'You have already talked today.':null;
       }
       case 'buildGreenhouse': {
         if(s.greenhouse==='built')return 'You already have a greenhouse.';
         if(s.greenhouse!=='offered')return 'No one has offered to build one.';
-        if(s.location!=='town')return `${PEOPLE[GREENHOUSE.builder].name} is in town.`;
+        if(s.location!==PEOPLE[GREENHOUSE.builder].work)return `${PEOPLE[GREENHOUSE.builder].name} is at his workshop.`;
         return s.money<GREENHOUSE.price?'Not enough coins.':null;
       }
       case 'acceptOrder': case 'declineOrder': case 'fulfillOrder': {
@@ -408,14 +418,14 @@
       case 'buy': {
         const g=typeof action.item==='string'&&hasOwn(SHOP,action.item)?SHOP[action.item]:null;
         if(!g)return 'That is not for sale.';
-        if(s.location!=='town')return 'Supplies are sold in town.';
+        if(s.location!=='supplies')return 'Supplies are sold at the supplies seller’s shop.';
         if(s.money<g.price)return 'Not enough coins.';
         return (g.pantry?s.pantry:s.inventory[action.item])>=Number.MAX_SAFE_INTEGER?'Inventory is full.':null;
       }
       case 'meal':
         if(s.phase>2) return 'You have eaten all three meals today.';
         if(action.source==='pantry') return s.location!=='home'?'Eat at home first.':s.pantry===0?'The pantry is empty. Your parents will share a meal.':null;
-        if(action.source==='parents') return s.location==='town'?null:'Visit town to eat with your parents.';
+        if(action.source==='parents') return s.location==='parents'?null:'Visit your parents to eat with them.';
         return 'Unknown meal source.';
       case 'nightfall': return s.phase!==3?'You can settle into the rocking chair after dinner.':s.location!=='home'?'Return home to your rocking chair.':null;
       case 'sleep': return s.phase!==4?'You can go to bed after nightfall.':s.location!=='home'?'Return home to sleep in your bed.':null;
@@ -427,14 +437,14 @@
     if(reason) return {ok:false,state:s,message:reason};
     const n=clone(s); let message;
     switch(action.type) {
-      case 'travel': n.location=action.to; message=`You arrive at ${n.location==='home'?'your cottage':LOCATIONS[n.location].name.toLowerCase()}.`; break;
+      case 'travel': n.location=action.to; message=`You arrive at ${n.location==='home'?'your cottage':hasOwn(VISITABLE,n.location)?VISITABLE[n.location]:n.location==='town'?'the market square':LOCATIONS[n.location].name.toLowerCase()}.`; break;
       case 'activity': { const a=ACTIVITIES[action.id]; n.energy-=a.cost; if(a.once)n.completed.push(action.id); message=a.result;
         if(action.id==='forage'){const rain=n.weather==='rain';n.inventory[a.item]+=rain?WEATHER.rainForage:1;n.foraged++;if(rain)message='The rain has brought up fresh growth. You gather twice as many wild herbs.';
           if(n.phase===4&&moonPhase(n.absoluteDay).full&&roll(n.seed,n.absoluteDay,1000+n.foraged)<MOON.mushroomChance){n.inventory.rareMushroom++;message+=' Under the full moon you find a rare mushroom.';}}
         else if(a.item)n.inventory[a.item]++;
         if(action.id==='forage'){
           if(n.senses.includes('sight')){n.inventory[a.item]+=POTIONS.sightPotion.forage;message+=' Your sharpened eyes pick out an extra handful.';}
-          if(n.quests.mitzie===1&&n.phase===4&&moonPhase(n.absoluteDay).day===0){n.quests.mitzie=2;message+=' Something moves in the dark off the path. You follow the sound, but you are not fast enough and find nothing.';}
+          if(n.quests.mitzie===1&&n.heard.some(key=>key.startsWith('mitzie:1:'))&&n.phase===4&&moonPhase(n.absoluteDay).day===0){n.quests.mitzie=2;message+=' Something moves in the dark off the path. You follow the sound, but you are not fast enough and find nothing.';}
         }
         if(action.id==='pan'&&n.senses.includes('touch')&&roll(n.seed,n.absoluteDay,3000+n.log.length)<POTIONS.touchPotion.chance&&n.inventory.dust<Number.MAX_SAFE_INTEGER){n.inventory.dust++;message+=' Your steady hands catch a little extra.';}
         break; }
@@ -480,5 +490,5 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,REQUEST_NOTES,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,peopleAt,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,REQUEST_NOTES,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });
