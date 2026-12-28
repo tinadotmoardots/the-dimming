@@ -1,0 +1,533 @@
+# The Dimming — Living Game Design Document
+
+**Version:** 0.11 · Herbalism  
+**Status:** Herbalism prototype 0.3 implemented with provisional content; broader first playable scope remains in development.  
+**Title:** The Dimming (confirmed by creator)  
+**Owner:** Game creator
+
+> This document distinguishes the creator's established ideas from design proposals and unanswered questions. Nothing marked Proposed or Open is a commitment. Update this file as decisions are made; it can live beside the game's source code in version control.
+
+## 1. Vision
+
+**Established:** The player begins as a child learning herbalism from their father, then becomes an independent herbalist at 18, growing, processing and collecting ingredients to craft potions in a dim fantasy world. Some ingredients require specific places, weather, seasons or times of day; others come from creatures or mining. Legends disagree about whether the world once was bright and why that may have changed.
+
+**Inspirations:** Stardew Valley (cultivation and everyday life), Slime Rancher (creatures and resource collection), The Sims (life simulation), Kingdom of Loathing and The Hitchhiker's Guide to the Galaxy (text-driven presentation). These are reference points, not specifications or commitments to reproduce their systems.
+
+**Proposed design pillars:**
+- A living ecology: resources have reasons for appearing where and when they do.
+- Herbalism as a craft: raw materials become processed ingredients and then useful potions.
+- Discovery through observation and exploration rather than only grinding.
+- A mysterious world whose inhabitants have their own beliefs about its history.
+- A text-first game that is enjoyable without relying on future graphics.
+
+**Established direction:** Cozy and mysterious; the dim world is normal to its inhabitants. Town is safe, but danger exists elsewhere. The player lives freely, discovers things organically, and may eventually uncover and choose whether to reverse the Dimming. A graphical version would begin moody and drab. The community and ecology are not broken merely because they are adapted to darkness.
+
+**Open:** Exact character customization fields, platform, mechanical scope, final visual style, precise climate/world changes and whether optional multigenerational gameplay is feasible. The childhood tutorial leads to a modest, self-made adult start rather than a large inherited fortune.
+
+### Interface copy (creator-approved)
+
+The playing interface should feel like a game, not a presentation explaining one. Use concise functional labels and remove taglines, redundant subtitles, obvious explanations and development notes from the main game screen. Put development information in documentation (or a future settings screen) and teaching in tutorials or contextual help. Preserve gameplay narration, location descriptions, dialogue and activity journal text; the creator explicitly distinguished these from the unwanted UI copy. Keep meaningful status, costs, warnings and save controls.
+
+## 2. World and lore
+
+### Established canon and creator-directed lore
+- The world is dim; daytime resembles the night sky above a distant city on the horizon. Daytime stars are barely visible. At night stars are brilliant, like the Grand Canyon night sky. The moon is visible and waxes and wanes.
+- The town is cozy and safe; dangerous places exist elsewhere. A graphical version begins moody and drab, not necessarily miserable.
+- Stories describe a bright world, but disagree about its history: punishment, a test, and other interpretations. The protagonist's father thinks the world has always been dim.
+- Summer, rain, hot springs, magical and mundane creatures exist. Agriculture is broadly familiar, but cultivated plants need Dust to grow in the dim world; society has adapted over generations.
+
+### Creator's current explanation of the Dimming (direction established; details provisional)
+1. The world was scorching hot, possibly as part of a natural climate cycle analogous to ice ages and warmer periods.
+2. To solve the heat crisis, plants were cultivated deep in a volcano near lava pools. They emit thick black mists carried upward by heat into the atmosphere, blanketing the world in protective haze.
+3. The intervention succeeded, with lasting unintended consequences. Plants, animals, livelihoods and society adapted; knowledge of its origin became disputed folklore.
+4. There is an objectively correct explanation that the player can discover. The player may eventually have the option to reverse the Dimming. Some townspeople would benefit, others would lose their livelihoods. Present-day society may be better equipped to handle heat, but this is not yet decided.
+
+### Dust (creator direction; physical/magical details provisional)
+- Ordinary cultivation requires Dust in addition to familiar farming activities. The volcanic plant fog captures or consumes sunlight; Dust concentrates in places such as mountain streams. The creator suggests a light-intensity threshold explains why weaker moonlight and starlight remain visible.
+- **Proposed explanation, not canon:** mist absorbs intense sunlight, converts it to stored magical energy and condenses into particles; precipitation and stream sedimentation concentrate particles. Plants draw that stored energy from soil through their roots. The mist is selectively reactive rather than simply opaque; this is a fictional magical mechanism, not a real-world atmospheric claim.
+- **Established in v0.5:** maintain a soil Dust reserve that needs topping up once per week. Personal collection resembles panning for gold; the player is initially inefficient and collecting takes effort. Taller trees and lush foliage can indicate Dust-rich areas. Families who collect Dust pass down knowledge across generations; the best collection spots are already known and gathered from.
+- **Established Dust mill:** a local family operates a mill with filters and water diversions to extract Dust from a stream. Dust is very fine, sinks when water is left to settle, and is easily resuspended. The mill is a specialized livelihood, not an invention the player introduces.
+- **Proposed gameplay:** purchase Dust or pan at accessible sites; a garden-bed reserve displays remaining days, replenishment restores up to seven days, and lack of Dust pauses growth and eventually kills plants (confirmed v0.6; exact grace period open). Represent slower panning through energy expenditure and limited yield rather than elapsed clock time. Training, discovery of new deposits, refining, rain replenishment and employee delegation are candidates, not approved rules.
+- **Open:** exact dosage, whether reserves are per bed or shared, whether topping up is on a common weekday or relative to application, depletion grace period, panning limits and yields, deposit renewal, storage, price, quality, access rights to established collection spots, whether all wild species require Dust, and the actual relationship between Dust and the mist. Whether the public knows Dust's atmospheric origin or only its practical use is undecided; avoid spoiling the Dimming mystery.
+- **Potential post-Dimming consequence:** if the haze ceases producing Dust, new sunlight might replace the resource for some crops while Dust-dependent species and livelihoods need alternatives. The persistence of existing Dust and crops' responses are not settled. Do not assume an automatic universal benefit or collapse.
+
+### Technology and material culture (established direction v0.6)
+- Medieval-ish rather than a strict historical era. No electricity; simple machinery exists. Plumbing and refrigeration exist to a limited degree; exact capabilities open.
+- Proposed examples: gravity-fed pipes, cisterns, icehouses, cold cellars, waterwheels, gears, pulleys, oil lamps, hand tools and non-electric processing equipment. These examples are not canon. Avoid silently adding modern appliances or assuming magic is a universal replacement for technology.
+
+### Distinguish truth, beliefs and discovery
+Keep creator-facing lore separate from player-visible facts. Legends are in-world claims, not verified facts. Do not expose the truth through early item descriptions or flavor text. The player's growing botanical knowledge may provide a route to the truth (proposed).
+
+### Open lore questions
+- Who created the volcanic planting, when, and how was knowledge lost? How long has it been?
+- How exactly does the proposed intensity-sensitive mist and Dust cycle operate, what maintains it, and how could it be reversed?
+- Is the original heat crisis over? What evidence exists, and what happens to climate after reversal?
+- Which species and trades depend on the haze? Dust panning, the family mill and weekly reserves are established; quantities, economics and exact depletion grace periods remain open.
+- What are the parents’ names, personalities, retirement arrangements and roles in the mystery? The father is an herbalist and the childhood mentor.
+- Is reversal permanent, gradual, adjustable, or reversible? None of these variants has been selected.
+
+## 3. Player experience and progression
+
+| System | Established idea | Still to decide |
+|---|---|---|
+| Player identity | Starts as a child; father teaches herbalism; open-ended play begins at 18 | Customization fields, tutorial ages/length, exact starting assets and living arrangements; full player customization and childhood bonuses confirmed |
+| Garden | Some herbs are personally cultivable; cultivation needs Dust | Weekly Dust reserve confirmed; neglect pauses growth and eventually kills plants; no overwatering. Six beds of four independently planted spaces, shared Dust reserve, species-specific harvest and seasons confirmed; dosage, grace periods, equipment and soil details open |
+| Wild gathering | Some ingredients require specific locations or conditions | Exploration interface, availability, regrowth, discovery, tools |
+| Processing | Herbs are processed before or as part of crafting | Methods, quantities, equipment, quality, time |
+| Potion crafting | Treat illness, enhance player abilities, help plants grow, sell for income | Inherited recipes, experiment/discovery and failure confirmed; exact rules, pricing, environmental and creature communication effects undecided |
+| Creatures | Magical and mundane creatures; domestication, befriending, breeding, raising, renewable harvests, danger, combat, animal husbandry and handling | Species, care, ethical sourcing, combat rules, specific harvesting methods |
+| Mining | Advanced recipes may require crushed gemstones and specialized tools | Mine access, extraction, processing, tool upgrades |
+| Time and weather | Unlimited time within each phase, energy limits activities; exactly three meal opportunities/day; sleep in own bed changes day | Skipping/late meals, weather and costs open; deliberate wait/rest action triggers nightfall; full meal refill, calendar and zero-energy behavior confirmed |
+| Story | Free-form discovery, contradictory legends, skeptical father, eventual optional Dimming reversal and community vote | Discovery gates, outcome rules, post-decision play |
+| Community | Friendships, romance, marriage, children, rivalries, routines, celebrations, disasters, migration, scripted and responsive events | Schedules, relationship model, voting and consequence mechanics |
+| Economy | Potion sales, traders, homes, furniture, clothes, seeds, animals, tools, workshops, gifts, community, employees; possible other businesses | Home visits and outdoor order box established; storefronts purchasable later. Pricing, wages, delegation, acquisition and management rules open |
+| Skills | Formal skill system; primarily practice-based improvement, with some training and other methods | List, XP thresholds, passive benefits, training rules |
+| Meals | Home-grown or bought food, eateries, planned shared meals, communal holiday meals; full energy restoration | Meal preparation, social effects, scheduling, specific fallback providers; community ensures meal access |
+| Personal care | Immersive routine, few meaningful stats | Which actions are optional, meaningful stats and effects |
+| Generations | Optional aspirational system: aging, lifespans, retirement, children and succession | Time scale, demographic simulation, inheritance and feasibility |
+
+### Childhood tutorial and family (established)
+- Begin as a child. The father is an herbalist and teaches the player mechanics as they grow up; the tutorial ends at age 18.
+- The father has passed on what the player knows. Both parents are preparing to retire to a smaller home with their own space and fewer responsibilities; both still help from time to time.
+- Their ongoing relationship with the player is part of the world, not a death or disappearance used to hand over the tutorial.
+- Parents take most of their modest wealth into retirement; they have lived simply and want the player to be self-made. Exact ownership, starter tools, money, family home layout, timing of the move and the exact customization options are open; do not assume the player inherits a fully equipped estate or that the parents withhold all necessities. The creator wants total control of character creation; specific fields (name, appearance, gender/pronouns, etc.) are to be defined rather than restricted prematurely.
+- Childhood choices affect starting abilities and relationships. Different children invite the player to join different play activities; the chosen activities provide skill bonuses and strengthen relationships with those involved. Exact choices, trade-offs, and values are open. Avoid permanent lockouts from ordinary childhood choices (proposed).
+
+**Proposed tutorial structure:** short playable episodes at different ages, e.g. 5–6 (routine and harvesting), 8–9 (garden), 11–12 (processing and first potion), 14–15 (foraging and customers), 17 (independent work), 18 (transition to open play). These ages and lessons are illustrative only. Teach only mechanics already implemented; build the tutorial after testing the adult gameplay loop. Childhood friendships and activity-linked bonuses are confirmed; the episode implementation is proposed.
+
+### Candidate core loop (proposed)
+
+Observe conditions → choose an activity → cultivate or explore → gather ingredients → process ingredients → craft potions → use, trade or deliver potions → unlock knowledge, resources or access → repeat.
+
+Possible long-term progression: novice herbalist → skilled practitioner → specialist in unusual ingredients and advanced alchemy. A formal skill system is confirmed; titles, presentation and exact levels remain open.
+
+### Daily life and time (creator direction)
+The daily routine is meant to drive time rather than a constantly running clock. Wake at 5 AM, perform self-care and farm chores, eat breakfast to set time to 7 AM, work/socialize/explore, eat lunch to set time to noon, do other activities, eat dinner to set time to 6 PM, continue activities, trigger nightfall by a deliberate wait/rest activity (e.g. sitting in a rocking chair), then explore or do other things at night. Sleeping in the player's bed changes the day. Meals restore energy to full. Energy is a meaningful resource. **Confirmed in v0.3:** time does not advance within a phase, regardless of activities; energy limits productive actions. Eating is limited to the three designated meals each day. The routine should feel immersive without a large set of mandatory personal-care meters.
+
+| Period | Anchor / trigger | Example activities |
+|---|---|---|
+| Early morning | Wake 5 AM | Brush teeth, self-care, farm chores |
+| Morning | Breakfast → 7 AM | Work, gather, talk to people, explore |
+| Afternoon | Lunch → 12 PM | Craft, gather, social activities |
+| Evening | Dinner → 6 PM | More work, socializing, exploration |
+| Night | Deliberate wait/rest activity after dinner | Night-only gathering, other activities |
+| Next day | Sleep in own bed | Day increments; wake at 5 AM |
+
+**Implementation direction:** use named phases and fixed clock anchors, not an automatic timer or per-action minutes. Each designated meal can be eaten at most once per day; no additional eating. Energy is consumed by productive activities; each meal restores it to full. A deliberate wait/rest action after dinner advances to night without granting an extra meal (confirmed direction; rocking chair is a candidate interaction). Skipping meals, specific fallback meal providers and energy costs remain open. Proposed: the transition costs no energy and does not restore it. Guard against backwards clock jumps, infinite same-phase resource/relationship farming, and being unable to reach bed.
+
+### Exhaustion and rescue (established)
+- At zero energy, strenuous actions are unavailable. Socializing and exploration in noncombat areas remain available.
+- If the player runs out of energy in a combat area, they are knocked out; someone in town sends someone to find and rescue them.
+- **Proposed safeguard:** movement in safe areas, access to the next designated meal and sleep remain possible at zero energy. Combat-area actions that reduce energy to zero must trigger rescue rather than the ordinary safe exhaustion state. No death, item loss, forced day rollover, rescue fee or other penalty has been approved. Rescue destination, who arranges rescue, timing, and whether the player can reenter dangerous areas are open. No additional meal or arbitrary curfew.
+
+### Calendar and schedules (established)
+- Four seasons of 30 days each initially; 120 days per year. Seven-day week; birthdays and anniversaries; businesses close on particular days and at particular times.
+- **Proposed implementation:** derive season, day of season and weekday from a single absolute day counter, with an uninterrupted weekday cycle across seasons and years. A 30-day season shifts the weekday by two; a 120-day year shifts it by one. Track birthdays/anniversaries using season and day; business schedules use weekday and named time phase. The exact season/weekday names, starting weekday, holiday dates, opening hours, lunar length and relationship of weekly Dust maintenance to the calendar remain open.
+
+### Meals, food and social occasions (established)
+- Grow food ingredients or purchase them from someone in town. The town has a tavern and a few other eateries. Meals may be planned with other characters, romantically or platonically. Some holiday events involve expected communal meals.
+- Every breakfast, lunch and dinner restores energy to full, independent of food choice. Shared meals give temporary benefits and affect social standing with the people involved. These are still the three designated meal opportunities; a shared or holiday meal uses its corresponding slot, rather than adding an extra meal (proposed implementation interpretation).
+- Open: cooking rules, ingredient and money costs, meal booking and availability, duration/type of buffs, whether social standing means individual relationship and/or broader reputation, whether attendance is compulsory, and specific fallback meal providers when supplies or money are exhausted. **Established in v0.6:** the player knows enough kind people that inability to afford or obtain food must not prevent access to the three daily meals. Proposed: a parent or neighbor offers a free meal, without requiring a friendship threshold. Exact provider and interaction remain open; skipping meals was not explicitly resolved. Proposed: no food-based energy tiers; differentiate food via flavor, expense, convenience and social context. Avoid soft-locks and repeated social rewards from the same meal.
+
+### Formal skills and learning (established direction)
+- A formal skill system primarily improves through practice. Training and other leveling methods exist in some cases. Childhood activities grant starting bonuses and relationship boosts.
+- Candidate skills (not approved list): cultivation, herbalism/foraging, alchemy, cooking, animal husbandry, animal handling, mining, hunting, combat, commerce, leadership and craftsmanship. Decide where related skills should be merged. Proposed: award progress for meaningful successful actions; use small test skill progression before expanding, and prevent trivial repeat-action grinding.
+- Open: levels vs continuous proficiency, XP, unlocks, training costs, caps, failures as learning, and skill effects on outcomes/energy/yields. Animal husbandry and handling specifically confirmed as skills.
+
+### Garden neglect (established v0.6)
+- When a plant lacks water or Dust, growth stops; prolonged neglect eventually kills it. Overwatering is not a mechanic.
+- Open: number of neglected days before death, whether the two deficiencies have separate counters, whether recovery resets or gradually reduces accumulated stress, treatment of dead plants and species-specific tolerance.
+- Proposed prototype: a shared, configurable consecutive-neglect limit; one water flag per day, seven-day Dust reserve, and growth/neglect updates on sleep. Treat numerical limits as test data until approved. Repeated watering should not grant repeated skill XP or advance growth.
+
+### Economy, growth and delegation (established direction)
+- Spending includes house expansions, furniture, clothes, seeds, animals, tools, workshops, gifts, community investments and employees.
+- **Established v0.6:** the father operated his herbalist business from home, receiving customers in person and leaving an order box outside for requests when away. Dedicated storefronts can be purchased later. The early business should reflect this established practice, not assume a commercial shop is inherited.
+- Proposed: a persistent order record with requester, requested items, reward, status and optional deadline; accept and fulfill requests independently of being home when submitted. One test order can demonstrate the full income loop. Prices, order generation, delivery, deadlines, shop hours, storefront acquisition and whether customers arrive automatically are open.
+- The player can hire and train people to care for farm tasks and chores. Purchasing and managing other businesses is a possible later expansion, not a commitment.
+- Proposed progression: manual work → better tools/workshops → trained help → optional enterprise management. Delegation should free time/energy for other interests without making the original mechanics obsolete. Wages, task assignments, schedules, output, training and worker agency are open.
+
+### Generational play (aspirational; explicitly not required)
+- People may have lifespans, age and die; community investment may improve lifespans.
+- The player may marry, have a child or adopt; adoption need not require marriage.
+- As the player character grows old, they may prepare a child to take over, pass on knowledge, retire and continue play as that child. The original childhood tutorial becomes a recurring family pattern.
+- Proposed inheritance categories: assets, property, knowledge/journals, skills influenced by training, family reputation, heirlooms and persistent world history. Proposed: retired former player characters can remain NPCs. None of these transfer rules is finalized.
+- Open: lifespan/time scale, aging settings and pacing, successor eligibility and selection, childless succession, whether retirement precedes death, community health effects, population replacement, age-appropriate relationships, multiple children, genealogy and preservation of save history. Do not assume every player must engage in generational play or that an unchosen lack of heir ends their game.
+- **Scope:** defer implementation until the basic game and community are fun. Use stable character and household IDs; avoid assuming a single unchanging protagonist in save design. Do not implement a full population simulator preemptively.
+
+### Community, relationships and consequential choices (creator direction)
+- The town includes meaningful friendships, romance, marriage, children, rivalries, and daily routines. Some community events happen regardless of player action, while others respond to actions.
+- Celebrations and disasters bring the community together; some people encountered in the wilderness may decide to move into town based on interactions.
+- Example: a person asks for a love potion. Options include explaining there is no such potion and encouraging a date; offering a pink rose-and-lavender mocktail and a bouquet of the recipient's favorite flowers; helping in another way; or discouraging them. If the couple marries, they might name a child after the player or express thanks in another way. These are illustrative branches, not a guarantee of romantic success or finalized quest content.
+- Animal husbandry and handling are skills; traders make creature/combat-related resources obtainable without combat, with varying prices or rates.
+
+### Town scale and outside world (established direction)
+- A substantial but non-bustling starting town: enough residents to feel like civilization, all potentially knowable but only through significant time and effort. Exact population, households and professions are open.
+- Traveling merchants connect the town to larger and smaller settlements. For the initial game, those settlements provide flavor more than function; influence and interaction are limited. Possible later post-game-plus sandbox expansion is optional, not a commitment.
+- Proposed content strategy: start with a small cast for testing, then expand to households with overlapping relationships, professions, schedules and views on the Dimming. Do not fix a final population yet.
+
+### The community vote (creator direction)
+The player can eventually influence whether the Dimming is reversed. The community begins approximately evenly divided (50/50). Relationships, interactions and decisions shift support toward the outcome the player wants. Some livelihoods depend on dim conditions while others would thrive with more light. The choice is optional and emerges from free-form life and discovery, rather than being the player's mandatory initial mission.
+
+**Proposed design guardrail:** separate personal affection from a resident's position on the Dimming. A close friend might still oppose a change that threatens their family. Give the player ways to understand material concerns and, potentially, address them through practical help. Exact vote timing, eligibility, ties, UI, thresholds, changes in population and detailed post-vote consequences are open. **Established:** the game continues after the Dimming decision and a new holiday commemorates it. Holiday name, date, traditions and differences between outcomes are open. Do not assume a third ending or a compromise mechanism has been approved.
+
+## 4. Ingredients, ecology and recipes
+
+Use the catalog as a design inventory; placeholder labels are intentionally not final item names. A location requirement, spawn condition, growing condition and harvesting method should be separate data fields.
+
+| ID | Ingredient concept | Source | Established requirements | Open decisions |
+|---|---|---|---|---|
+| I-001 | Cultivable herb | Personal garden | Can be grown at home | Species, growth time, weather, processing, effects |
+| I-002 | Summer night mushroom | Wild location, unspecified | Night, after rain, summer | Rain window, location, persistence, cultivation potential, use |
+| I-003 | Hot spring flower | Hot spring environment | Thrives near hot springs | Season, harvest timing, rarity, whether transplanting is possible |
+| I-004 | Magical creature material | Living magical creature | Creature-derived | Species, safe harvest method, behavior, regrowth, use |
+| I-005 | Mundane creature material | Living mundane creature | Creature-derived | Species, harvest method, use |
+| I-006 | Crushed gemstone | Mining and processing | Specialized processing tools; may appear in very powerful recipes | Gem type, equipment, cost, recipe, mine access |
+| I-007 | Dust | Deposits such as mountain streams | Required for ordinary cultivation in dim world | Panning and mill extraction established; exact origin, yield, dosage, processing, persistence and other uses open |
+
+### The family recipe book (established)
+- The father started the current generational recipe book after the older book, begun by the player's great-great-great-grandparents, was lost in a fire. The current book is passed down; the player adds newly learned recipes to it. Do not assume the original survived or the fire was suspicious.
+- Recipes are learned through inherited knowledge, trial and error, exploration, and finding or buying books and individual pages. Failed recipes and unintended effects are possible.
+- **Established in v0.5:** ingredients have discoverable properties that inform experimentation; different combinations and processing can produce different effects. The exact property model, quantities and reaction rules remain open.
+- **Proposed:** track known recipe IDs independently of inventory and keep a journal of experiments (ingredients, processing, results, observations). Separate known recipe execution from free experimentation. A discovered valid recipe can be recorded without requiring a second successful craft. Keep experiment outcomes understandable and avoid making arbitrary combinations the only path to required recipes.
+- **Open:** whether recording is automatic or manual, duplicate pages, recipe prerequisites, whether known recipes can fail, whether failure consumes all inputs, reproducibility/randomness, side effects, and whether the player can name or annotate recipes. If generational play is implemented, preserve the book across succession; exact inheritance mechanics remain open.
+
+### Ingredient design template
+- ID / name / category:
+- Description and sensory details:
+- Source and allowed locations:
+- Spawn conditions (season, time of day, current or recent weather):
+- Growth and cultivation conditions (if applicable):
+- Useful parts (only those the species has and that are useful; not every plant flowers):
+- Harvest method, required tools, regrowth and quantity:
+- Processing transformations and equipment:
+- Uses, properties, rarity and value:
+- What the player initially knows; how further knowledge is unlocked:
+- Related lore, NPCs and quests:
+
+### Recipe design template
+- ID / name / intended effect:
+- Inputs with quantities and required processed states:
+- Station / equipment requirements:
+- Recipe discovery or unlock method:
+- Time cost, yield, quality rules and failure behavior:
+- Uses, recipients, progression dependencies:
+
+### Ecology rules to decide
+- Does a mushroom appear after rain stops, during nighttime rain, or both? How long is the eligible window?
+- Do rare ingredients remain if missed, or disappear with changing conditions?
+- Can the player track conditions and learn clues in an ingredient journal?
+- Are rare ingredients optional rewards or required for progression? If required, how do we prevent long dead periods?
+- Are the materials from creatures willingly shed, collected through care, traded, or obtained through other methods?
+- Weekly Dust reserves and neglect consequences are confirmed; determine dosage, death grace periods and other species-specific growing conditions. Other adapted systems remain optional proposals, not replacements for Dust.
+- A single species may have different useful parts and transformations; no requirement that all plants have flowers or every part be useful.
+
+## 5. Locations and characters
+
+| Concept | Status | Notes |
+|---|---|---|
+| Personal garden | Established | Home cultivation; layout undecided |
+| Hot springs | Established as an environment | Flower habitat; map and access undecided |
+| Mining area | Implied by established mining concept | Name, location and gameplay undecided |
+| Mushroom habitat | Open | No specific biome given |
+| Home / workbench | Proposed starting layout | Home-based herbalist trade established; processing station and exact starter assets open |
+| Outdoor order box | Established | Father received requests while away; early player business model |
+| Dedicated storefront | Established future option | Purchase, location, inventory and staffing rules open |
+| Father's character | Established | Herbalist, skeptical about the old light, childhood mentor, later retires and helps periodically |
+| Mother | Established | Retires with father; helps periodically; personality and role open |
+| Parents' retirement home | Established concept | Smaller home with fewer responsibilities; location and timing open |
+| Town and residents | Established | Safe community, relationships, events, vote and livelihoods |
+| Shops / traders | Established in part | Traveling traders and town food sellers; stock rules open |
+| Tavern and eateries | Established | Meal venues; names, menus, scheduling and costs open |
+| Mountain streams | Established | Dust deposits; amateur panning, visible vegetation clues and established family gathering spots; exact access/yield open |
+| Dust mill | Established | Family-run stream filtration/diversions; fine Dust settles in still water and resuspends easily; name, family and trade terms open |
+| Other settlements | Established as world flavor | Larger and smaller places; limited interaction initially; optional future expansion |
+| Volcanic caverns | Creator-directed lore | Plants near lava pools generate atmospheric haze; access and geography open |
+
+## 6. First playable prototype (proposed)
+
+**Goal:** Prove the act of planning around an environment, collecting and processing a resource, and crafting a potion is interesting in text. Not a full farming simulator or completed story.
+
+### Minimal content and scope
+- One home/garden and one wild gathering location; use a weekly Dust reserve and minimal panning site or purchase option (test abstraction; mill simulation deferred).
+- A meal/routine-driven day with 5 AM, 7 AM, noon, 6 PM anchors, a deliberate wait/rest nightfall transition, energy and bed-triggered day rollover; four 30-day seasons, seven-day week and weather test states.
+- Three test ingredient types: a garden herb, an ordinary wild ingredient and the conditional summer-night mushroom. The ordinary wild ingredient is a proposed test item.
+- One processing action and one or two test potion recipes; a minimal inherited recipe book and one controlled property-based experiment with a possible failure/unintended result.
+- Inventory, condition-aware gathering, a visible activity log and a simple journal or recipe view.
+- Proposed small scope addition: one guaranteed fallback meal route and one order-box request that can be fulfilled using the prototype potion, to test the complete daily and income loops. No full NPC scheduling or economy yet.
+- Save/load locally for a single player; no accounts or online services.
+- Use placeholder names and test data until the creator approves content.
+
+### Suggested first screen
+
+```text
+[Day 3 | Summer | Evening · 6 PM | Recent rain | Energy 45]  [Home]
+
+The light outside has faded. Rainwater clings to the garden leaves.
+
+[Garden] [Explore] [Process] [Craft] [Rest until nightfall] [Sleep in bed]
+*Rocking chair is a candidate presentation for the confirmed deliberate night transition.
+
+Inventory / journal / recipes / activity log
+```
+
+The interface is a sketch, not an approved visual design. Exact time/weather rules remain open; sleeping in bed advances the day.
+
+### Acceptance checks
+- Meals move time to designated anchors in sequence and restore energy to full; each meal can occur at most once/day. Ordinary actions do not advance clock time within phases. Nightfall and sleep in bed work; the day increments only on sleep.
+- The player can plant, top up the weekly Dust reserve, advance days and harvest a cultivable herb; test replenishment and depletion over seven day transitions, and growth pause and eventual death from neglect. Also test missed watering, recovery before death and harmless repeat watering; exact death threshold is configurable test data.
+- Calendar tests cover day 30 → next season day 1, winter → next year, and continuous weekday progression (proposed implementation).
+- At zero energy, strenuous actions are rejected without mutating resources; noncombat exploration and social actions remain available. Combat and rescue may be deferred; do not treat this deferral as changing the rescue rule.
+- An ingredient is available only when all its defined conditions are met; near misses are tested.
+- Processing consumes valid raw inputs and produces the specified output.
+- Crafting validates all inputs before attempting; invalid actions leave resources unchanged. A valid experiment that fails follows its declared consumption/output rules, with no duplication. Record known recipes and test discovery persistence.
+- The player can discover, understand or reasonably infer at least one environmental requirement.
+- Save/reload preserves inventory, garden/Dust state, day/phase, energy, meal state, weather, recipe knowledge and progression, absolute calendar day, and Dust reserve, plant neglect state, and any implemented order status. Test a save near a season boundary.
+- A player can complete the gather → process → craft loop without getting irreversibly stuck.
+- With no money or food, the player can still obtain the appropriate meal, restore full energy and advance the phase exactly once.
+- If the test order-box request is included, acceptance and fulfillment persist in the save, consume the correct potion and pay only once; invalid fulfillment does not change inventory or money.
+
+### Explicitly defer from the first prototype
+Full childhood tutorial, NPC schedules, romance, generations/aging, inheritance, employees, enterprise management, large maps, sophisticated creature simulation, extensive mining, combat, graphical movement, procedural worlds, multiplayer, accounts, cloud saving and hundreds of items, full cooking/social meal scheduling, detailed Dust economies, and playable outside settlements. These are scope deferrals, not permanent exclusions.
+
+## 7. Technical direction (foundation implementation)
+
+The creator has confirmed Mac, VS Code, Git, a GitHub account, and desktop browsers as the target (no mobile game intended). The creator requested development to begin. **Foundation implementation choice:** plain HTML, CSS and JavaScript, with no dependencies or server required; classic scripts allow opening index.html directly. Automated game-rule tests use Node.js (optional for play). This is an implementation choice, not a permanent engine commitment. The creator works with ChatGPT and Claude. No remote repository has been created or modified.
+
+Separate the following concerns so the interface can evolve independently of the simulation:
+- **Content definitions:** ingredients, locations, recipes, equipment, dialogue, and condition rules.
+- **Game state:** inventory, day/phase, meal status, energy, weather, garden plots, location, unlocked recipes, experiment history, Dust plot state and narrative flags; later, skills, planned meals, relationships, NPC opinions, events and world-state choices.
+- **Game rules:** legal actions and state transitions, condition evaluation, resource accounting, crafting and time advancement.
+- **Interface:** rendering, action buttons, inventory, descriptions and feedback.
+- **Persistence:** save/load, a save schema version and eventual migrations.
+- **Tests:** deterministic scenarios with fixed weather/time or a seeded random source.
+
+Use stable IDs for content. Keep save data separate from definitions. Consider stable person IDs and an active-player ID independent of world state so future succession does not require rewriting all systems; this is an architectural precaution, not a commitment to implement aging. Avoid hard-coding individual ingredient behavior into interface components; start with small declarative condition rules, not a generalized scripting engine. For a local prototype, browser storage is convenient but may be cleared; export/import can be added when persistence matters.
+
+### Vibe coding workflow
+1. Keep this document in the game repository (e.g. `docs/game-design.md`) and update it after approved decisions.
+2. Give the coding agent one bounded task with acceptance checks and explicitly out-of-scope features.
+3. Ask it to explain intended changes before broad architectural changes; inspect diffs and test behavior.
+4. Run tests and play the feature before moving on. Keep changes small and commit a working version.
+5. Update the design and backlog when gameplay changes; don't let the agent silently invent canon or new systems.
+
+### Working with two coding assistants (recommended, not yet adopted)
+- Keep one local Git repository as the authoritative codebase, with a single current `docs/game-design.md`, a small `AGENTS.md` containing shared coding constraints, and a backlog. Older GDD versions are archival, not competing instructions.
+- Provide both assistants the same current files, task, acceptance checks and relevant test results. Do not assume separate chats share code or remember decisions automatically.
+- Use one assistant to implement a narrowly scoped change and the other to review the actual diff or reproduce a bug. Avoid simultaneous edits to the same files; commit each verified change before starting the next task.
+- For a beginner-friendly workflow, ask for exact run/test commands, a summary of changed files, and small reviewable patches. Never overwrite the only working copy. Review proposed rule changes with the creator; do not let the assistant approve its own design decisions.
+- Proposed first task: build a clickable day simulator (five phases, energy, three full meals, guaranteed meal access, rest to nightfall, sleep/calendar rollover), save/reload and rule tests. Next add inventory/garden; then gathering/processing/crafting and one order. Build childhood tutorial around validated gameplay later.
+
+## 8. Development backlog
+
+P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0.1 implements a subset; remaining tasks stay open. See the implementation note below and docs/development-plan.md.
+
+| ID | Priority | Task | Depends on | Completion check | Status |
+|---|---|---|---|---|---|
+| T-01 | P0 | Decide player experience and text-first format | — | Agree on core loop and intended presentation | Foundation scope selected |
+| T-02 | P0 | Choose stack and create repository | T-01 | Game opens locally; version control set up | Local source created; Git setup pending |
+| T-03 | P0 | Define minimal game state and content schemas | T-02 | Stable IDs and test definitions exist | Partial — foundation state |
+| T-04 | P0 | Implement meal-driven day, energy, sleep, weather and test controls | T-03 | Meal anchors, full energy refill, night trigger and bed rollover work; recent rain distinguishable | Partial — time/energy/sleep implemented; weather deferred |
+| T-05 | P0 | Implement inventory and action validation | T-03 | Invalid actions leave state unchanged | Open |
+| T-06 | P0 | Implement home garden | T-04, T-05 | Plant, Dust application, grow, harvest loop works | Open |
+| T-07 | P0 | Implement location gathering and conditions | T-04, T-05 | Mushroom succeeds and fails under correct test cases | Open |
+| T-08 | P0 | Implement processing | T-05 | Raw inputs convert to specified outputs | Open |
+| T-09 | P0 | Implement potion crafting | T-08 | Known recipe and controlled experiment work; valid failures follow declared rules; no duplication | Open |
+| T-10 | P0 | Wire text interface and feedback | T-06–T-09 | Complete loop can be played via clicks | Partial — daily routine UI |
+| T-11 | P0 | Implement save/load | T-03, T-10 | Reload restores state; version recorded | Foundation implemented; broader save fields deferred |
+| T-12 | P0 | Playtest, fix blockers and revise loop | T-10, T-11 | Complete acceptance checks in section 6 | Open |
+| T-13 | P1 | Implement one potion use and sale | T-12 | At least one healing, enhancement or growth effect and a sale work | Open |
+| T-14 | P1 | Add hot spring and ingredient journal | T-12 | Distinct location and discoverable ingredient rules | Open |
+| T-15 | P1 | Add father, mother and early lore encounters | T-12, lore decisions | Father teaches; dialogue distinguishes belief from fact; parents have roles beyond tutorial | Open |
+| T-16 | P2 | Prototype creature material acquisition | Creature design decisions | One repeatable creature interaction works | Open |
+| T-17 | P2 | Prototype mining and gemstone processing | Mining design decisions | One advanced recipe demonstrates the supply chain | Open |
+| T-18 | P2 | Evaluate graphical interface and broader simulation | T-12 | Select future direction based on playtests | Open |
+| T-19 | P1 | Prototype one responsive NPC interaction | T-12 | Relationship and event flags persist; different choices produce different responses | Open |
+| T-20 | P2 | Prototype community events and migration | T-19 | One scripted event and one conditional event/new resident | Open |
+| T-21 | P2 | Design and test traveling trader alternatives | T-12, T-16 | At least one resource available without combat; cost varies by rules | Open |
+| T-22 | P2 | Design Dimming-dependent livelihoods and NPC voting | T-19, lore decisions | Balanced starting support, meaningful changes through actions, transparent consequences | Open |
+| T-23 | P2 | Design mystery clues and volcano reveal | T-15, lore decisions | Discovery sequence distinguishes legends from evidence | Open |
+| T-24 | P2 | Design and test world-state outcomes | T-22, T-23 | Approved vote outcomes change relevant ecology and livelihoods consistently | Open |
+| T-25 | P1 | Prototype useful plant parts and adapted cultivation | T-06, T-08, T-12 | Species-specific parts and deeper Dust/growth rules work | Open |
+| T-26 | P1 | Design and prototype childhood tutorial episodes | T-12, T-15 | A lesson teaches a tested mechanic; adult transition preserves intended knowledge | Open |
+| T-27 | P1 | Design personal care and energy safeguards | T-04, T-12 | No extra meals; fixed phases; safe recovery; few stats | Open |
+| T-28 | P2 | Prototype hiring, training and farm delegation | T-06, economy design | One assigned task runs correctly; costs/output accounted for | Open |
+| T-29 | P2 | Add post-decision holiday and continued play | T-24 | Calendar records commemoration; chosen world outcome remains playable | Open |
+| T-30 | P2 | Explore enterprise management | T-28, economy design | Feasibility and scope decided before implementation | Optional / deferred |
+| T-31 | P2 | Explore lifespan, calendar and generation pacing | T-12, community design | Playtime model and optional scope evaluated | Aspirational / deferred |
+| T-32 | P2 | Prototype retirement and succession if approved | T-31, character/household design | Transfer to eligible successor preserves world history; previous character handled correctly | Aspirational / deferred |
+| T-33 | P0 | Prototype Dust resource and weekly reserve | T-05, T-06 (coordinate with garden implementation) | Dust can be acquired/applied; seven-day depletion and top-up tested; growth with and without Dust | Open |
+| T-34 | P0 | Prototype inherited recipe book and one experiment | T-08, T-09 | Known recipes persist; one valid experiment can discover a recipe or produce a defined failure/side effect | Open |
+| T-35 | P1 | Prototype practice-based skill growth | T-12 | One skill improves via qualifying actions and has a defined benefit | Open |
+| T-36 | P1 | Prototype food acquisition and one shared meal | T-04, T-19 | Meal fills energy and changes relationship/temporary buff once; no extra meal slot | Open |
+| T-37 | P1 | Add childhood activity choices and starting bonuses | T-26, T-35, T-19 | Selected activity changes starting skill and relationship state | Open |
+| T-38 | P2 | Design town households and Dust livelihoods | T-19, T-33 | Residents have distinct occupations/relationships and plausible stakes in Dimming | Open |
+| T-39 | P2 | Add recipe pages/books and richer experimentation | T-34 | Purchased/found recipes unlock knowledge; duplicates and outcomes handled | Open |
+| T-40 | P2 | Add planned platonic/romantic and communal holiday meals | T-36, T-20 | Meal scheduling and social effects coexist with the three daily slots | Open |
+| T-41 | P0 | Implement calendar and boundary tests | T-04 | Four 30-day seasons, seven-day week; proposed continuous weekday and year rollover tested | Foundation implemented and tested |
+| T-42 | P0 | Implement safe exhaustion | T-04 | Zero energy blocks strenuous tasks but permits safe exploration, socializing and essential recovery | Safe exhaustion implemented and tested; combat deferred |
+| T-43 | P1 | Prototype panning and Dust purchase | T-33, T-42 | One accessible deposit and purchase option; balance low initial gathering yield without advancing the clock | Open |
+| T-44 | P1 | Model discoverable ingredient properties | T-34 | At least one observable property informs an experiment; defined successful, failed or unintended results | Open |
+| T-45 | P1 | Define modest adult starting assets | T-26, economy design | Creator approves home/garden access, tools, supplies, cash and first income path; avoid unwinnable starts | Open |
+| T-46 | P2 | Add business schedules and annual dates | T-41, T-19 | Shops open/close by weekday and phase; one birthday and anniversary recur correctly | Open |
+| T-47 | P2 | Add combat exhaustion and town rescue | Combat design, T-42 | Exhaustion in a combat area triggers knockout/rescue; recovery rules approved and tested | Open |
+| T-48 | P2 | Design Dust mill family and economy | T-38, T-43 | Mill, family knowledge, collection areas and economic stake represented without leaking mystery | Open |
+| T-49 | P0 | Implement garden neglect and recovery | T-06, T-33 | Missing water/Dust halts growth and eventually kills plant; timely recovery works; no overwatering penalty | Open |
+| T-50 | P0 | Guarantee access to scheduled meals | T-04, T-05 | No cash or food cannot block phase progression; fallback restores full energy once per slot | Foundation implemented; food acquisition deferred |
+| T-51 | P1 | Prototype home order box and fulfillment | T-09, T-11 | One request persists, fulfillment consumes correct potion, payment occurs only once | Open |
+| T-52 | P2 | Design limited technology and purchasable storefronts | Economy and world design | Creator approves technology limits, shop acquisition and business operations | Open |
+
+## 9. Questions for the creator
+
+### Answer next (highest impact)
+1. What does the first potion do, what starter herb is used, and who is the first customer? How are ingredient properties revealed?
+2. What exactly is left at age 18 (home or cottage access, garden, tools, inherited recipe book, seeds/Dust, initial money)? Parents retain most wealth; specific assets undecided.
+3. Can meals be skipped? How is the guaranteed community meal provided, and can bedtime occur before nightfall? The deliberate nightfall trigger is settled.
+4. How long does water or Dust neglect take to kill a plant? What is the basic Dust dosage and panning yield? One seven-day reserve for the entire garden is confirmed.
+5. Desktop browsers, Mac, VS Code, Git and GitHub account confirmed. Review the implemented foundation and local Git workflow; stack remains revisable.
+6. Later: combat and rescue details, skills and economy balance, aging time scale, vote rules, climate outcomes, holiday traditions and external-settlement expansion.
+
+### Explore later
+- Recipe discovery details, processing quality, failure consequences and recipe-book interface.
+- Creature care, breeding, renewable materials, combat difficulty and trader pricing.
+- Whether potion effects extend to environmental conditions or communication with magical creatures.
+- Weather, seasons, lunar mechanics and location-specific growth rules.
+- How scripted and conditional events coexist, and how to represent relationships without excessive simulation.
+- Accessibility and eventual graphics; revisit the implementation stack only when justified.
+
+## 10. Decision log
+
+| ID | Decision / observation | Status |
+|---|---|---|
+| D-01 | Player starts as an herbalist | Established by creator |
+| D-02 | Some resources depend on ecology, time, weather and season | Established by creator |
+| D-03 | Advanced recipes may require mining and gemstone processing | Established by creator |
+| D-04 | The world is dim and its origin is disputed in legend | Established by creator |
+| D-05 | The father doubts the legends | Established by creator |
+| D-06 | Text-first desktop browser prototype | Confirmed target; implementation begun |
+| D-07 | Title: The Dimming | Confirmed by creator |
+| D-08 | Meal/routine-driven clock supersedes original generic clock proposal; local save still proposed | Updated |
+| D-09 | Cozy, mysterious atmosphere; safe town and dangerous places elsewhere | Established by creator |
+| D-10 | Perpetual twilight daylight, clear bright nighttime stars, moon phases | Established by creator |
+| D-11 | Potions for illness, player abilities, plant growth and sale | Established by creator |
+| D-12 | Sandbox life and organic discovery; broad relationships and dynamic/scripted community events | Established by creator |
+| D-13 | Creature care, breeding, renewable harvesting, combat and trader alternatives | Established by creator |
+| D-14 | Plant-specific useful parts and processing | Established by creator |
+| D-15 | Dimming was intentional heat mitigation with unintended consequences; volcanic mist plants | Creator's current lore direction; details provisional |
+| D-16 | Optional reversal and approximately 50/50 town opinion, influenced by player actions and relationships | Established by creator; vote rules open |
+| D-17 | Wake 5 AM; breakfast 7 AM, lunch noon, dinner 6 PM; deliberate wait/rest action triggers night; sleep in bed changes day | Established by creator |
+| D-18 | Energy is a resource; meals replenish it to full | Established by creator; full refill confirmed v0.4 |
+| D-19 | Graphical version starts moody/drab, with potential visual change after Dimming | Established direction; final visual implementation open |
+| D-20 | Childhood tutorial with herbalist father, ending at 18 | Established by creator; episode design open |
+| D-21 | Both parents retire to smaller home and help occasionally | Established by creator |
+| D-22 | Unlimited time in each phase, energy limits activity, only three meals per day | Established by creator; supersedes per-action clock alternatives |
+| D-23 | Immersive personal care with few meaningful stats | Established by creator |
+| D-24 | Aging, death, community lifespan benefits, children/adoption and successor play | Aspirational, not required; detailed rules and feasibility open |
+| D-25 | Spending on housing, furnishings, clothes, supplies, animals, tools, workshops, gifts, community and employees | Established by creator |
+| D-26 | Hire and train farm/chores workers; possibly acquire and manage other businesses | Hiring established; other businesses optional |
+| D-27 | Game continues after Dimming decision; new commemorative holiday | Established by creator; holiday design open |
+| D-28 | Familiar agriculture requires Dust | Established by creator |
+| D-29 | Atmospheric plant fog captures/consumes sunlight; Dust concentrates in mountain streams; weak light may pass | Creator direction; mechanism provisional |
+| D-30 | Inherited recipes, trial and error, exploration, finding/buying books or pages; failures and unintended effects | Established by creator |
+| D-31 | Father started current family recipe book after ancestral book begun by great-great-great-grandparents burned; player adds recipes | Established by creator |
+| D-32 | Food grown or bought; tavern/eateries; planned romantic/platonic meals and communal holiday meals | Established by creator |
+| D-33 | All three meals refill energy to full; shared meals grant temporary benefits and affect social standing | Established by creator; detailed effects open |
+| D-34 | Total character customization; childhood choices with peers grant starting skill and relationship bonuses | Established by creator; exact options open |
+| D-35 | Starting town substantial but not bustling; outside settlements primarily flavor; potential later sandbox expansion | Established direction; expansion optional |
+| D-36 | Formal skills improve mostly through practice, with some training/other leveling opportunities | Established by creator; exact list and rules open |
+| D-37 | Cultivation uses a Dust reserve topped up weekly | Established by creator; dosage and death grace period open; growth pause and eventual death confirmed v0.6 |
+| D-38 | Amateur panning is slow and initially inefficient; lush trees suggest deposits; collecting families inherit knowledge and best spots are already gathered | Established by creator; specific yields and access open |
+| D-39 | Family-operated Dust mill uses stream diversions and filters; fine Dust settles in still water and easily resuspends | Established by creator |
+| D-40 | Four 30-day seasons, seven-day week, birthdays, anniversaries, business closing days and times | Established by creator; continuous weekday implementation proposed |
+| D-41 | Discoverable ingredient properties inform experimentation | Established by creator; property/reaction model open |
+| D-42 | Zero energy prevents strenuous tasks, not socializing or safe exploration; exhaustion in combat areas triggers knockout and town-arranged rescue | Established by creator; rescue consequences open |
+| D-43 | Parents retain most of their modest wealth for retirement and want the player to be self-made | Established by creator; starting assets open |
+| D-44 | Plants lacking water or Dust stop growing and eventually die; no overwatering | Established by creator; exact grace periods open |
+| D-45 | Kind community ensures the player can always obtain meals even when broke | Established by creator; fallback implementation open |
+| D-46 | Deliberate wait/rest activity triggers nightfall, e.g. rocking chair | Established direction; exact presentation and energy cost open |
+| D-47 | Father's home business accepts visits and outdoor order-box requests; storefronts purchasable later | Established by creator; economic details open |
+| D-48 | Medieval-inspired technology, no electricity, simple machinery, limited plumbing and refrigeration | Established direction; specifics open |
+| D-49 | Creator plans to vibe code with ChatGPT and Claude; has basic scripting experience | Established by creator; stack/repository workflow proposed |
+| D-50 | Game title: The Dimming | Established by creator |
+| D-51 | Desktop browser game, not mobile; Mac, VS Code, Git and GitHub account available | Established by creator |
+| D-52 | Begin first prototype | Established by creator |
+| D-53 | Concise, functional interface copy; remove redundant explanatory and development text, preserve gameplay narration | Established by creator |
+
+## 11. Brainstorm inbox
+
+Capture new ideas here without requiring immediate implementation. Promote approved ideas into the appropriate sections and backlog. Preserve alternatives and reasons for decisions rather than silently replacing them.
+
+- [ ] Naming: world, settlements, ingredients. Game title The Dimming is confirmed.
+- [ ] Specify individual potion recipes and economic motivations.
+- [ ] Resolve phase/time edge cases and prototype a playable day.
+- [ ] Implement confirmed calendar; define starting weekday, season names, weather and lunar rules.
+- [ ] Brainstorm industries helped or harmed by the return of light.
+- [ ] Determine weekly Dust dosage, neglect grace periods, panning yields, mill economics, plant responses and post-Dimming availability.
+- [ ] Develop the volcano mystery clues and exact climate mechanism.
+- [ ] Design community vote and post-decision consequences without presuming which outcome is correct.
+- [ ] Decide first-release scope after prototype testing.
+
+- [ ] Design childhood lessons after core mechanics are validated.
+- [ ] Define combat rescue details, meal skipping, specific fallback providers and nightfall interaction.
+- [ ] Explore age progression, succession, community longevity and inheritance only if feasible.
+- [ ] Explore worker training, delegation and optional business ownership.
+- [ ] Define post-decision holiday traditions and calendar entry.
+
+- [ ] Design recipe book UI, experiment results and page discovery.
+- [ ] Decide social meal scheduling, specific guaranteed-meal providers and temporary benefits.
+- [ ] Design childhood peer activities, starting bonuses and character creation fields.
+- [ ] Sketch town households, professions and skill progression; defer outside-world expansion.
+
+- [ ] Define modest starting assets, first customer and first potion; confirm property discovery rules.
+
+- [ ] Design home order-box requests, fulfillment, payments and optional deadlines.
+- [ ] Review local Git workflow and shared assistant instructions; plain JavaScript foundation is implemented.
+- [ ] Define medieval-inspired plumbing, cooling and mechanical technology limits.
+
+## 12. Foundation 0.1 implementation record
+
+**Implemented:** five fixed phases, three full-energy meals, stationary time within phases, free safe travel and social activities at zero energy, deliberate rocking-chair nightfall, bed-triggered day rollover, four 30-day seasons, continuous seven-day week, simple once-daily chores, a bounded journal, automatic local saves and JSON export/import. The actual game begins at an illustrative adult start; tutorial is intentionally deferred.
+
+**Temporary implementation decisions:** 100 maximum energy; 10–25 energy activity costs; full energy on waking; Spring 1, Year 1, Monday start; three pantry meals at start; parents in town always provide the next meal for free; no meal skipping or early bedtime; free travel between safe locations; chores reset daily and do not yet affect plants. Flavor text and anonymous neighbors are non-canon placeholders. No actual gardening, Dust use, crafting, recipe discovery, money, relationship progression, calendar events, weather, moon phases or combat yet.
+
+**Next milestone:** inventory and actual garden simulation (seed planting, weekly Dust reserve, watering, growth, neglect, recovery and harvest). Confirm or provisionally configure plant growth and death thresholds before expanding content. The broader prototype acceptance criteria above remain authoritative and are not all satisfied by Foundation 0.1.
+
+### Interface cleanup 0.1.2
+
+Removed masthead tagline and build labels, decorative location subtitle, redundant activity and time-advance explanations, pantry and journal filler, and footer development notes. Renamed headings to Daily routine and Activities. Retained location descriptions, activity results, journal and all game rules/save format. Specific layout and status label choices are implementation decisions.
+
+### Foundation feedback 0.1.3 (creator-approved)
+- Journal displays oldest to newest, with new entries at the bottom. Auto-scroll to the latest entry is an implementation choice; internal save order remains newest first.
+- The family recipe book is a reference, not an activity. It will show known recipes and whether the player can make them. Its current empty display is temporary because no recipes or crafting are implemented; the father's inherited recipes remain planned canon.
+- The woodland path offers a Forage action. Prototype implementation: repeatable, 15 energy, one generic Wild herbs unit per action; these costs, quantities, item name and availability are provisional. No species, conditions or depletion simulation yet.
+- Inventory now tracks the gathered herb quantity. Save schema 2 loads schema 1 with an empty herb inventory, preserving existing progress. This is a small bridge to milestone 0.2, not the complete inventory or gathering system.
+
+## 13. Gardening 0.2 — decisions and implementation
+
+**Creator-approved:** Start with six beds, four plants each (24 plants total); any permitted species can be planted in any individual space, including mixed beds. The finished game should allow free placement on suitable land in a Stardew-style garden rather than fixed beds. For now maintain one Dust reserve across the entire garden. Harvest methods and regrowth vary by species/plant part; seasonal growth and future greenhouses are confirmed.
+
+**Implemented:** 24 selectable spaces, seed inventory, planting, daily garden watering, shared seven-day Dust reserve, replenishment, sleep-based growth, neglect and plant death, harvesting, regrowth and removal, seasonal restrictions, woodland panning, save schema 3 and migration from schemas 1–2. Older saves retain progress and get initial garden supplies.
+
+**Provisional test values, not canon:** Silverleaf (spring/summer, 3 days, 2 leaves, regrows after 2 days); Emberroot (spring/autumn, 4 days, 1 root, plant removed on harvest, 1 seed returned). 12 seeds of each, 3 Dust units and a full reserve at start/migration. One Dust unit replenishes the whole reserve; it declines once per sleep even when empty. Panning costs 25 energy and yields 1 Dust; planting 2 energy, harvest 3, removal 2, top-up 5; whole-garden water 10. One missed care day pauses growth, 3 consecutive missed days kill; proper care resets neglect. Out-of-season plants pause rather than die from season alone, still need care, cannot be planted or harvested out of season. Water applies to the whole garden for the current day, including plants planted later that day. Existing weeding remains a chore without a simulated weed mechanic.
+
+**Deferred:** greenhouse construction and climate overrides, free-placement grid/terrain, garden expansion, additional seeds and species, shops and full Dust economy, processing/crafting and family recipe entries. Plant content, seasonal transition consequences, seed return, prices and balancing need playtesting. The fixed bed grouping is presentation/initial scope, not a restriction on final design.
+
+## 14. Herbalism 0.3 — implementation record (all content provisional)
+
+Nothing in this section is a creator decision. It records placeholder content built so the loop can be played, pending answers to question 1 in section 9.
+
+- **Property model (proposed):** each ingredient or preparation has two properties from Soothing, Quickening, Warming and Bitter. A brew uses two different ingredients and expresses the one property they share. No shared property is a failed brew. Processing changes an ingredient's properties.
+
+| Ingredient | Source | Properties |
+|---|---|---|
+| Silverleaf leaves | Garden | Quickening, Bitter |
+| Dried silverleaf | Drying rack | Soothing, Quickening |
+| Wild herbs | Foraging | Bitter, Soothing |
+| Dried wild herbs | Drying rack | Soothing, Warming |
+| Emberroot roots | Garden | Warming, Bitter |
+| Ground emberroot | Mortar and pestle | Warming, Quickening |
+
+- **Potions (proposed):** Soothing gives calming tea (no use until the order box exists). Quickening gives growth tonic (poured on the beds once a day; watered, Dust-fed, in-season plants gain one extra day of growth that night). Warming gives warming draught (restores 25 energy, once a day). Bitter gives bitter draught, an unintended result with no use. Any two unprocessed ingredients give a bitter draught, which teaches that processing matters.
+- **Processing (proposed):** drying costs 2 energy per item, holds six items and finishes on sleep. Grinding costs 5 energy and is immediate. Brewing costs 10 energy and yields one potion. The drying rack, mortar and kettle are assumed inherited.
+- **Recipe book (proposed):** two inherited recipes, calming tea (dried silverleaf and dried wild herbs) and growth tonic (dried silverleaf and ground emberroot). Warming draught must be discovered. A successful brew records its recipe and reveals the shared property of both ingredients. A failed brew is recorded and consumes both ingredients. Recording is automatic.
+- **Open for the creator:** the warming draught restores energy outside the three meals. It is capped at once a day and does not advance the clock, and it should be removed if it conflicts with the meal rule. Backlog tasks T-08, T-09, T-34 and T-44 are implemented with this placeholder content. T-07 (conditional gathering) and T-51 (order box) are not started.
+- **Save:** schema 4 adds the rack, equipment, known recipes, failed brews, the daily draught flag and the garden tonic flag. Schema 1, 2 and 3 saves migrate.

@@ -1,0 +1,66 @@
+# The Dimming — Herbalism prototype 0.3
+
+A text-first, single-player cozy fantasy life simulation. This build adds processing, brewing and a working family recipe book; the order box and money are next.
+
+## Play on your Mac
+
+1. Unzip the project and keep all files together.
+2. In Finder, right-click `index.html` → Open With → Google Chrome or Safari. Do not use ChatGPT’s HTML preview or Finder Quick Look; these may not execute JavaScript. If the game does not start, use the local server instructions below.
+3. Click through the day. The game saves to local browser storage after each successful action. Export a JSON save to keep a portable backup. Browser handling of local-file storage can vary; the save indicator reports failures.
+
+No dependencies, installation or accounts are required to play. The desktop layout is intentional.
+
+## Develop with VS Code and Git
+
+Open the `the-dimming` folder in VS Code. Edit `src/game.js` (rules), `src/ui.js` (UI), `styles.css` or `index.html`; refresh the browser to see changes. If the browser blocks local storage, use a local static server, e.g. `python3 -m http.server 8000` from the project folder if Python 3 is installed, and open `http://localhost:8000`. Local file and HTTP storage are separate, so use export/import to transfer saves.
+
+Optional automated rule tests: install Node.js 18+ if not already present and run `node --test tests/game.test.cjs` in the project folder. Node is not needed to play.
+
+Initialize a local repository from the VS Code terminal (inside this folder):
+
+```sh
+git init
+git add .
+git commit -m "Initial playable foundation for The Dimming"
+```
+
+A remote GitHub repository has not been created. When ready, create an empty private repository on GitHub and follow its instructions for pushing an existing repository. Keep credentials and exported personal saves out of Git.
+
+## What's real in this build
+
+- 5 AM wake, breakfast → 7 AM, lunch → noon, dinner → 6 PM, rocking chair → night, sleep → next day.
+- Full meal recovery, free safe movement, strenuous actions blocked when energy is insufficient, unlimited time inside phases.
+- Four seasons of 30 days, continuous seven-day week, automatic saving and portable saves.
+- Simple chores, family visits, safe woodland actions, repeatable foraging and a journal of the last 40 events (newest at bottom).
+
+## What's intentionally provisional
+
+The adult start, locations and flavor text, 100 energy, action costs, three starting pantry meals, parents as the free meal provider, full energy on waking, and requiring all three meals and nightfall before sleep. No money, NPC relationship simulation, weather or combat. Foraging provides one generic herb for 15 energy. All 0.3 herbalism content is provisional (see below). Weeding only records completion; watering affects plant growth. The childhood tutorial comes after core mechanics work. No server or online service is used.
+
+## Shared project documentation
+
+- `docs/game-design.md`: full living GDD, including all creator decisions and open questions.
+- `docs/development-plan.md`: current implementation scope and next tasks.
+- `AGENTS.md` / `CLAUDE.md`: common rules for the coding assistants.
+
+See `docs/test-report.md` for verification performed in the build environment.
+
+## 0.1.2 — Interface cleanup
+
+Removed redundant interface copy; retained gameplay narration, journal, rules and save schema. Export a save before moving between file paths or browser origins.
+
+## 0.1.3 — Playtest feedback
+
+Journal oldest to newest; family recipe reference outside Activities; woodland Forage adds herbs to inventory. Schema 1 saves migrate automatically when loaded or imported into this build. Export a backup before changing files or folders. New schema 2 saves cannot load in earlier builds.
+
+## 0.2 — Garden
+
+Six beds, 24 independent planting spaces. Travel to Garden, select a space, choose seeds and plant. Water once per day; replenish shared Dust before it runs out. Sleep advances growth. Select mature plants to harvest. Woodland panning supplies Dust. Two test plants and their quantities are provisional. Schema 1/2 saves migrate to schema 3 with starter seeds and Dust; export your existing save before switching files, then import into 0.2. Free placement, greenhouses and new seed purchases are deferred.
+
+## 0.3 — Gathering and herbalism
+
+At home, the workbench has a drying rack (herbs hung today are dried by morning, six at a time), a mortar and pestle (grinds emberroot at once) and a kettle (brews two different ingredients into one potion). Every ingredient and preparation has two properties, and a brew takes on the property its two ingredients share. Two ingredients with nothing in common spoil. The family recipe book starts with two inherited recipes, shows whether each can be brewed now, and records new recipes, learned properties and failed brews automatically. Growth tonic is poured on the garden beds for one extra day of growth that night. Warming draught restores 25 energy once a day. Calming tea and bitter draught have no use yet.
+
+Every name, property, recipe, potion effect, cost and the starting equipment in 0.3 is provisional test content that stands in for the creator's answers to the first-potion question. Schema 3 saves from 0.2 migrate to schema 4 automatically when loaded or imported, keeping the garden, inventory and journal. Schema 4 saves cannot load in earlier builds, so export a backup first.
+
+`node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).

@@ -1,0 +1,19 @@
+# The Dimming — shared coding instructions
+
+Read `docs/game-design.md` (creator-approved rules vs proposals), `docs/development-plan.md`, and the existing code before making changes. This is a desktop-browser text-first cozy life simulation. The creator uses ChatGPT and Claude; neither assistant's chat history is authoritative.
+
+- Work on one bounded task at a time. Do not invent canon, silently change confirmed rules, or introduce features unrelated to the task.
+- Clearly mark provisional content and balancing values. Update the GDD and development plan when a decision is approved or a milestone is implemented.
+- Keep simulation independent of DOM and localStorage; `src/game.js` owns legal state transitions and validation. Render state in `src/ui.js`. Use stable IDs and keep content definitions distinct from save state.
+- Keep the prototype dependency-free unless the creator approves a change. Do not add a framework or backend merely for convenience.
+- Add regression tests for new rules and rejected actions. Run `node --test tests/game.test.cjs` (Node 18+). Verify the actual browser UI when possible. Never claim unrun tests passed.
+- Save schema changes require validation, explicit versioning and a migration strategy or documented incompatibility. Do not silently discard progress.
+- Keep the project playable after each change. Report changed files, commands to run, assumptions, limitations and test results. Review diffs before committing; never force-push or overwrite the creator's work.
+
+- Keep interface copy concise and functional. Do not add taglines, editorial headings, redundant subtitles, obvious instructions or development notes to the playing screen. Place instructions in the tutorial or contextual help, and build information in documentation or a future settings screen. Preserve existing gameplay narration, dialogue, location descriptions and action feedback unless the creator specifically requests changes to those.
+
+- Keep the journal chronological (newest at the bottom). The family recipe book is a read-only reference, not a daily activity; show recipe availability when crafting exists. The woodland path has a Forage activity.
+
+- Herbalism 0.3: content lives in `INGREDIENTS`, `PROPERTIES`, `PROCESSES`, `POTIONS` and `INHERITED_RECIPES` in `src/game.js`. All of it is provisional. A brew of two ingredients expresses the one property they share; keep every pair at no more than one shared property (a test enforces this). The UI must show only what `state.recipes` and `state.failures` record, never unrevealed properties.
+
+- Garden 0.2: six beds of four independent spaces, one garden-wide Dust reserve. Do not impose species per bed. Preserve future free placement and greenhouse goals; plant species and numerical balance are provisional.
