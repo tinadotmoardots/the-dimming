@@ -5,7 +5,8 @@
   try {
   const G=window.Dimming, KEY='the-dimming.save.v1', $=id=>document.getElementById(id);
   if(!G)throw new Error('Game rules did not load. Keep the project files together.');
-  let state=G.initialState(), storageWarning='';
+  const newSeed=()=>Math.floor(Math.random()*4294967296);
+  let state=G.initialState(newSeed()), storageWarning='';
   function showSave(message, error=false){$('save-status').textContent=message;$('save-status').classList.toggle('error',error);}
   function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));storageWarning='';showSave('Saved');}catch(e){storageWarning='Local saving unavailable — export your save';showSave(storageWarning,true);}}
   function feedback(message,error=false){$('feedback').textContent=message;$('feedback').classList.toggle('error',error);}
@@ -18,7 +19,7 @@
   function renderGarden(){
     const panel=$('garden-panel');panel.hidden=state.location!=='garden';panel.replaceChildren();if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Garden beds'),element('span','muted',`${state.garden.plots.filter(Boolean).length} / ${state.garden.plots.length} occupied`));panel.append(heading);
-    const reserve=element('div','garden-reserve'),line=element('div','garden-line');line.append(element('strong','','Dust reserve'),element('span','',`${state.garden.dust} / ${G.GARDEN.dustDays} days`));const meter=element('progress');meter.max=G.GARDEN.dustDays;meter.value=state.garden.dust;meter.setAttribute('aria-label','Dust reserve');reserve.append(line,meter,checkedButton('Replenish Dust',{type:'replenishDust'},'1 Dust · −5 energy'));if(state.inventory.growthTonic||state.garden.tonic)reserve.append(checkedButton('Pour growth tonic',{type:'usePotion',item:'growthTonic'},state.garden.tonic?'Applied today':`${state.inventory.growthTonic} held`));reserve.append(element('span','muted',state.completed.includes('water')?'Watered today':'Needs water'));panel.append(reserve);
+    const reserve=element('div','garden-reserve'),line=element('div','garden-line');line.append(element('strong','','Dust reserve'),element('span','',`${state.garden.dust} / ${G.GARDEN.dustDays} days`));const meter=element('progress');meter.max=G.GARDEN.dustDays;meter.value=state.garden.dust;meter.setAttribute('aria-label','Dust reserve');reserve.append(line,meter,checkedButton('Replenish Dust',{type:'replenishDust'},'1 Dust · −5 energy'));if(state.inventory.growthTonic||state.garden.tonic)reserve.append(checkedButton('Pour growth tonic',{type:'usePotion',item:'growthTonic'},state.garden.tonic?'Applied today':`${state.inventory.growthTonic} held`));reserve.append(element('span','muted',state.weather==='rain'?'Watered by rain':state.completed.includes('water')?'Watered today':'Needs water'));if(state.weather==='storm')reserve.append(element('span','muted',`Storm tonight · each plant has a ${Math.round(G.WEATHER.stormDamage*100)}% chance of being destroyed`));panel.append(reserve);
     const beds=element('div','garden-beds');for(let i=0;i<G.GARDEN.beds;i++){
       const bed=element('section','garden-bed');bed.append(element('h3','',`Bed ${i+1}`));const spaces=element('div','garden-spaces');
       for(let j=0;j<G.GARDEN.spacesPerBed;j++){const index=i*G.GARDEN.spacesPerBed+j,plot=state.garden.plots[index],status=G.plotStatus(state,plot);const b=element('button',`plot ${status.toLowerCase().replaceAll(' ','-')}`);b.type='button';b.setAttribute('aria-pressed',String(selectedPlot===index));b.setAttribute('aria-label',`Bed ${i+1}, space ${j+1}: ${plot?G.PLANTS[plot.plant].name:'Empty'}, ${status}`);b.append(element('span','plot-number',String(j+1)),element('span','plot-name',plot?G.PLANTS[plot.plant].name:'Empty'),element('span','plot-status',plot&&status==='Growing'?`${plot.progress}/${G.PLANTS[plot.plant].days} days`:status));b.addEventListener('click',()=>{selectedPlot=index;renderGarden();});spaces.append(b);}
@@ -65,10 +66,21 @@
     const grid=element('div','workbench');
     for(const o of pending){
       const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',coins(o.reward)));
-      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`),element('span','muted',`${state.inventory[o.item]} held`));
+      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`));const note=G.REQUEST_NOTES[`${o.customer}:${o.item}`];if(note)box.append(element('span','muted',note));box.append(element('span','muted',`${state.inventory[o.item]} held`));const gain=G.CUSTOMERS[o.customer].people?` · +${G.FRIENDSHIP.order} friendship`:'';
       if(o.status==='open')box.append(checkedButton('Accept',{type:'acceptOrder',id:o.id}));
-      else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}`));}
+      else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}${gain}`));}
       box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));
+      grid.append(box);
+    }
+    panel.append(grid);
+  }
+  function renderPeople(){
+    const panel=$('people-panel');panel.hidden=state.location!=='town';panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','People'));panel.append(heading);
+    const grid=element('div','workbench');
+    for(const [id,p] of Object.entries(G.PEOPLE)){
+      const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',`Friendship ${state.relationships[id]}`));
+      box.append(line,element('span','muted',p.role),checkedButton(`Talk with ${p.name}`,{type:'talk',person:id},state.talked.includes(id)?'Talked today':`+${G.FRIENDSHIP.talk} friendship`));
       grid.append(box);
     }
     panel.append(grid);
@@ -99,6 +111,7 @@
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.LOCATIONS[state.location];
     $('date').textContent=`${c.season} ${c.day}, Year ${c.year}`;$('weekday').textContent=c.weekday;$('time').textContent=p.time;$('phase').textContent=p.name;
     $('energy').textContent=`${state.energy} / ${G.MAX_ENERGY}`;$('energy-meter').value=state.energy;$('energy-meter').classList.toggle('low',state.energy<=25);
+    const moon=G.moonPhase(state.absoluteDay);$('weather').textContent=G.WEATHERS[state.weather].name;$('moon').textContent=`${moon.name} · day ${moon.day+1} of ${G.MOON.cycle}`;
     $('pantry').textContent=state.pantry;$('money').textContent=state.money;
     const inventory=$('inventory');inventory.replaceChildren();
     for(const [id,item] of Object.entries(G.ITEMS)){if(!state.inventory[id])continue;const row=element('div','pantry');row.append(element('span','',item.name),element('strong','',state.inventory[id]));inventory.append(row);}
@@ -108,9 +121,9 @@
     for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
     $('scene').classList.toggle('night',state.phase===4);$('scene-title').textContent=loc.name;$('scene-description').textContent=state.phase===4?loc.night:loc.day;
     const activities=$('activities');activities.replaceChildren();
-    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?'Done today':'Too tired'):a.cost?`−${a.cost} energy`:'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.inventory.warmingDraught){const action={type:'usePotion',item:'warmingDraught'},why=G.available(state,action);const b=button('Drink warming draught','activity',action,why?(state.draughtTaken?'Taken today':'Not tired'):`+${G.POTIONS.warmingDraught.energy} energy`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
-    renderGarden();renderOrders();renderShop();renderWorkbench();renderBook();
+    renderGarden();renderOrders();renderPeople();renderShop();renderWorkbench();renderBook();
     const next=$('next-actions');next.replaceChildren();
     if(state.phase<3){const meal=p.meal;
       if(state.location==='home'&&state.pantry>0)next.append(button(`Eat ${meal.toLowerCase()} at home`,'primary',{type:'meal',source:'pantry'},'Full energy'));
@@ -126,7 +139,7 @@
   $('import').addEventListener('click',()=>$('import-file').click());
   $('import-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1000000)throw new Error('File too large');const data=G.loadState(JSON.parse(await f.text()));if(!data)throw new Error('Invalid or unsupported save');if(!confirm('Replace your current game with this save?'))return;state=data;persist();render();feedback('Imported your saved game.');}catch(err){feedback('Could not import this save. Your current progress is unchanged.',true);}});
   let resetPending=false;
-  $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState();persist();render();feedback('A new chapter begins.');});
+  $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState(newSeed());persist();render();feedback('A new chapter begins.');});
   document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
   render();if(storageWarning)feedback(storageWarning,true);
   for(const id of ['export','import','reset'])$(id).disabled=false;

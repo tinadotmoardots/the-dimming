@@ -1,6 +1,12 @@
 # Development plan
 
-## Current milestone: 0.4 — Making a living
+## Current milestone: 0.5 — World and community
+
+Implemented from the creator's answers: four weather kinds with their effects (rain waters, adds Dust and doubles foraged herbs; mist adds Dust; storms destroy some unprotected plants), a 28-day moon, a chance of rare mushrooms when foraging on a full-moon night, the farm family (Asher, Fran and their daughter Mitzie) as the first named townspeople and the calming tea customers, visible friendship numbers, a seed stored in the save for all chance, and schema 6 migration. Not done from the 0.5 list, by the creator's choice or because it was not asked for: shop and people schedules (deferred so everything can be tested freely), shared meals with townspeople, events, and plant protection against storms. Conditional foraging now has weather and moon to build on; only the rain bonus and full-moon mushrooms use them so far.
+
+Provisional numbers the creator has not set: weather odds (55/20/15/10), storm damage chance (25% per plant), rain forage yield (2), Dust gained from rain and mist (1 day of the reserve), full moon on day 15 of the cycle, mushroom chance (50% per forage, Night phase only), friendship gains (1 per daily talk, 2 per fulfilled request) and the family's lines. Also open: what rare mushrooms are for, what protects plants, where the family is found and when, and what friendship unlocks.
+
+## Previous milestone: 0.4 — Making a living
 
 Implemented with provisional content: a persistent order record (requester, item, quantity, reward, day, status), an order box at home holding up to three unfilled requests, one request on a new game and one arriving each night from a fixed rotation while there is room, accept, decline and fulfill actions with payment exactly once, coins, a town supplies list (seeds, Dust, pantry meals) and schema 5 migration. Not done from the 0.4 list: nothing new for Dust collection (woodland panning from 0.2 is unchanged), and no deadlines, deliveries, shop hours, in-person customers or named customers.
 
@@ -16,9 +22,9 @@ The creator approved calming tea as the first potion, its recipe (dried silverle
 
 Implemented foundation and 24 independently planted spaces in six beds, shared Dust reserve, daily watering, growth, neglect, death, harvest/regrowth, season restrictions, seeds, panning and schema 3 migration. Test content and numerical balance are provisional. Free placement and greenhouses are approved for later implementation.
 
-## Next milestone: 0.5 — World and community
+## Next milestone: not yet chosen
 
-Weather, moon, schedules, shared meals, relationships and events. Conditional foraging from 0.3 is waiting on the weather and time-of-day rules.
+Candidates from the lists below: the rest of 0.5 (schedules, shared meals, events), a use for rare mushrooms, plant protection, or the childhood tutorial. The creator decides.
 
 ## 0.3 scope as planned (kept for reference)
 

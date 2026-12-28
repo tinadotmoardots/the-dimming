@@ -34,6 +34,7 @@
     <section class="status-bar" aria-label="Current game status">
       <div><span class="label">Calendar</span><strong id="date">—</strong><span id="weekday" class="muted">—</span></div>
       <div><span class="label">Time of day</span><strong id="time">—</strong><span id="phase" class="muted">—</span></div>
+      <div><span class="label">Weather</span><strong id="weather">—</strong><span id="moon" class="muted">—</span></div>
       <div class="energy-block"><div class="energy-label"><span class="label">Energy</span><strong id="energy">—</strong></div><progress id="energy-meter" max="100" value="100" aria-label="Energy"></progress></div>
     </section>
     <div class="layout">
@@ -45,7 +46,7 @@
       </aside>
       <main class="main-panel panel" id="main">
         <div class="scene" id="scene"><div class="sky" aria-hidden="true"><span class="orb"></span><span class="hills back"></span><span class="hills front"></span></div><div class="scene-copy"><h2 id="scene-title">—</h2><p id="scene-description">—</p></div></div>
-        <div class="main-content"><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="orders-panel" class="garden-panel" hidden aria-label="Order box"></section><section id="shop-panel" class="garden-panel" hidden aria-label="Supplies"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
+        <div class="main-content"><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="orders-panel" class="garden-panel" hidden aria-label="Order box"></section><section id="people-panel" class="garden-panel" hidden aria-label="People"></section><section id="shop-panel" class="garden-panel" hidden aria-label="Supplies"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
           <section class="transition" aria-label="Advance time"><div id="next-actions" class="next-actions"></div></section>
           <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
         </div>
@@ -63,7 +64,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 5, MAX_ENERGY = 100;
+  const VERSION = 6, MAX_ENERGY = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
   const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const PHASES = [
@@ -101,6 +102,7 @@
   const V3_ITEMS = ['wildHerb','dust','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot'];
   const ITEMS = {wildHerb:{name:'Wild herbs'},dust:{name:'Dust'},silverleafSeed:{name:'Silverleaf seeds'},emberrootSeed:{name:'Emberroot seeds'},silverleafLeaf:{name:'Silverleaf leaves'},emberrootRoot:{name:'Emberroot roots'},
     driedSilverleaf:{name:'Dried silverleaf'},driedWildHerb:{name:'Dried wild herbs'},groundEmberroot:{name:'Ground emberroot'},
+    rareMushroom:{name:'Rare mushrooms'},
     calmingTea:{name:'Calming tea'},growthTonic:{name:'Growth tonic'},warmingDraught:{name:'Warming draught'},bitterDraught:{name:'Bitter draught'}};
   // Herbalism 0.3. All names, properties, recipes, effects and costs below are provisional test content.
   const EQUIPMENT = {dryingRack:{name:'Drying rack'},mortar:{name:'Mortar and pestle'},kettle:{name:'Kettle'}};
@@ -120,26 +122,46 @@
   };
   const INHERITED_RECIPES = ['driedSilverleaf+driedWildHerb','driedSilverleaf+groundEmberroot'];
   // Making a living 0.4. Customers, prices, order rules, shop stock and the currency are provisional test content.
-  const CUSTOMERS = {neighbor:{name:'A neighbor'},tavernKeeper:{name:'The tavern keeper'},farmer:{name:'A farmer'},trader:{name:'A traveling trader'}};
+  // The farm family is the creator's. The tavern keeper and the trader are anonymous placeholders.
+  const CUSTOMERS = {farmFamily:{name:'Asher and Fran',people:['asher','fran']},tavernKeeper:{name:'The tavern keeper'},trader:{name:'A traveling trader'}};
+  const LEGACY_CUSTOMERS = {neighbor:'farmFamily',farmer:'farmFamily'};
+  const REQUEST_NOTES = {'farmFamily:calmingTea':'For Mitzie’s nightmares. She is convinced she has seen a monster.'};
   const PRICES = {calmingTea:6,warmingDraught:8,growthTonic:10};
   const ORDERS = {capacity:3,history:10,maxQuantity:9};
   // A new request arrives overnight while the box has room. Requests follow this fixed rotation so the rules stay deterministic.
   const ORDER_ROTATION = [
-    {customer:'neighbor',item:'calmingTea',quantity:1},{customer:'tavernKeeper',item:'warmingDraught',quantity:1},{customer:'farmer',item:'growthTonic',quantity:1},
-    {customer:'neighbor',item:'calmingTea',quantity:2},{customer:'trader',item:'warmingDraught',quantity:2},{customer:'tavernKeeper',item:'calmingTea',quantity:1}
+    {customer:'farmFamily',item:'calmingTea',quantity:1},{customer:'tavernKeeper',item:'warmingDraught',quantity:1},{customer:'farmFamily',item:'growthTonic',quantity:1},
+    {customer:'farmFamily',item:'calmingTea',quantity:2},{customer:'trader',item:'warmingDraught',quantity:2},{customer:'tavernKeeper',item:'calmingTea',quantity:1}
   ];
   const SHOP = {silverleafSeed:{name:'Silverleaf seed',price:2},emberrootSeed:{name:'Emberroot seed',price:3},dust:{name:'Dust',price:6},pantryMeal:{name:'Pantry meal',price:4,pantry:true}};
   const coins=n=>`${n} coin${n===1?'':'s'}`;
-  const customerName=o=>{const name=CUSTOMERS[o.customer].name;return name[0].toLowerCase()+name.slice(1);};
+  const customerName=o=>{const c=CUSTOMERS[o.customer];return c.people?c.name:c.name[0].toLowerCase()+c.name.slice(1);};
   const pendingOrders=s=>s.orders.filter(o=>o.status!=='fulfilled');
   function addOrder(n){const t=ORDER_ROTATION[n.orderCount%ORDER_ROTATION.length];n.orders.push({id:n.orderCount,customer:t.customer,item:t.item,quantity:t.quantity,reward:PRICES[t.item]*t.quantity,day:n.absoluteDay,status:'open'});n.orderCount++;}
   const initialTrade = day => {const n={money:0,orders:[],orderCount:0,absoluteDay:day};addOrder(n);delete n.absoluteDay;return n;};
+  // World and community 0.5. The four weather kinds, their effects, the 28-day moon and the farm family come from the creator.
+  // Every number here (odds, chances, yields, friendship gains) and every line of dialogue is provisional.
+  const WEATHERS = {clear:{name:'Clear'},rain:{name:'Rain'},mist:{name:'Mist'},storm:{name:'Storm'}};
+  const WEATHER = {odds:[['clear',55],['rain',20],['mist',15],['storm',10]],dustGain:1,rainForage:2,stormDamage:0.25};
+  const MOON = {cycle:28,fullDay:14,mushroomChance:0.5,phases:[[0,'New moon'],[6,'Waxing crescent'],[7,'First quarter'],[13,'Waxing gibbous'],[14,'Full moon'],[20,'Waning gibbous'],[21,'Last quarter'],[27,'Waning crescent']]};
+  const PEOPLE = {
+    asher:{name:'Asher',role:'Farmer, married to Fran',talk:'Asher tells you about the farm. He and Fran sell what they can spare to businesses around town.'},
+    fran:{name:'Fran',role:'Farmer, married to Asher',talk:'Fran says Mitzie has been waking in the night. She hopes the tea will help her sleep.'},
+    mitzie:{name:'Mitzie',role:'Their small daughter',talk:'Mitzie tells you, very seriously, that she has seen a monster.'}
+  };
+  const FRIENDSHIP = {talk:1,order:2};
+  // Chance comes from the saved seed, the day and a salt, so the same save always plays out the same way.
+  function roll(seed,day,salt){let h=(seed^Math.imul(day+1,0x9E3779B1)^Math.imul(salt+1,0x85EBCA6B))>>>0;h=Math.imul(h^h>>>16,0x7FEB352D);h=Math.imul(h^h>>>15,0x846CA68B);return ((h^h>>>16)>>>0)/4294967296;}
+  function weatherFor(seed,day){if(day===0)return 'clear';const total=WEATHER.odds.reduce((a,o)=>a+o[1],0);let r=roll(seed,day,0)*total;for(const [id,weight] of WEATHER.odds){if(r<weight)return id;r-=weight;}return WEATHER.odds[0][0];}
+  const moonPhase=day=>{const d=day%MOON.cycle;return {day:d,name:MOON.phases.find(p=>d<=p[0])[1],full:d===MOON.fullDay};};
+  const validSeed=seed=>Number.isInteger(seed)&&seed>=0&&seed<=0xFFFFFFFF;
+  const initialWorld = seed => ({seed:validSeed(seed)?seed:0,weather:'clear',relationships:Object.fromEntries(Object.keys(PEOPLE).map(id=>[id,0])),talked:[],foraged:0});
   const pairKey=(a,b)=>[a,b].sort().join('+');
   const validPair=key=>{if(typeof key!=='string')return false;const p=key.split('+');return p.length===2&&p[0]<p[1]&&hasOwn(INGREDIENTS,p[0])&&hasOwn(INGREDIENTS,p[1]);};
   function brewResult(a,b){const shared=INGREDIENTS[a].find(p=>INGREDIENTS[b].includes(p));return shared?{property:shared,potion:PROPERTIES[shared].potion}:null;}
   // Properties the player has learned: one per recorded recipe, for both of its ingredients.
   function knownProperties(s){const known={};for(const id of Object.keys(INGREDIENTS))known[id]=[];for(const key of s.recipes){const [a,b]=key.split('+'),r=brewResult(a,b);for(const id of [a,b])if(!known[id].includes(r.property))known[id].push(r.property);}return known;}
-  const initialInventory = () => ({wildHerb:0,dust:3,silverleafSeed:12,emberrootSeed:12,silverleafLeaf:0,emberrootRoot:0,driedSilverleaf:0,driedWildHerb:0,groundEmberroot:0,calmingTea:0,growthTonic:0,warmingDraught:0,bitterDraught:0});
+  const initialInventory = () => ({wildHerb:0,dust:3,silverleafSeed:12,emberrootSeed:12,silverleafLeaf:0,emberrootRoot:0,driedSilverleaf:0,driedWildHerb:0,groundEmberroot:0,rareMushroom:0,calmingTea:0,growthTonic:0,warmingDraught:0,bitterDraught:0});
   const initialRack = () => Object.fromEntries(Object.keys(PROCESSES.dry.outputs).map(id=>[id,0]));
   const rackCount = s => Object.values(s.rack).reduce((a,b)=>a+b,0);
   const initialHerbalism = () => ({rack:initialRack(),equipment:Object.keys(EQUIPMENT),recipes:[...INHERITED_RECIPES],failures:[],draughtTaken:false});
@@ -158,7 +180,7 @@
     n.garden.tonic=false;n.garden.dust=Math.max(0,n.garden.dust-1);return deaths;
   }
   const LOG_LIMIT = 40;
-  const initialState = () => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
+  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
   const calendar = (day) => ({year:Math.floor(day/120)+1, season:SEASONS[Math.floor((day%120)/30)], day:day%30+1, weekday:WEEKDAYS[day%7]});
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const clone = s => JSON.parse(JSON.stringify(s));
@@ -179,21 +201,28 @@
       uniqueList(s.recipes,key=>validPair(key)&&!!brewResult(...key.split('+')))&&uniqueList(s.failures,key=>validPair(key)&&!brewResult(...key.split('+')))&&
       typeof s.draughtTaken==='boolean'&&typeof s.garden.tonic==='boolean';
   }
-  function validTrade(s){
+  function validTrade(s,customers=CUSTOMERS){
     if(!Number.isSafeInteger(s.money)||s.money<0||!Number.isSafeInteger(s.orderCount)||s.orderCount<0||!Array.isArray(s.orders))return false;
     let last=-1;
     for(const o of s.orders){
       if(!o||typeof o!=='object'||!Number.isSafeInteger(o.id)||o.id<=last||o.id>=s.orderCount)return false;last=o.id;
-      if(typeof o.customer!=='string'||!hasOwn(CUSTOMERS,o.customer)||typeof o.item!=='string'||!hasOwn(PRICES,o.item))return false;
+      if(typeof o.customer!=='string'||!hasOwn(customers,o.customer)||typeof o.item!=='string'||!hasOwn(PRICES,o.item))return false;
       if(!Number.isInteger(o.quantity)||o.quantity<1||o.quantity>ORDERS.maxQuantity||!Number.isSafeInteger(o.reward)||o.reward<0)return false;
       if(!Number.isSafeInteger(o.day)||o.day<0||o.day>s.absoluteDay||!['open','accepted','fulfilled'].includes(o.status))return false;
     }
     const pending=pendingOrders(s).length;
     return pending<=ORDERS.capacity&&s.orders.length-pending<=ORDERS.history;
   }
-  const validV4=s=>validCore(s,4)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s);
-  function validState(s) {return validCore(s,VERSION)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s);}
-  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money). Existing progress is kept; new fields start at their defaults.
+  function validWorld(s){
+    const ids=Object.keys(PEOPLE),r=s.relationships;
+    return validSeed(s.seed)&&typeof s.weather==='string'&&hasOwn(WEATHERS,s.weather)&&!!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===ids.length&&ids.every(id=>hasOwn(r,id)&&Number.isSafeInteger(r[id])&&r[id]>=0)&&
+      uniqueList(s.talked,id=>typeof id==='string'&&hasOwn(PEOPLE,id))&&Number.isSafeInteger(s.foraged)&&s.foraged>=0;
+  }
+  const V4_ITEMS=Object.keys(ITEMS).filter(id=>id!=='rareMushroom');
+  const validV4=s=>validCore(s,4)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s);
+  const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
+  function validState(s) {return validCore(s,VERSION)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s);}
+  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
     let n=null;
@@ -201,8 +230,11 @@
     else if(validCore(s,3)&&validInventory(s.inventory,V3_ITEMS)&&validGarden(s.garden)&&!hasOwn(s,'recipes')){n=clone(s);n.inventory={...initialInventory(),...n.inventory};n.garden={dust:n.garden.dust,tonic:false,plots:n.garden.plots};}
     if(n)n={...n,...initialHerbalism()};
     else if(validV4(s)&&!hasOwn(s,'orders')&&!hasOwn(s,'money'))n=clone(s);
+    if(n)n={...n,...initialTrade(n.absoluteDay)};
+    else if(validV5(s)&&!hasOwn(s,'weather')&&!hasOwn(s,'seed')){n=clone(s);for(const o of n.orders)if(hasOwn(LEGACY_CUSTOMERS,o.customer))o.customer=LEGACY_CUSTOMERS[o.customer];}
     if(!n)return null;
-    n={...n,...initialTrade(n.absoluteDay),version:VERSION};
+    // The day a save is migrated stays clear, so no weather is applied retroactively.
+    n={...n,inventory:{...initialInventory(),...n.inventory},...initialWorld(0),version:VERSION};
     return validState(n)?n:null;
   }
   function available(s, action) {
@@ -214,7 +246,8 @@
         if(!a) return 'Unknown activity.';
         if(a.location!==s.location) return 'You need to be in the right location.';
         if(a.once&&s.completed.includes(action.id)) return 'Already done today.';
-        if(a.item&&s.inventory[a.item]>=Number.MAX_SAFE_INTEGER) return 'Inventory is full.';
+        if(a.item&&s.inventory[a.item]>Number.MAX_SAFE_INTEGER-WEATHER.rainForage) return 'Inventory is full.';
+        if(action.id==='forage'&&s.inventory.rareMushroom>=Number.MAX_SAFE_INTEGER) return 'Inventory is full.';
         if(s.energy<a.cost) return 'Not enough energy. You can still travel, socialize and eat.';
         return null;
       }
@@ -277,6 +310,11 @@
         if(s.draughtTaken)return 'One draught a day is enough.';
         return s.energy>=MAX_ENERGY?'You are not tired.':null;
       }
+      case 'talk': {
+        if(typeof action.person!=='string'||!hasOwn(PEOPLE,action.person))return 'There is no one by that name.';
+        if(s.location!=='town')return 'They are in town.';
+        return s.talked.includes(action.person)?'You have already talked today.':null;
+      }
       case 'acceptOrder': case 'declineOrder': case 'fulfillOrder': {
         if(s.location!=='home')return 'The order box is outside your cottage.';
         const o=s.orders.find(o=>o.id===action.id);
@@ -310,7 +348,12 @@
     const n=clone(s); let message;
     switch(action.type) {
       case 'travel': n.location=action.to; message=`You arrive at ${n.location==='home'?'your cottage':LOCATIONS[n.location].name.toLowerCase()}.`; break;
-      case 'activity': { const a=ACTIVITIES[action.id]; n.energy-=a.cost; if(a.once)n.completed.push(action.id); if(a.item)n.inventory[a.item]++; message=a.result; break; }
+      case 'activity': { const a=ACTIVITIES[action.id]; n.energy-=a.cost; if(a.once)n.completed.push(action.id); message=a.result;
+        if(action.id==='forage'){const rain=n.weather==='rain';n.inventory[a.item]+=rain?WEATHER.rainForage:1;n.foraged++;if(rain)message='The rain has brought up fresh growth. You gather twice as many wild herbs.';
+          if(n.phase===4&&moonPhase(n.absoluteDay).full&&roll(n.seed,n.absoluteDay,1000+n.foraged)<MOON.mushroomChance){n.inventory.rareMushroom++;message+=' Under the full moon you find a rare mushroom.';}}
+        else if(a.item)n.inventory[a.item]++;
+        break; }
+      case 'talk': {const p=PEOPLE[action.person];n.talked.push(action.person);n.relationships[action.person]+=FRIENDSHIP.talk;message=p.talk;break;}
       case 'plant': {const p=PLANTS[action.plant];n.inventory[p.seed]--;n.energy-=GARDEN.plantCost;n.garden.plots[action.plot]={plant:action.plant,progress:0,neglect:0,dead:false};message=`You plant ${p.name} in bed ${Math.floor(action.plot/GARDEN.spacesPerBed)+1}.`;break;}
       case 'harvest': {const plot=n.garden.plots[action.plot],p=PLANTS[plot.plant],h=p.harvest;n.energy-=GARDEN.harvestCost;n.inventory[h.item]+=h.quantity;if(h.returnSeed)n.inventory[p.seed]+=h.returnSeed;if(h.regrow)plot.progress=p.days-h.regrow;else n.garden.plots[action.plot]=null;message=`You harvest ${h.quantity} ${ITEMS[h.item].name.toLowerCase()}.${h.returnSeed?' You save a seed for replanting.':''}`;break;}
       case 'removePlant': {const p=PLANTS[n.garden.plots[action.plot].plant];n.garden.plots[action.plot]=null;n.energy-=GARDEN.removeCost;message=`You clear the ${p.name.toLowerCase()} from its planting space.`;break;}
@@ -326,18 +369,23 @@
         else{n.draughtTaken=true;n.energy=Math.min(MAX_ENERGY,n.energy+p.energy);message='You drink the warming draught. Heat spreads through your chest and your tiredness eases.';}break;}
       case 'acceptOrder': {const o=n.orders.find(o=>o.id===action.id);o.status='accepted';message=`You accept ${customerName(o)}’s request for ${o.quantity} ${ITEMS[o.item].name.toLowerCase()}.`;break;}
       case 'declineOrder': {const o=n.orders.find(o=>o.id===action.id);n.orders=n.orders.filter(x=>x!==o);message=`You set aside ${customerName(o)}’s request.`;break;}
-      case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';
+      case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';for(const id of CUSTOMERS[o.customer].people||[])n.relationships[id]+=FRIENDSHIP.order;
         const done=n.orders.filter(x=>x.status==='fulfilled');if(done.length>ORDERS.history)n.orders=n.orders.filter(x=>x!==done[0]);
         message=`You set out ${o.quantity} ${ITEMS[o.item].name.toLowerCase()} for ${customerName(o)} and collect ${coins(o.reward)}.`;break;}
       case 'buy': {const g=SHOP[action.item];n.money-=g.price;if(g.pantry)n.pantry++;else n.inventory[action.item]++;message=`You buy ${g.pantry?'a pantry meal':g.name.toLowerCase()} for ${coins(g.price)}.`;break;}
       case 'meal': { const meal=PHASES[n.phase].meal; if(action.source==='pantry')n.pantry--; n.phase++; n.energy=MAX_ENERGY; message=action.source==='parents'?`You share ${meal.toLowerCase()} with your parents. There is always room for you at their table. Energy restored.`:`You eat ${meal.toLowerCase()} at home. Energy restored.`; break; }
       case 'nightfall': n.phase=4; message='You settle into the rocking chair. The last trace of twilight fades and the stars come into view.'; break;
-      case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} n.draughtTaken=false; n.absoluteDay++; const arrived=pendingOrders(n).length<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; n.energy=MAX_ENERGY; n.completed=[]; message='You sleep soundly and wake to a new day.'+(dried?' The herbs on the drying rack are ready.':'')+(arrived?' There is a new request in the order box.':'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:''); break;}
+      case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} let wrecked=0; if(n.weather==='storm')n.garden.plots.forEach((plot,i)=>{if(plot&&!plot.dead&&roll(n.seed,n.absoluteDay,100+i)<WEATHER.stormDamage){n.garden.plots[i]=null;wrecked++;}});
+        n.draughtTaken=false; n.absoluteDay++; const arrived=pendingOrders(n).length<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; n.energy=MAX_ENERGY; n.talked=[]; n.foraged=0;
+        // Today's weather is settled on waking. Rain counts as the day's watering; rain and mist top up the garden's Dust reserve.
+        n.weather=weatherFor(n.seed,n.absoluteDay); n.completed=n.weather==='rain'?['water']:[];
+        if(n.weather==='rain'||n.weather==='mist')n.garden.dust=Math.min(GARDEN.dustDays,n.garden.dust+WEATHER.dustGain);
+        const sky={clear:'',rain:' Rain is falling. It waters the beds and adds to the garden’s Dust reserve.',mist:' Mist hangs over the garden and adds to its Dust reserve.',storm:' A storm is blowing in. Unprotected plants may not survive the night.'}[n.weather]+(moonPhase(n.absoluteDay).full?' The moon will be full tonight.':''); message='You sleep soundly and wake to a new day.'+(dried?' The herbs on the drying rack are ready.':'')+(arrived?' There is a new request in the order box.':'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:'')+(wrecked?` The storm destroyed ${wrecked} garden plant${wrecked===1?'':'s'}.`:'')+sky; break;}
     }
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,REQUEST_NOTES,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });
 
 </script>
@@ -349,7 +397,8 @@
   try {
   const G=window.Dimming, KEY='the-dimming.save.v1', $=id=>document.getElementById(id);
   if(!G)throw new Error('Game rules did not load. Keep the project files together.');
-  let state=G.initialState(), storageWarning='';
+  const newSeed=()=>Math.floor(Math.random()*4294967296);
+  let state=G.initialState(newSeed()), storageWarning='';
   function showSave(message, error=false){$('save-status').textContent=message;$('save-status').classList.toggle('error',error);}
   function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));storageWarning='';showSave('Saved');}catch(e){storageWarning='Local saving unavailable — export your save';showSave(storageWarning,true);}}
   function feedback(message,error=false){$('feedback').textContent=message;$('feedback').classList.toggle('error',error);}
@@ -362,7 +411,7 @@
   function renderGarden(){
     const panel=$('garden-panel');panel.hidden=state.location!=='garden';panel.replaceChildren();if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Garden beds'),element('span','muted',`${state.garden.plots.filter(Boolean).length} / ${state.garden.plots.length} occupied`));panel.append(heading);
-    const reserve=element('div','garden-reserve'),line=element('div','garden-line');line.append(element('strong','','Dust reserve'),element('span','',`${state.garden.dust} / ${G.GARDEN.dustDays} days`));const meter=element('progress');meter.max=G.GARDEN.dustDays;meter.value=state.garden.dust;meter.setAttribute('aria-label','Dust reserve');reserve.append(line,meter,checkedButton('Replenish Dust',{type:'replenishDust'},'1 Dust · −5 energy'));if(state.inventory.growthTonic||state.garden.tonic)reserve.append(checkedButton('Pour growth tonic',{type:'usePotion',item:'growthTonic'},state.garden.tonic?'Applied today':`${state.inventory.growthTonic} held`));reserve.append(element('span','muted',state.completed.includes('water')?'Watered today':'Needs water'));panel.append(reserve);
+    const reserve=element('div','garden-reserve'),line=element('div','garden-line');line.append(element('strong','','Dust reserve'),element('span','',`${state.garden.dust} / ${G.GARDEN.dustDays} days`));const meter=element('progress');meter.max=G.GARDEN.dustDays;meter.value=state.garden.dust;meter.setAttribute('aria-label','Dust reserve');reserve.append(line,meter,checkedButton('Replenish Dust',{type:'replenishDust'},'1 Dust · −5 energy'));if(state.inventory.growthTonic||state.garden.tonic)reserve.append(checkedButton('Pour growth tonic',{type:'usePotion',item:'growthTonic'},state.garden.tonic?'Applied today':`${state.inventory.growthTonic} held`));reserve.append(element('span','muted',state.weather==='rain'?'Watered by rain':state.completed.includes('water')?'Watered today':'Needs water'));if(state.weather==='storm')reserve.append(element('span','muted',`Storm tonight · each plant has a ${Math.round(G.WEATHER.stormDamage*100)}% chance of being destroyed`));panel.append(reserve);
     const beds=element('div','garden-beds');for(let i=0;i<G.GARDEN.beds;i++){
       const bed=element('section','garden-bed');bed.append(element('h3','',`Bed ${i+1}`));const spaces=element('div','garden-spaces');
       for(let j=0;j<G.GARDEN.spacesPerBed;j++){const index=i*G.GARDEN.spacesPerBed+j,plot=state.garden.plots[index],status=G.plotStatus(state,plot);const b=element('button',`plot ${status.toLowerCase().replaceAll(' ','-')}`);b.type='button';b.setAttribute('aria-pressed',String(selectedPlot===index));b.setAttribute('aria-label',`Bed ${i+1}, space ${j+1}: ${plot?G.PLANTS[plot.plant].name:'Empty'}, ${status}`);b.append(element('span','plot-number',String(j+1)),element('span','plot-name',plot?G.PLANTS[plot.plant].name:'Empty'),element('span','plot-status',plot&&status==='Growing'?`${plot.progress}/${G.PLANTS[plot.plant].days} days`:status));b.addEventListener('click',()=>{selectedPlot=index;renderGarden();});spaces.append(b);}
@@ -409,10 +458,21 @@
     const grid=element('div','workbench');
     for(const o of pending){
       const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',coins(o.reward)));
-      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`),element('span','muted',`${state.inventory[o.item]} held`));
+      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`));const note=G.REQUEST_NOTES[`${o.customer}:${o.item}`];if(note)box.append(element('span','muted',note));box.append(element('span','muted',`${state.inventory[o.item]} held`));const gain=G.CUSTOMERS[o.customer].people?` · +${G.FRIENDSHIP.order} friendship`:'';
       if(o.status==='open')box.append(checkedButton('Accept',{type:'acceptOrder',id:o.id}));
-      else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}`));}
+      else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}${gain}`));}
       box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));
+      grid.append(box);
+    }
+    panel.append(grid);
+  }
+  function renderPeople(){
+    const panel=$('people-panel');panel.hidden=state.location!=='town';panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','People'));panel.append(heading);
+    const grid=element('div','workbench');
+    for(const [id,p] of Object.entries(G.PEOPLE)){
+      const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',`Friendship ${state.relationships[id]}`));
+      box.append(line,element('span','muted',p.role),checkedButton(`Talk with ${p.name}`,{type:'talk',person:id},state.talked.includes(id)?'Talked today':`+${G.FRIENDSHIP.talk} friendship`));
       grid.append(box);
     }
     panel.append(grid);
@@ -443,6 +503,7 @@
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.LOCATIONS[state.location];
     $('date').textContent=`${c.season} ${c.day}, Year ${c.year}`;$('weekday').textContent=c.weekday;$('time').textContent=p.time;$('phase').textContent=p.name;
     $('energy').textContent=`${state.energy} / ${G.MAX_ENERGY}`;$('energy-meter').value=state.energy;$('energy-meter').classList.toggle('low',state.energy<=25);
+    const moon=G.moonPhase(state.absoluteDay);$('weather').textContent=G.WEATHERS[state.weather].name;$('moon').textContent=`${moon.name} · day ${moon.day+1} of ${G.MOON.cycle}`;
     $('pantry').textContent=state.pantry;$('money').textContent=state.money;
     const inventory=$('inventory');inventory.replaceChildren();
     for(const [id,item] of Object.entries(G.ITEMS)){if(!state.inventory[id])continue;const row=element('div','pantry');row.append(element('span','',item.name),element('strong','',state.inventory[id]));inventory.append(row);}
@@ -452,9 +513,9 @@
     for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
     $('scene').classList.toggle('night',state.phase===4);$('scene-title').textContent=loc.name;$('scene-description').textContent=state.phase===4?loc.night:loc.day;
     const activities=$('activities');activities.replaceChildren();
-    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?'Done today':'Too tired'):a.cost?`−${a.cost} energy`:'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.inventory.warmingDraught){const action={type:'usePotion',item:'warmingDraught'},why=G.available(state,action);const b=button('Drink warming draught','activity',action,why?(state.draughtTaken?'Taken today':'Not tired'):`+${G.POTIONS.warmingDraught.energy} energy`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
-    renderGarden();renderOrders();renderShop();renderWorkbench();renderBook();
+    renderGarden();renderOrders();renderPeople();renderShop();renderWorkbench();renderBook();
     const next=$('next-actions');next.replaceChildren();
     if(state.phase<3){const meal=p.meal;
       if(state.location==='home'&&state.pantry>0)next.append(button(`Eat ${meal.toLowerCase()} at home`,'primary',{type:'meal',source:'pantry'},'Full energy'));
@@ -470,7 +531,7 @@
   $('import').addEventListener('click',()=>$('import-file').click());
   $('import-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1000000)throw new Error('File too large');const data=G.loadState(JSON.parse(await f.text()));if(!data)throw new Error('Invalid or unsupported save');if(!confirm('Replace your current game with this save?'))return;state=data;persist();render();feedback('Imported your saved game.');}catch(err){feedback('Could not import this save. Your current progress is unchanged.',true);}});
   let resetPending=false;
-  $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState();persist();render();feedback('A new chapter begins.');});
+  $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState(newSeed());persist();render();feedback('A new chapter begins.');});
   document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
   render();if(storageWarning)feedback(storageWarning,true);
   for(const id of ['export','import','reset'])$(id).disabled=false;

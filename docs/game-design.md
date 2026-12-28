@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.12 · Making a living  
-**Status:** Making a living prototype 0.4 implemented with provisional content; broader first playable scope remains in development.  
+**Version:** 0.13 · World and community  
+**Status:** World and community prototype 0.5 implemented, with the creator's weather, moon and first townspeople and provisional numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -452,6 +452,11 @@ P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0
 | D-52 | Begin first prototype | Established by creator |
 | D-53 | Concise, functional interface copy; remove redundant explanatory and development text, preserve gameplay narration | Established by creator |
 | D-54 | Warming draught stays; augmenting energy and resource management is planned as a late-game feature | Established by creator |
+| D-56 | Weather kinds: clear, rain, mist, storm. Clear is normal with no changes. Rain waters the garden, replenishes 1 Dust and makes more wild herbs grow. Mist replenishes Dust but does not water. Storms kick up debris and may damage unprotected plants, forcing a replant | Established by creator |
+| D-57 | The moon runs four seven-day weeks (28 days). A full moon gives a chance at rare mushrooms; more lunar effects may come later | Established by creator |
+| D-58 | Asher and Fran, a married couple with a small daughter, Mitzie, operate a small farm and sell their excess products to businesses in town. They need calming tea for Mitzie's nightmares; she is convinced she has seen a monster | Established by creator |
+| D-59 | For now all relationship numbers are visible, for debugging and testing | Established by creator |
+| D-60 | Shops will keep hours eventually, not yet, so everything can be tested freely | Established by creator |
 | D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
 
 ## 11. Brainstorm inbox
@@ -537,7 +542,7 @@ The creator has approved four things in this section (D-55): calming tea as the 
 
 ## 15. Making a living 0.4 — implementation record (all content provisional)
 
-The creator has approved one thing in this section (D-55): the first customer is an unnamed neighbor who pays 6 coins for one calming tea. Every other customer, price and request below is a stand-in. Two creator statements from the 0.3 playtest are recorded here: the warming draught can stay, and augmenting energy and resource management is something the creator plans as a late-game feature.
+The creator approved the first customer as an unnamed neighbor paying 6 coins for one calming tea (D-55), and then named that customer in 0.5: the calming tea requests come from Asher and Fran (D-58, section 16). Every other customer, price and request below is a stand-in. Two creator statements from the 0.3 playtest are recorded here: the warming draught can stay, and augmenting energy and resource management is something the creator plans as a late-game feature.
 
 - **Order record (proposed, following section 3):** each request stores requester, item, quantity, reward, the day it arrived and a status of open, accepted or fulfilled. Optional deadlines are not implemented; requests never expire.
 - **Order box (proposed):** outside the cottage, used from Home. It holds up to three unfilled requests. A new game starts with one request (a neighbor, one calming tea). One request arrives each night while there is room, from a fixed six-step rotation, so requests arrive whether or not the player was home. Declining removes a request for good. Fulfilling an accepted request at home consumes the potions and pays at once. The last ten fulfilled requests stay in the save.
@@ -548,3 +553,18 @@ The creator has approved one thing in this section (D-55): the first customer is
 - **Meals:** money never gates a meal. The parents' free meals are unchanged, which keeps the established rule that the three daily meals are always available.
 - **Save:** schema 5 adds money, orders and a request counter. Schema 4 saves migrate with all progress kept, an empty purse and the first request. Schema 1 to 3 saves still migrate.
 - **Open for the creator:** the rest of the cast, other prices and currency name, starting money, how often requests arrive and whether they can expire, whether customers also visit in person, delivery versus collection, and what town sells. Backlog task T-51 is implemented with this placeholder content.
+
+## 16. World and community 0.5 — implementation record
+
+The creator's decisions for this milestone are D-56 to D-60. This section records how they were built and which numbers are stand-ins.
+
+- **Weather (D-56):** each day has one kind, settled on waking and drawn from a seed stored in the save, so a save always plays out the same way. The first day of a new game is clear. Rain counts as the day's watering, adds one day to the garden's Dust reserve and makes foraging give two wild herbs. Mist adds one day to the reserve. A storm is announced on waking and, on the sleep that ends the day, removes each living plant with a fixed chance, leaving an empty space. Ready plants can be harvested before then. Nothing protects plants yet, so every plant counts as unprotected.
+- **Interpretations to confirm:** "replenishes 1 dust" is built as one day added to the garden's Dust reserve, capped at seven, and not as Dust in the inventory. Storm damage is built as losing the whole plant.
+- **Provisional numbers:** odds of 55% clear, 20% rain, 15% mist, 10% storm; 25% storm damage per plant; two herbs when foraging in rain.
+- **Moon (D-57):** the phase comes from the absolute day, with a new moon on day 1 of the cycle and a full moon on day 15. Foraging in the woods during the Night phase of a full-moon day has a 50% chance per forage of a rare mushroom. Night-only, the full-moon day and the 50% are stand-ins. Rare mushrooms are an inventory item with no use, and are not an ingredient or sellable.
+- **Farm family (D-58):** Asher, Fran and Mitzie are in town at all times. Each can be talked to once a day. The calming tea requests and the growth tonic request come from "Asher and Fran"; the calming tea request carries a note about Mitzie's nightmares. Putting the growth tonic request under the farm is a stand-in, as are the three lines they say. The tavern keeper and the traveling trader remain anonymous placeholders.
+- **Friendship (D-59):** one number per person, shown in town. Talking gives 1 once a day; fulfilling a request from Asher and Fran gives each of them 2. The gains are stand-ins and friendship unlocks nothing yet.
+- **Schedules (D-60):** none built.
+- **Not built from the 0.5 list:** shared meals with townspeople, events, schedules, and conditional foraging beyond the rain bonus and full-moon mushrooms.
+- **Save:** schema 6 adds the seed, today's weather, friendship, who was talked to today, a daily forage count and rare mushrooms. Schema 5 saves migrate with everything kept; requests from "a neighbor" and "a farmer" become Asher and Fran's, and the day of migration is clear. Schemas 1 to 4 still migrate.
+- **Open for the creator:** the numbers above, what rare mushrooms do, other lunar effects, what protects plants from storms, where and when the family can be found, what friendship unlocks, and whether weather should follow the seasons.

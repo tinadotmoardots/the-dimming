@@ -19,6 +19,7 @@
     <section class="status-bar" aria-label="Current game status">
       <div><span class="label">Calendar</span><strong id="date">—</strong><span id="weekday" class="muted">—</span></div>
       <div><span class="label">Time of day</span><strong id="time">—</strong><span id="phase" class="muted">—</span></div>
+      <div><span class="label">Weather</span><strong id="weather">—</strong><span id="moon" class="muted">—</span></div>
       <div class="energy-block"><div class="energy-label"><span class="label">Energy</span><strong id="energy">—</strong></div><progress id="energy-meter" max="100" value="100" aria-label="Energy"></progress></div>
     </section>
     <div class="layout">
@@ -30,7 +31,7 @@
       </aside>
       <main class="main-panel panel" id="main">
         <div class="scene" id="scene"><div class="sky" aria-hidden="true"><span class="orb"></span><span class="hills back"></span><span class="hills front"></span></div><div class="scene-copy"><h2 id="scene-title">—</h2><p id="scene-description">—</p></div></div>
-        <div class="main-content"><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="orders-panel" class="garden-panel" hidden aria-label="Order box"></section><section id="shop-panel" class="garden-panel" hidden aria-label="Supplies"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
+        <div class="main-content"><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="orders-panel" class="garden-panel" hidden aria-label="Order box"></section><section id="people-panel" class="garden-panel" hidden aria-label="People"></section><section id="shop-panel" class="garden-panel" hidden aria-label="Supplies"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
           <section class="transition" aria-label="Advance time"><div id="next-actions" class="next-actions"></div></section>
           <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
         </div>

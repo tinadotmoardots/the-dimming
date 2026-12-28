@@ -1,6 +1,6 @@
-# The Dimming — Making a living prototype 0.4
+# The Dimming — World and community prototype 0.5
 
-A text-first, single-player cozy fantasy life simulation. This build adds the order box, placeholder customers, coins and buying supplies in town.
+A text-first, single-player cozy fantasy life simulation. This build adds weather, a 28-day moon, rare mushrooms and the first named townspeople.
 
 ## Play on your Mac
 
@@ -35,7 +35,7 @@ A remote GitHub repository has not been created. When ready, create an empty pri
 
 ## What's intentionally provisional
 
-The adult start, locations and flavor text, 100 energy, action costs, three starting pantry meals, parents as the free meal provider, full energy on waking, and requiring all three meals and nightfall before sleep. No NPC relationship simulation, weather or combat. Foraging provides one generic herb for 15 energy. All 0.3 herbalism and 0.4 trade content is provisional (see below). Weeding only records completion; watering affects plant growth. The childhood tutorial comes after core mechanics work. No server or online service is used.
+The adult start, locations and flavor text, 100 energy, action costs, three starting pantry meals, parents as the free meal provider, full energy on waking, and requiring all three meals and nightfall before sleep. No schedules, events or combat. Foraging provides one generic herb for 15 energy. All 0.3 herbalism and 0.4 trade content is provisional (see below). Weeding only records completion; watering affects plant growth. The childhood tutorial comes after core mechanics work. No server or online service is used.
 
 ## Shared project documentation
 
@@ -68,5 +68,15 @@ Every name, property, recipe, potion effect, cost and the starting equipment in 
 The order box is outside the cottage and appears on the Home screen. A new game starts with one request in it. Accept a request, brew what it asks for, and fulfill it at home to collect the coins. A new request arrives overnight while the box holds fewer than three, requests never expire, and a declined request is gone. Customers ask for calming tea (6 coins each), warming draught (8) and growth tonic (10). In town, Supplies sells a silverleaf seed (2), an emberroot seed (3), Dust (6) and a pantry meal (4). The parents' free meals are unchanged, so running out of coins never blocks a meal.
 
 Apart from the first request (a neighbor, one calming tea, 6 coins), which the creator approved, every customer, price, request, shop item, the starting purse of 0 coins and the word "coins" in 0.4 is provisional test content. Schema 4 saves from 0.3 migrate to schema 5 automatically when loaded or imported, keeping everything and adding an empty purse and the first request. Schema 5 saves cannot load in earlier builds, so export a backup first.
+
+## 0.5 — World and community
+
+Each day has weather, shown beside the time. Clear days change nothing. Rain waters the garden for you, adds one day to the garden's Dust reserve and doubles the wild herbs from foraging. Mist adds one day to the Dust reserve and does not water. A storm is announced in the morning and destroys some unprotected plants that night, leaving their spaces empty for replanting, so anything ready can be harvested first. Nothing protects plants yet.
+
+The moon runs a 28-day cycle with a full moon on day 15. Foraging in the woods during the Night phase of a full-moon day has a chance of finding a rare mushroom. Rare mushrooms have no use yet.
+
+Asher and Fran run a small farm with their small daughter, Mitzie. They are in town, and each can be talked to once a day for 1 friendship. The first calming tea request is theirs, for Mitzie's nightmares, and fulfilling one of their requests gives Asher and Fran 2 friendship each. Friendship numbers are shown for testing. Shops and people keep no hours yet.
+
+The weather kinds and effects, the moon length, the mushrooms and the family are the creator's. The numbers are provisional: weather odds of 55% clear, 20% rain, 15% mist and 10% storm, a 25% chance per plant in a storm, a 50% mushroom chance per forage, the friendship gains, and the lines the family say. Schema 5 saves from 0.4 migrate to schema 6 automatically, keeping everything; the day of migration is clear. Schema 6 saves cannot load in earlier builds, so export a backup first.
 
 `node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).
