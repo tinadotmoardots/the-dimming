@@ -1,18 +1,24 @@
 # Development plan
 
-## Current milestone: 0.3 — Gathering and herbalism
+## Current milestone: 0.4 — Making a living
+
+Implemented with provisional content: a persistent order record (requester, item, quantity, reward, day, status), an order box at home holding up to three unfilled requests, one request on a new game and one arriving each night from a fixed rotation while there is room, accept, decline and fulfill actions with payment exactly once, coins, a town supplies list (seeds, Dust, pantry meals) and schema 5 migration. Not done from the 0.4 list: nothing new for Dust collection (woodland panning from 0.2 is unchanged), and no deadlines, deliveries, shop hours, in-person customers or named customers.
+
+The creator approved the first customer, an unnamed neighbor paying 6 coins for one calming tea. Decisions the creator still needs to make before 0.4 content is final: who the other customers are, what the other potions sell for, the currency's name, starting money, whether requests arrive automatically and how often, whether they expire, how potions reach the customer, and what town sells and at what price.
+
+## Previous milestone: 0.3 — Gathering and herbalism
 
 Implemented with provisional content: ingredient and preparation definitions with two discoverable properties each, drying (overnight, rack capacity six) and grinding with equipment checks, two inherited recipes, brewing with a shared-property rule, automatic recording of discovered recipes and failed brews, a family book showing availability and learned properties, growth tonic and warming draught effects, and schema 4 migration. Not done from the 0.3 list: conditional foraging (it depends on weather and time-of-day rules that are still open) and experimentation beyond two-ingredient brews.
 
-Decisions the creator still needs to make before 0.3 content is final: what the first potion does, the starter herb, how properties are revealed, whether recording is automatic, whether failed brews consume both inputs, and whether an energy-restoring potion fits beside the three-meal rule.
+The creator approved calming tea as the first potion, its recipe (dried silverleaf and dried wild herbs), property discovery by brewing and automatic recording. Still to decide before 0.3 content is final: the other ingredients, properties and potions, and whether failed brews consume both inputs. The creator approved keeping the warming draught after playing 0.3.
 
 ## Previous milestone: 0.2 — The garden
 
 Implemented foundation and 24 independently planted spaces in six beds, shared Dust reserve, daily watering, growth, neglect, death, harvest/regrowth, season restrictions, seeds, panning and schema 3 migration. Test content and numerical balance are provisional. Free placement and greenhouses are approved for later implementation.
 
-## Next milestone: 0.4 — Making a living
+## Next milestone: 0.5 — World and community
 
-Order box, customers, money, buying supplies. Calming tea has no use until a customer wants it.
+Weather, moon, schedules, shared meals, relationships and events. Conditional foraging from 0.3 is waiting on the weather and time-of-day rules.
 
 ## 0.3 scope as planned (kept for reference)
 

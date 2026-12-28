@@ -57,6 +57,29 @@
     }
     grid.append(box);panel.append(grid);
   }
+  const coins=n=>`${n} coin${n===1?'':'s'}`;
+  function renderOrders(){
+    const panel=$('orders-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
+    const pending=G.pendingOrders(state),heading=element('div','section-heading');heading.append(element('h2','','Order box'),element('span','muted',`${pending.length} / ${G.ORDERS.capacity} requests`));panel.append(heading);
+    if(!pending.length){panel.append(element('p','muted','The box is empty.'));return;}
+    const grid=element('div','workbench');
+    for(const o of pending){
+      const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',coins(o.reward)));
+      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`),element('span','muted',`${state.inventory[o.item]} held`));
+      if(o.status==='open')box.append(checkedButton('Accept',{type:'acceptOrder',id:o.id}));
+      else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}`));}
+      box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));
+      grid.append(box);
+    }
+    panel.append(grid);
+  }
+  function renderShop(){
+    const panel=$('shop-panel');panel.hidden=state.location!=='town';panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','Supplies'),element('span','muted',coins(state.money)));panel.append(heading);
+    const list=element('div','activities');
+    for(const [id,g] of Object.entries(G.SHOP))list.append(checkedButton(`Buy ${g.name.toLowerCase()}`,{type:'buy',item:id},coins(g.price)));
+    panel.append(list);
+  }
   function renderBook(){
     const book=$('recipe-book');book.replaceChildren();
     const byPotion={};for(const key of state.recipes){const [a,b]=key.split('+'),potion=G.brewResult(a,b).potion;(byPotion[potion]=byPotion[potion]||[]).push([a,b]);}
@@ -76,7 +99,7 @@
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.LOCATIONS[state.location];
     $('date').textContent=`${c.season} ${c.day}, Year ${c.year}`;$('weekday').textContent=c.weekday;$('time').textContent=p.time;$('phase').textContent=p.name;
     $('energy').textContent=`${state.energy} / ${G.MAX_ENERGY}`;$('energy-meter').value=state.energy;$('energy-meter').classList.toggle('low',state.energy<=25);
-    $('pantry').textContent=state.pantry;
+    $('pantry').textContent=state.pantry;$('money').textContent=state.money;
     const inventory=$('inventory');inventory.replaceChildren();
     for(const [id,item] of Object.entries(G.ITEMS)){if(!state.inventory[id])continue;const row=element('div','pantry');row.append(element('span','',item.name),element('strong','',state.inventory[id]));inventory.append(row);}
     const places=$('places');places.replaceChildren();
@@ -87,7 +110,7 @@
     const activities=$('activities');activities.replaceChildren();
     for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?'Done today':'Too tired'):a.cost?`−${a.cost} energy`:'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.inventory.warmingDraught){const action={type:'usePotion',item:'warmingDraught'},why=G.available(state,action);const b=button('Drink warming draught','activity',action,why?(state.draughtTaken?'Taken today':'Not tired'):`+${G.POTIONS.warmingDraught.energy} energy`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
-    renderGarden();renderWorkbench();renderBook();
+    renderGarden();renderOrders();renderShop();renderWorkbench();renderBook();
     const next=$('next-actions');next.replaceChildren();
     if(state.phase<3){const meal=p.meal;
       if(state.location==='home'&&state.pantry>0)next.append(button(`Eat ${meal.toLowerCase()} at home`,'primary',{type:'meal',source:'pantry'},'Full energy'));

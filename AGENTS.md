@@ -17,3 +17,5 @@ Read `docs/game-design.md` (creator-approved rules vs proposals), `docs/developm
 - Herbalism 0.3: content lives in `INGREDIENTS`, `PROPERTIES`, `PROCESSES`, `POTIONS` and `INHERITED_RECIPES` in `src/game.js`. All of it is provisional. A brew of two ingredients expresses the one property they share; keep every pair at no more than one shared property (a test enforces this). The UI must show only what `state.recipes` and `state.failures` record, never unrevealed properties.
 
 - Garden 0.2: six beds of four independent spaces, one garden-wide Dust reserve. Do not impose species per bed. Preserve future free placement and greenhouse goals; plant species and numerical balance are provisional.
+
+- Making a living 0.4: content lives in `CUSTOMERS`, `PRICES`, `ORDERS`, `ORDER_ROTATION` and `SHOP` in `src/game.js`. All of it is provisional, including the currency name. Requests arrive from a fixed rotation so the rules stay deterministic; do not add randomness to `src/game.js` without a seeded, saved source. A request stores its own reward, and payment happens only on the `accepted` to `fulfilled` transition. Money must never gate the three daily meals.

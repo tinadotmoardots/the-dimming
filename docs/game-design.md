@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.11 · Herbalism  
-**Status:** Herbalism prototype 0.3 implemented with provisional content; broader first playable scope remains in development.  
+**Version:** 0.12 · Making a living  
+**Status:** Making a living prototype 0.4 implemented with provisional content; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -373,13 +373,13 @@ P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0
 | T-48 | P2 | Design Dust mill family and economy | T-38, T-43 | Mill, family knowledge, collection areas and economic stake represented without leaking mystery | Open |
 | T-49 | P0 | Implement garden neglect and recovery | T-06, T-33 | Missing water/Dust halts growth and eventually kills plant; timely recovery works; no overwatering penalty | Open |
 | T-50 | P0 | Guarantee access to scheduled meals | T-04, T-05 | No cash or food cannot block phase progression; fallback restores full energy once per slot | Foundation implemented; food acquisition deferred |
-| T-51 | P1 | Prototype home order box and fulfillment | T-09, T-11 | One request persists, fulfillment consumes correct potion, payment occurs only once | Open |
+| T-51 | P1 | Prototype home order box and fulfillment | T-09, T-11 | One request persists, fulfillment consumes correct potion, payment occurs only once | Implemented in 0.4 with placeholder content |
 | T-52 | P2 | Design limited technology and purchasable storefronts | Economy and world design | Creator approves technology limits, shop acquisition and business operations | Open |
 
 ## 9. Questions for the creator
 
 ### Answer next (highest impact)
-1. What does the first potion do, what starter herb is used, and who is the first customer? How are ingredient properties revealed?
+1. **Answered by the creator (0.4 review):** the first potion is calming tea, a mild tea for restless nights with no effect on the player; it is brewed from dried silverleaf and dried wild herbs; the first customer is an unnamed neighbor who pays 6 coins for one calming tea; a property is revealed when two ingredients that share it are brewed together, and the family recipe book records it automatically. The original question was what the first potion does, which starter herb is used, who the first customer is and how ingredient properties are revealed.
 2. What exactly is left at age 18 (home or cottage access, garden, tools, inherited recipe book, seeds/Dust, initial money)? Parents retain most wealth; specific assets undecided.
 3. Can meals be skipped? How is the guaranteed community meal provided, and can bedtime occur before nightfall? The deliberate nightfall trigger is settled.
 4. How long does water or Dust neglect take to kill a plant? What is the basic Dust dosage and panning yield? One seven-day reserve for the entire garden is confirmed.
@@ -451,6 +451,8 @@ P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0
 | D-51 | Desktop browser game, not mobile; Mac, VS Code, Git and GitHub account available | Established by creator |
 | D-52 | Begin first prototype | Established by creator |
 | D-53 | Concise, functional interface copy; remove redundant explanatory and development text, preserve gameplay narration | Established by creator |
+| D-54 | Warming draught stays; augmenting energy and resource management is planned as a late-game feature | Established by creator |
+| D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
 
 ## 11. Brainstorm inbox
 
@@ -477,7 +479,8 @@ Capture new ideas here without requiring immediate implementation. Promote appro
 - [ ] Design childhood peer activities, starting bonuses and character creation fields.
 - [ ] Sketch town households, professions and skill progression; defer outside-world expansion.
 
-- [ ] Define modest starting assets, first customer and first potion; confirm property discovery rules.
+- [x] First customer, first potion and property discovery rules defined (D-55).
+- [ ] Define modest starting assets.
 
 - [ ] Design home order-box requests, fulfillment, payments and optional deadlines.
 - [ ] Review local Git workflow and shared assistant instructions; plain JavaScript foundation is implemented.
@@ -513,7 +516,7 @@ Removed masthead tagline and build labels, decorative location subtitle, redunda
 
 ## 14. Herbalism 0.3 — implementation record (all content provisional)
 
-Nothing in this section is a creator decision. It records placeholder content built so the loop can be played, pending answers to question 1 in section 9.
+The creator has approved four things in this section (D-55): calming tea as the first potion, its recipe of dried silverleaf and dried wild herbs, revealing a property by brewing two ingredients that share it, and automatic recording in the family book. The warming draught is approved to stay (D-54). Everything else here is placeholder content built so the loop can be played.
 
 - **Property model (proposed):** each ingredient or preparation has two properties from Soothing, Quickening, Warming and Bitter. A brew uses two different ingredients and expresses the one property they share. No shared property is a failed brew. Processing changes an ingredient's properties.
 
@@ -529,5 +532,19 @@ Nothing in this section is a creator decision. It records placeholder content bu
 - **Potions (proposed):** Soothing gives calming tea (no use until the order box exists). Quickening gives growth tonic (poured on the beds once a day; watered, Dust-fed, in-season plants gain one extra day of growth that night). Warming gives warming draught (restores 25 energy, once a day). Bitter gives bitter draught, an unintended result with no use. Any two unprocessed ingredients give a bitter draught, which teaches that processing matters.
 - **Processing (proposed):** drying costs 2 energy per item, holds six items and finishes on sleep. Grinding costs 5 energy and is immediate. Brewing costs 10 energy and yields one potion. The drying rack, mortar and kettle are assumed inherited.
 - **Recipe book (proposed):** two inherited recipes, calming tea (dried silverleaf and dried wild herbs) and growth tonic (dried silverleaf and ground emberroot). Warming draught must be discovered. A successful brew records its recipe and reveals the shared property of both ingredients. A failed brew is recorded and consumes both ingredients. Recording is automatic.
-- **Open for the creator:** the warming draught restores energy outside the three meals. It is capped at once a day and does not advance the clock, and it should be removed if it conflicts with the meal rule. Backlog tasks T-08, T-09, T-34 and T-44 are implemented with this placeholder content. T-07 (conditional gathering) and T-51 (order box) are not started.
+- **Approved by the creator (0.3 playtest):** the warming draught stays. It restores energy outside the three meals, is capped at once a day and does not advance the clock. Its numbers remain provisional. Backlog tasks T-08, T-09, T-34 and T-44 are implemented with this placeholder content. T-07 (conditional gathering) is not started. T-51 (order box) is implemented in 0.4 with placeholder content (section 15).
 - **Save:** schema 4 adds the rack, equipment, known recipes, failed brews, the daily draught flag and the garden tonic flag. Schema 1, 2 and 3 saves migrate.
+
+## 15. Making a living 0.4 — implementation record (all content provisional)
+
+The creator has approved one thing in this section (D-55): the first customer is an unnamed neighbor who pays 6 coins for one calming tea. Every other customer, price and request below is a stand-in. Two creator statements from the 0.3 playtest are recorded here: the warming draught can stay, and augmenting energy and resource management is something the creator plans as a late-game feature.
+
+- **Order record (proposed, following section 3):** each request stores requester, item, quantity, reward, the day it arrived and a status of open, accepted or fulfilled. Optional deadlines are not implemented; requests never expire.
+- **Order box (proposed):** outside the cottage, used from Home. It holds up to three unfilled requests. A new game starts with one request (a neighbor, one calming tea). One request arrives each night while there is room, from a fixed six-step rotation, so requests arrive whether or not the player was home. Declining removes a request for good. Fulfilling an accepted request at home consumes the potions and pays at once. The last ten fulfilled requests stay in the save.
+- **Customers (placeholders, non-canon):** a neighbor, the tavern keeper, a farmer and a traveling trader. They are anonymous roles with no schedules, relationships or dialogue.
+- **Prices (proposed):** calming tea 6 coins, warming draught 8, growth tonic 10, per potion. Bitter draught cannot be sold. "Coins" is a placeholder name for the currency.
+- **Supplies (proposed):** sold in town at any time of day: silverleaf seed 2 coins, emberroot seed 3, Dust 6, pantry meal 4. No seller is named and stock is unlimited.
+- **Starting money (proposed):** 0 coins, so the first request demonstrates the income loop. This does not answer section 9 question 2.
+- **Meals:** money never gates a meal. The parents' free meals are unchanged, which keeps the established rule that the three daily meals are always available.
+- **Save:** schema 5 adds money, orders and a request counter. Schema 4 saves migrate with all progress kept, an empty purse and the first request. Schema 1 to 3 saves still migrate.
+- **Open for the creator:** the rest of the cast, other prices and currency name, starting money, how often requests arrive and whether they can expire, whether customers also visit in person, delivery versus collection, and what town sells. Backlog task T-51 is implemented with this placeholder content.

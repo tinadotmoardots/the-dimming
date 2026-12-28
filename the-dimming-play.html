@@ -40,12 +40,12 @@
       <aside class="side-panel panel" aria-label="Navigation and daily routine">
         <h2 class="section-label">Places</h2><nav id="places" aria-label="Travel"></nav>
         <div class="side-divider"></div><h2 class="section-label">Daily routine</h2><ol id="rhythm" class="rhythm"></ol>
-        <div class="side-divider"></div><h2 class="section-label">Inventory</h2><div class="pantry"><span>Pantry meals</span><strong id="pantry">—</strong></div><div id="inventory"></div>
+        <div class="side-divider"></div><h2 class="section-label">Inventory</h2><div class="pantry"><span>Coins</span><strong id="money">—</strong></div><div class="pantry"><span>Pantry meals</span><strong id="pantry">—</strong></div><div id="inventory"></div>
         <div class="side-divider"></div><details class="recipe-book"><summary>Family recipe book</summary><div id="recipe-book"></div></details>
       </aside>
       <main class="main-panel panel" id="main">
         <div class="scene" id="scene"><div class="sky" aria-hidden="true"><span class="orb"></span><span class="hills back"></span><span class="hills front"></span></div><div class="scene-copy"><h2 id="scene-title">—</h2><p id="scene-description">—</p></div></div>
-        <div class="main-content"><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
+        <div class="main-content"><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="orders-panel" class="garden-panel" hidden aria-label="Order box"></section><section id="shop-panel" class="garden-panel" hidden aria-label="Supplies"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
           <section class="transition" aria-label="Advance time"><div id="next-actions" class="next-actions"></div></section>
           <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
         </div>
@@ -63,7 +63,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 4, MAX_ENERGY = 100;
+  const VERSION = 5, MAX_ENERGY = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
   const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const PHASES = [
@@ -113,12 +113,27 @@
   };
   const BREW = {equipment:'kettle',cost:10};
   const POTIONS = {
-    calmingTea:{description:'A mild tea for restless nights.'},
+    calmingTea:{description:'A mild tea for restless nights. Customers ask for it.'},
     growthTonic:{description:'Poured on the beds, it gives tended plants an extra day of growth overnight.',use:'garden'},
     warmingDraught:{description:'Restores some energy once a day.',use:'energy',energy:25},
     bitterDraught:{description:'Unpleasant, with no known use.'}
   };
   const INHERITED_RECIPES = ['driedSilverleaf+driedWildHerb','driedSilverleaf+groundEmberroot'];
+  // Making a living 0.4. Customers, prices, order rules, shop stock and the currency are provisional test content.
+  const CUSTOMERS = {neighbor:{name:'A neighbor'},tavernKeeper:{name:'The tavern keeper'},farmer:{name:'A farmer'},trader:{name:'A traveling trader'}};
+  const PRICES = {calmingTea:6,warmingDraught:8,growthTonic:10};
+  const ORDERS = {capacity:3,history:10,maxQuantity:9};
+  // A new request arrives overnight while the box has room. Requests follow this fixed rotation so the rules stay deterministic.
+  const ORDER_ROTATION = [
+    {customer:'neighbor',item:'calmingTea',quantity:1},{customer:'tavernKeeper',item:'warmingDraught',quantity:1},{customer:'farmer',item:'growthTonic',quantity:1},
+    {customer:'neighbor',item:'calmingTea',quantity:2},{customer:'trader',item:'warmingDraught',quantity:2},{customer:'tavernKeeper',item:'calmingTea',quantity:1}
+  ];
+  const SHOP = {silverleafSeed:{name:'Silverleaf seed',price:2},emberrootSeed:{name:'Emberroot seed',price:3},dust:{name:'Dust',price:6},pantryMeal:{name:'Pantry meal',price:4,pantry:true}};
+  const coins=n=>`${n} coin${n===1?'':'s'}`;
+  const customerName=o=>{const name=CUSTOMERS[o.customer].name;return name[0].toLowerCase()+name.slice(1);};
+  const pendingOrders=s=>s.orders.filter(o=>o.status!=='fulfilled');
+  function addOrder(n){const t=ORDER_ROTATION[n.orderCount%ORDER_ROTATION.length];n.orders.push({id:n.orderCount,customer:t.customer,item:t.item,quantity:t.quantity,reward:PRICES[t.item]*t.quantity,day:n.absoluteDay,status:'open'});n.orderCount++;}
+  const initialTrade = day => {const n={money:0,orders:[],orderCount:0,absoluteDay:day};addOrder(n);delete n.absoluteDay;return n;};
   const pairKey=(a,b)=>[a,b].sort().join('+');
   const validPair=key=>{if(typeof key!=='string')return false;const p=key.split('+');return p.length===2&&p[0]<p[1]&&hasOwn(INGREDIENTS,p[0])&&hasOwn(INGREDIENTS,p[1]);};
   function brewResult(a,b){const shared=INGREDIENTS[a].find(p=>INGREDIENTS[b].includes(p));return shared?{property:shared,potion:PROPERTIES[shared].potion}:null;}
@@ -143,7 +158,7 @@
     n.garden.tonic=false;n.garden.dust=Math.max(0,n.garden.dust-1);return deaths;
   }
   const LOG_LIMIT = 40;
-  const initialState = () => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
+  const initialState = () => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
   const calendar = (day) => ({year:Math.floor(day/120)+1, season:SEASONS[Math.floor((day%120)/30)], day:day%30+1, weekday:WEEKDAYS[day%7]});
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const clone = s => JSON.parse(JSON.stringify(s));
@@ -164,15 +179,30 @@
       uniqueList(s.recipes,key=>validPair(key)&&!!brewResult(...key.split('+')))&&uniqueList(s.failures,key=>validPair(key)&&!brewResult(...key.split('+')))&&
       typeof s.draughtTaken==='boolean'&&typeof s.garden.tonic==='boolean';
   }
-  function validState(s) {return validCore(s,VERSION)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s);}
-  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism). Existing progress is kept; new fields start at their defaults.
+  function validTrade(s){
+    if(!Number.isSafeInteger(s.money)||s.money<0||!Number.isSafeInteger(s.orderCount)||s.orderCount<0||!Array.isArray(s.orders))return false;
+    let last=-1;
+    for(const o of s.orders){
+      if(!o||typeof o!=='object'||!Number.isSafeInteger(o.id)||o.id<=last||o.id>=s.orderCount)return false;last=o.id;
+      if(typeof o.customer!=='string'||!hasOwn(CUSTOMERS,o.customer)||typeof o.item!=='string'||!hasOwn(PRICES,o.item))return false;
+      if(!Number.isInteger(o.quantity)||o.quantity<1||o.quantity>ORDERS.maxQuantity||!Number.isSafeInteger(o.reward)||o.reward<0)return false;
+      if(!Number.isSafeInteger(o.day)||o.day<0||o.day>s.absoluteDay||!['open','accepted','fulfilled'].includes(o.status))return false;
+    }
+    const pending=pendingOrders(s).length;
+    return pending<=ORDERS.capacity&&s.orders.length-pending<=ORDERS.history;
+  }
+  const validV4=s=>validCore(s,4)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s);
+  function validState(s) {return validCore(s,VERSION)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s);}
+  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
     let n=null;
     if((validCore(s,1)&&!hasOwn(s,'inventory')||validCore(s,2)&&validInventory(s.inventory,['wildHerb']))&&!hasOwn(s,'garden'))n={...clone(s),inventory:{...initialInventory(),wildHerb:s.inventory?s.inventory.wildHerb:0},garden:initialGarden()};
     else if(validCore(s,3)&&validInventory(s.inventory,V3_ITEMS)&&validGarden(s.garden)&&!hasOwn(s,'recipes')){n=clone(s);n.inventory={...initialInventory(),...n.inventory};n.garden={dust:n.garden.dust,tonic:false,plots:n.garden.plots};}
+    if(n)n={...n,...initialHerbalism()};
+    else if(validV4(s)&&!hasOwn(s,'orders')&&!hasOwn(s,'money'))n=clone(s);
     if(!n)return null;
-    n={...n,...initialHerbalism(),version:VERSION};
+    n={...n,...initialTrade(n.absoluteDay),version:VERSION};
     return validState(n)?n:null;
   }
   function available(s, action) {
@@ -247,6 +277,23 @@
         if(s.draughtTaken)return 'One draught a day is enough.';
         return s.energy>=MAX_ENERGY?'You are not tired.':null;
       }
+      case 'acceptOrder': case 'declineOrder': case 'fulfillOrder': {
+        if(s.location!=='home')return 'The order box is outside your cottage.';
+        const o=s.orders.find(o=>o.id===action.id);
+        if(!o||o.status==='fulfilled')return 'No such request in the order box.';
+        if(action.type==='declineOrder')return null;
+        if(action.type==='acceptOrder')return o.status==='open'?null:'Already accepted.';
+        if(o.status!=='accepted')return 'Accept the request first.';
+        if(s.inventory[o.item]<o.quantity)return `You need ${o.quantity} ${ITEMS[o.item].name.toLowerCase()}.`;
+        return s.money>Number.MAX_SAFE_INTEGER-o.reward?'Your purse is full.':null;
+      }
+      case 'buy': {
+        const g=typeof action.item==='string'&&hasOwn(SHOP,action.item)?SHOP[action.item]:null;
+        if(!g)return 'That is not for sale.';
+        if(s.location!=='town')return 'Supplies are sold in town.';
+        if(s.money<g.price)return 'Not enough coins.';
+        return (g.pantry?s.pantry:s.inventory[action.item])>=Number.MAX_SAFE_INTEGER?'Inventory is full.':null;
+      }
       case 'meal':
         if(s.phase>2) return 'You have eaten all three meals today.';
         if(action.source==='pantry') return s.location!=='home'?'Eat at home first.':s.pantry===0?'The pantry is empty. Your parents will share a meal.':null;
@@ -277,14 +324,20 @@
       case 'usePotion': {const p=POTIONS[action.item];n.inventory[action.item]--;
         if(p.use==='garden'){n.garden.tonic=true;message='You pour growth tonic over the beds. Tended plants will grow faster tonight.';}
         else{n.draughtTaken=true;n.energy=Math.min(MAX_ENERGY,n.energy+p.energy);message='You drink the warming draught. Heat spreads through your chest and your tiredness eases.';}break;}
+      case 'acceptOrder': {const o=n.orders.find(o=>o.id===action.id);o.status='accepted';message=`You accept ${customerName(o)}’s request for ${o.quantity} ${ITEMS[o.item].name.toLowerCase()}.`;break;}
+      case 'declineOrder': {const o=n.orders.find(o=>o.id===action.id);n.orders=n.orders.filter(x=>x!==o);message=`You set aside ${customerName(o)}’s request.`;break;}
+      case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';
+        const done=n.orders.filter(x=>x.status==='fulfilled');if(done.length>ORDERS.history)n.orders=n.orders.filter(x=>x!==done[0]);
+        message=`You set out ${o.quantity} ${ITEMS[o.item].name.toLowerCase()} for ${customerName(o)} and collect ${coins(o.reward)}.`;break;}
+      case 'buy': {const g=SHOP[action.item];n.money-=g.price;if(g.pantry)n.pantry++;else n.inventory[action.item]++;message=`You buy ${g.pantry?'a pantry meal':g.name.toLowerCase()} for ${coins(g.price)}.`;break;}
       case 'meal': { const meal=PHASES[n.phase].meal; if(action.source==='pantry')n.pantry--; n.phase++; n.energy=MAX_ENERGY; message=action.source==='parents'?`You share ${meal.toLowerCase()} with your parents. There is always room for you at their table. Energy restored.`:`You eat ${meal.toLowerCase()} at home. Energy restored.`; break; }
       case 'nightfall': n.phase=4; message='You settle into the rocking chair. The last trace of twilight fades and the stars come into view.'; break;
-      case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} n.draughtTaken=false; n.absoluteDay++; n.phase=0; n.energy=MAX_ENERGY; n.completed=[]; message='You sleep soundly and wake to a new day.'+(dried?' The herbs on the drying rack are ready.':'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:''); break;}
+      case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} n.draughtTaken=false; n.absoluteDay++; const arrived=pendingOrders(n).length<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; n.energy=MAX_ENERGY; n.completed=[]; message='You sleep soundly and wake to a new day.'+(dried?' The herbs on the drying rack are ready.':'')+(arrived?' There is a new request in the order box.':'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:''); break;}
     }
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });
 
 </script>
@@ -348,6 +401,29 @@
     }
     grid.append(box);panel.append(grid);
   }
+  const coins=n=>`${n} coin${n===1?'':'s'}`;
+  function renderOrders(){
+    const panel=$('orders-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
+    const pending=G.pendingOrders(state),heading=element('div','section-heading');heading.append(element('h2','','Order box'),element('span','muted',`${pending.length} / ${G.ORDERS.capacity} requests`));panel.append(heading);
+    if(!pending.length){panel.append(element('p','muted','The box is empty.'));return;}
+    const grid=element('div','workbench');
+    for(const o of pending){
+      const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',coins(o.reward)));
+      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`),element('span','muted',`${state.inventory[o.item]} held`));
+      if(o.status==='open')box.append(checkedButton('Accept',{type:'acceptOrder',id:o.id}));
+      else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}`));}
+      box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));
+      grid.append(box);
+    }
+    panel.append(grid);
+  }
+  function renderShop(){
+    const panel=$('shop-panel');panel.hidden=state.location!=='town';panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','Supplies'),element('span','muted',coins(state.money)));panel.append(heading);
+    const list=element('div','activities');
+    for(const [id,g] of Object.entries(G.SHOP))list.append(checkedButton(`Buy ${g.name.toLowerCase()}`,{type:'buy',item:id},coins(g.price)));
+    panel.append(list);
+  }
   function renderBook(){
     const book=$('recipe-book');book.replaceChildren();
     const byPotion={};for(const key of state.recipes){const [a,b]=key.split('+'),potion=G.brewResult(a,b).potion;(byPotion[potion]=byPotion[potion]||[]).push([a,b]);}
@@ -367,7 +443,7 @@
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.LOCATIONS[state.location];
     $('date').textContent=`${c.season} ${c.day}, Year ${c.year}`;$('weekday').textContent=c.weekday;$('time').textContent=p.time;$('phase').textContent=p.name;
     $('energy').textContent=`${state.energy} / ${G.MAX_ENERGY}`;$('energy-meter').value=state.energy;$('energy-meter').classList.toggle('low',state.energy<=25);
-    $('pantry').textContent=state.pantry;
+    $('pantry').textContent=state.pantry;$('money').textContent=state.money;
     const inventory=$('inventory');inventory.replaceChildren();
     for(const [id,item] of Object.entries(G.ITEMS)){if(!state.inventory[id])continue;const row=element('div','pantry');row.append(element('span','',item.name),element('strong','',state.inventory[id]));inventory.append(row);}
     const places=$('places');places.replaceChildren();
@@ -378,7 +454,7 @@
     const activities=$('activities');activities.replaceChildren();
     for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?'Done today':'Too tired'):a.cost?`−${a.cost} energy`:'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.inventory.warmingDraught){const action={type:'usePotion',item:'warmingDraught'},why=G.available(state,action);const b=button('Drink warming draught','activity',action,why?(state.draughtTaken?'Taken today':'Not tired'):`+${G.POTIONS.warmingDraught.energy} energy`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
-    renderGarden();renderWorkbench();renderBook();
+    renderGarden();renderOrders();renderShop();renderWorkbench();renderBook();
     const next=$('next-actions');next.replaceChildren();
     if(state.phase<3){const meal=p.meal;
       if(state.location==='home'&&state.pantry>0)next.append(button(`Eat ${meal.toLowerCase()} at home`,'primary',{type:'meal',source:'pantry'},'Full energy'));

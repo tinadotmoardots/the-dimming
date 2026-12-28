@@ -1,6 +1,6 @@
-# The Dimming — Herbalism prototype 0.3
+# The Dimming — Making a living prototype 0.4
 
-A text-first, single-player cozy fantasy life simulation. This build adds processing, brewing and a working family recipe book; the order box and money are next.
+A text-first, single-player cozy fantasy life simulation. This build adds the order box, placeholder customers, coins and buying supplies in town.
 
 ## Play on your Mac
 
@@ -35,7 +35,7 @@ A remote GitHub repository has not been created. When ready, create an empty pri
 
 ## What's intentionally provisional
 
-The adult start, locations and flavor text, 100 energy, action costs, three starting pantry meals, parents as the free meal provider, full energy on waking, and requiring all three meals and nightfall before sleep. No money, NPC relationship simulation, weather or combat. Foraging provides one generic herb for 15 energy. All 0.3 herbalism content is provisional (see below). Weeding only records completion; watering affects plant growth. The childhood tutorial comes after core mechanics work. No server or online service is used.
+The adult start, locations and flavor text, 100 energy, action costs, three starting pantry meals, parents as the free meal provider, full energy on waking, and requiring all three meals and nightfall before sleep. No NPC relationship simulation, weather or combat. Foraging provides one generic herb for 15 energy. All 0.3 herbalism and 0.4 trade content is provisional (see below). Weeding only records completion; watering affects plant growth. The childhood tutorial comes after core mechanics work. No server or online service is used.
 
 ## Shared project documentation
 
@@ -59,8 +59,14 @@ Six beds, 24 independent planting spaces. Travel to Garden, select a space, choo
 
 ## 0.3 — Gathering and herbalism
 
-At home, the workbench has a drying rack (herbs hung today are dried by morning, six at a time), a mortar and pestle (grinds emberroot at once) and a kettle (brews two different ingredients into one potion). Every ingredient and preparation has two properties, and a brew takes on the property its two ingredients share. Two ingredients with nothing in common spoil. The family recipe book starts with two inherited recipes, shows whether each can be brewed now, and records new recipes, learned properties and failed brews automatically. Growth tonic is poured on the garden beds for one extra day of growth that night. Warming draught restores 25 energy once a day. Calming tea and bitter draught have no use yet.
+At home, the workbench has a drying rack (herbs hung today are dried by morning, six at a time), a mortar and pestle (grinds emberroot at once) and a kettle (brews two different ingredients into one potion). Every ingredient and preparation has two properties, and a brew takes on the property its two ingredients share. Two ingredients with nothing in common spoil. The family recipe book starts with two inherited recipes, shows whether each can be brewed now, and records new recipes, learned properties and failed brews automatically. Growth tonic is poured on the garden beds for one extra day of growth that night. Warming draught restores 25 energy once a day. Bitter draught has no use. Calming tea is sold through the order box from 0.4.
 
-Every name, property, recipe, potion effect, cost and the starting equipment in 0.3 is provisional test content that stands in for the creator's answers to the first-potion question. Schema 3 saves from 0.2 migrate to schema 4 automatically when loaded or imported, keeping the garden, inventory and journal. Schema 4 saves cannot load in earlier builds, so export a backup first.
+Every name, property, recipe, potion effect, cost and the starting equipment in 0.3 is provisional test content, except calming tea, its recipe and the way properties are revealed and recorded, which the creator approved. Schema 3 saves from 0.2 migrate to schema 4 automatically when loaded or imported, keeping the garden, inventory and journal. Schema 4 saves cannot load in earlier builds, so export a backup first.
+
+## 0.4 — Making a living
+
+The order box is outside the cottage and appears on the Home screen. A new game starts with one request in it. Accept a request, brew what it asks for, and fulfill it at home to collect the coins. A new request arrives overnight while the box holds fewer than three, requests never expire, and a declined request is gone. Customers ask for calming tea (6 coins each), warming draught (8) and growth tonic (10). In town, Supplies sells a silverleaf seed (2), an emberroot seed (3), Dust (6) and a pantry meal (4). The parents' free meals are unchanged, so running out of coins never blocks a meal.
+
+Apart from the first request (a neighbor, one calming tea, 6 coins), which the creator approved, every customer, price, request, shop item, the starting purse of 0 coins and the word "coins" in 0.4 is provisional test content. Schema 4 saves from 0.3 migrate to schema 5 automatically when loaded or imported, keeping everything and adding an empty purse and the first request. Schema 5 saves cannot load in earlier builds, so export a backup first.
 
 `node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).
