@@ -87,7 +87,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 8, MAX_ENERGY = 100;
+  const VERSION = 9, MAX_ENERGY = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
   // Creator rule (0.6.1): the week runs Sunday to Saturday.
   const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -102,9 +102,12 @@
     home: {name:'Home', subtitle:'Your cottage', day:'A faint grey light rests against the window. The cottage is quiet, with a few familiar belongings and the work your father left in your hands.', night:'The window reflects the warm lamplight. Beyond it the stars are sharp and countless. Your rocking chair sits near the window.'},
     garden: {name:'Garden', subtitle:'Behind the cottage', day:'The garden beds lie beneath a muted violet sky. There is always something to tend here, even on the quietest days.', night:'The beds are still beneath the stars. A small lantern marks the path back to the cottage.'},
     town: {name:'Market square', subtitle:'The village lane', day:'Familiar faces pass along the lane. A few lamps burn even in the day, and someone calls a greeting from a doorway.', night:'Lamplight spills from shuttered windows. The lane is quieter now, but you still feel at home.'},
+    wilderness: {name:'Wilderness', subtitle:'Beyond the south road', day:'The road gives out and the country turns rough. Thickets close in and nothing here has been tended.', night:'The wilderness is very dark. Every sound seems closer than it is.'},
     woods: {name:'Woodland path', subtitle:'A safe path near town', day:'Tall trees rise above the path. Their leaves are unusually lush near the stream. You can wander here without worrying about danger.', night:'The trees frame a clear, star-filled sky. You follow the familiar path, well within the safe woods.'}
   };
   const ACTIVITIES = {
+    // 0.7: each search has a chance of finding one of the bushes the bear avoids (creator rule, 10%). The cost is a stand-in.
+    venture:{label:'Search the wilderness', location:'wilderness', cost:20, result:'You push through the thickets and find nothing of use.'},
     wash:{label:'Wash and brush your teeth', location:'home', cost:0, once:true, result:'You wash up and feel ready for the day.'},
     tidy:{label:'Tidy the cottage', location:'home', cost:10, once:true, result:'You sweep the floor and put the cottage in order.'},
     water:{label:'Water the garden', location:'garden', cost:10, once:true, result:'You water the beds carefully.'},
@@ -127,20 +130,24 @@
   const V3_ITEMS = ['wildHerb','dust','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot'];
   const ITEMS = {wildHerb:{name:'Wild herbs'},dust:{name:'Dust'},silverleafSeed:{name:'Silverleaf seeds'},emberrootSeed:{name:'Emberroot seeds'},silverleafLeaf:{name:'Silverleaf leaves'},emberrootRoot:{name:'Emberroot roots'},
     driedSilverleaf:{name:'Dried silverleaf'},driedWildHerb:{name:'Dried wild herbs'},groundEmberroot:{name:'Ground emberroot'},
+    driedEmberroot:{name:'Dried emberroot'},bushLeaf:{name:'Wardbush leaves'},bushCutting:{name:'Wardbush cuttings'},repellingPotion:{name:'Repelling potion'},
     rareMushroom:{name:'Rare mushrooms'},driedMushroom:{name:'Dried mushrooms'},groundMushroom:{name:'Ground mushrooms'},
     sightPotion:{name:'Sight potion'},scentPotion:{name:'Scent potion'},tastePotion:{name:'Taste potion'},touchPotion:{name:'Touch potion'},hearingPotion:{name:'Hearing potion'},
     calmingTea:{name:'Calming tea'},growthTonic:{name:'Growth tonic'},warmingDraught:{name:'Warming draught'},bitterDraught:{name:'Bitter draught'}};
   // Herbalism 0.3. All names, properties, recipes, effects and costs below are provisional test content.
   const EQUIPMENT = {dryingRack:{name:'Drying rack'},mortar:{name:'Mortar and pestle'},kettle:{name:'Kettle'}};
   const PROPERTIES = {soothing:{name:'Soothing',potion:'calmingTea'},quickening:{name:'Quickening',potion:'growthTonic'},warming:{name:'Warming',potion:'warmingDraught'},bitter:{name:'Bitter',potion:'bitterDraught'},
-    sight:{name:'Sight',potion:'sightPotion'},scent:{name:'Scent',potion:'scentPotion'},taste:{name:'Taste',potion:'tastePotion'},touch:{name:'Touch',potion:'touchPotion'},hearing:{name:'Hearing',potion:'hearingPotion'}};
+    sight:{name:'Sight',potion:'sightPotion'},scent:{name:'Scent',potion:'scentPotion'},taste:{name:'Taste',potion:'tastePotion'},touch:{name:'Touch',potion:'touchPotion'},hearing:{name:'Hearing',potion:'hearingPotion'},warding:{name:'Warding',potion:'repellingPotion'}};
   // A brew of two ingredients expresses the one property they share. From 0.6 five herbs also carry one sense property each,
   // which only a mushroom preparation shares, so every sense potion has exactly one recipe. Which herb carries which sense is a stand-in.
-  const INGREDIENTS = {silverleafLeaf:['quickening','bitter','sight'],driedSilverleaf:['soothing','quickening','scent'],wildHerb:['bitter','soothing','taste'],driedWildHerb:['soothing','warming','hearing'],emberrootRoot:['warming','bitter'],groundEmberroot:['warming','quickening','touch'],
-    rareMushroom:['sight','hearing'],driedMushroom:['scent','taste'],groundMushroom:['touch','bitter']};
+  const INGREDIENTS = {silverleafLeaf:['quickening','bitter','sight'],driedSilverleaf:['soothing','quickening','scent'],wildHerb:['bitter','soothing','taste'],driedWildHerb:['soothing','warming','hearing'],emberrootRoot:['warming','bitter','warding'],groundEmberroot:['warming','quickening','touch'],
+    rareMushroom:['sight','hearing'],driedMushroom:['scent','taste'],groundMushroom:['touch','bitter'],
+    // 0.7: leaves of the bush the bear avoids. Pairing them with emberroot roots is a stand-in.
+    bushLeaf:['warding']};
   const PROCESSES = {
-    dry:{name:'Dry',equipment:'dryingRack',cost:2,overnight:true,capacity:6,outputs:{silverleafLeaf:'driedSilverleaf',wildHerb:'driedWildHerb',rareMushroom:'driedMushroom'}},
-    grind:{name:'Grind',equipment:'mortar',cost:5,outputs:{emberrootRoot:'groundEmberroot',rareMushroom:'groundMushroom'}}
+    dry:{name:'Dry',equipment:'dryingRack',cost:2,overnight:true,capacity:6,outputs:{silverleafLeaf:'driedSilverleaf',wildHerb:'driedWildHerb',rareMushroom:'driedMushroom',emberrootRoot:'driedEmberroot'}},
+    // Creator rule (0.7): herbs must be dried before they are ground, so the mortar only takes dried ingredients.
+    grind:{name:'Grind',equipment:'mortar',cost:5,outputs:{driedEmberroot:'groundEmberroot',driedMushroom:'groundMushroom'}}
   };
   const BREW = {equipment:'kettle',cost:10};
   const POTIONS = {
@@ -153,26 +160,29 @@
     scentPotion:{description:'Drunk before brewing, it reveals one property of an ingredient you are holding.',use:'hint'},
     tastePotion:{description:'Adds 5 to a dinner party’s success when you cook the food yourself. Dinner parties are not in the game yet.'},
     touchPotion:{description:'Steadies your hands for the day. Panning sometimes yields extra Dust.',use:'sense',sense:'touch',chance:0.5},
-    hearingPotion:{description:'Sharpens your hearing. No use yet.'}
+    hearingPotion:{description:'Sharpens your hearing. No use yet.'},
+    repellingPotion:{description:'Keeps hostile creatures away from you. Nothing hostile is in the game yet.'}
   };
   const INHERITED_RECIPES = ['driedSilverleaf+driedWildHerb','driedSilverleaf+groundEmberroot'];
   // Making a living 0.4. Customers, prices, order rules, shop stock and the currency are provisional test content.
   // The farm family is the creator's. Bram the tavern keeper is a placeholder townsperson; the trader is anonymous.
-  const CUSTOMERS = {farmFamily:{name:'Asher and Fran',people:['asher','fran']},tavernKeeper:{name:'Bram',people:['bram']},trader:{name:'A traveling trader'}};
+  const CUSTOMERS = {farmFamily:{name:'Asher and Fran',people:['asher','fran']},innkeepers:{name:'Hale and Odette',people:['hale','odette']},tavernKeeper:{name:'Bram',people:['bram']},trader:{name:'A traveling trader'}};
   const LEGACY_CUSTOMERS = {neighbor:'farmFamily',farmer:'farmFamily'};
-  const REQUEST_NOTES = {'farmFamily:calmingTea':'For Mitzie’s nightmares. She is convinced she has seen a monster.'};
+  // Creator rule (0.7): the tea for Mitzie is requested once, as the first request. Later calming tea requests carry no note.
+  const FIRST_ORDER = {customer:'farmFamily',item:'calmingTea',quantity:1,note:'For Mitzie’s nightmares. She is convinced she has seen a monster.'};
+  const orderNote=o=>o.id===0&&o.customer===FIRST_ORDER.customer&&o.item===FIRST_ORDER.item?FIRST_ORDER.note:'';
   const PRICES = {calmingTea:6,warmingDraught:8,growthTonic:10};
   const ORDERS = {capacity:3,history:10,maxQuantity:9};
   // A new request arrives overnight while the box has room. Requests follow this fixed rotation so the rules stay deterministic.
   const ORDER_ROTATION = [
-    {customer:'farmFamily',item:'calmingTea',quantity:1},{customer:'tavernKeeper',item:'warmingDraught',quantity:1},{customer:'farmFamily',item:'growthTonic',quantity:1},
-    {customer:'farmFamily',item:'calmingTea',quantity:2},{customer:'trader',item:'warmingDraught',quantity:2},{customer:'tavernKeeper',item:'calmingTea',quantity:1}
+    {customer:'tavernKeeper',item:'warmingDraught',quantity:1},{customer:'farmFamily',item:'growthTonic',quantity:1},{customer:'innkeepers',item:'calmingTea',quantity:2},
+    {customer:'trader',item:'warmingDraught',quantity:2},{customer:'tavernKeeper',item:'calmingTea',quantity:1},{customer:'farmFamily',item:'calmingTea',quantity:1}
   ];
   const SHOP = {silverleafSeed:{name:'Silverleaf seed',price:2},emberrootSeed:{name:'Emberroot seed',price:3},dust:{name:'Dust',price:6},pantryMeal:{name:'Pantry meal',price:4,pantry:true}};
   const coins=n=>`${n} coin${n===1?'':'s'}`;
   const customerName=o=>{const c=CUSTOMERS[o.customer];return c.people?c.name:c.name[0].toLowerCase()+c.name.slice(1);};
   const pendingOrders=s=>s.orders.filter(o=>o.status!=='fulfilled');
-  function addOrder(n){const t=ORDER_ROTATION[n.orderCount%ORDER_ROTATION.length];n.orders.push({id:n.orderCount,customer:t.customer,item:t.item,quantity:t.quantity,reward:PRICES[t.item]*t.quantity,day:n.absoluteDay,status:'open'});n.orderCount++;}
+  function addOrder(n){const t=n.orderCount===0?FIRST_ORDER:ORDER_ROTATION[(n.orderCount-1)%ORDER_ROTATION.length];n.orders.push({id:n.orderCount,customer:t.customer,item:t.item,quantity:t.quantity,reward:PRICES[t.item]*t.quantity,day:n.absoluteDay,status:'open'});n.orderCount++;}
   const initialTrade = day => {const n={money:0,orders:[],orderCount:0,absoluteDay:day};addOrder(n);delete n.absoluteDay;return n;};
   // World and community 0.5. The four weather kinds, their effects, the 28-day moon and the farm family come from the creator.
   // Every number here (odds, chances, yields, friendship gains) and every line of dialogue is provisional.
@@ -208,9 +218,18 @@
     'mitzie:2:asher':'Asher says he has sat outside at night, waiting and watching. He has not seen anything.',
     'mitzie:2:fran':'Fran says she feels watched when she is in the back yard, where Mitzie’s window faces.',
     'mitzie:2:mitzie':'Mitzie describes the monster. It has shiny eyes and it snuffles under her window. It used to stop at the corner where a pot of strong-smelling leaves sat, and it never came past. The pot is empty now. That sounds like a wild creature, and a plant once kept it away.',
-    'mitzie:3:asher':'Asher asks whether you have found anything that might keep the creature away.',
-    'mitzie:3:fran':'Fran says she would feel better with something growing under Mitzie’s window again.',
-    'mitzie:3:mitzie':'Mitzie asks if the plant will make the creature sneeze.',
+    // 0.7 (creator): after the tea Mitzie is wary but much improved, and tells you something new about the monster each day.
+    // It is a bear, and there is a bush it does not like. The wording of each clue is a stand-in.
+    'mitzie:fact:0':'Mitzie says the monster is big and shaggy, and it walks on four legs.',
+    'mitzie:fact:1':'Mitzie says it stood up on its back legs once to sniff at her window. It was taller than her father.',
+    'mitzie:fact:2':'Mitzie says it digs in the compost heap and huffs when it finds something.',
+    'mitzie:fact:3':'Mitzie says the monster never went past the prickly bush by the old gate. It sneezed and ran. The bush died last winter. That sounds like a bear, and a bush it cannot stand.',
+    'mitzie:3:asher':'Asher agrees it must be a bear. He says bushes like that grow wild out past the south road. If you take care lifting a cutting, he can grow it under Mitzie’s window.',
+    'mitzie:3:fran':'Fran says she would feel better with that bush growing under Mitzie’s window again.',
+    'mitzie:3:mitzie':'Mitzie asks if the bush will make the bear sneeze.',
+    'mitzie:4:asher':'Asher says the cutting has taken. Nothing has come near the house since.',
+    'mitzie:4:fran':'Fran thanks you. She no longer feels watched in the back yard.',
+    'mitzie:4:mitzie':'Mitzie says the monster is gone. She has named the bush.',
     'love:1:tobias':'Tobias goes red when you mention the letter. He would rather not talk about it in the lane. An invitation to dinner might get him talking.'
   };
   const QUEST_NOTES = {
@@ -225,24 +244,34 @@
     farm:'Asher and Fran’s farm',mill:'the Dust mill',cemetery:'the cemetery'};
   function isLocation(id){return typeof id==='string'&&(hasOwn(LOCATIONS,id)||hasOwn(VISITABLE,id));}
   function locationInfo(id){return hasOwn(LOCATIONS,id)?LOCATIONS[id]:{name:PLACES[id].name,day:PLACES[id].detail,night:PLACES[id].detail};}
-  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'||id==='bridge'?'town':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
+  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'||id==='bridge'?'town':id==='wilderness'?'wilderness':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
   const placeOf=location=>location==='home'?'cottage':location==='garden'?'gardenPlot':location==='town'?'market':location;
   const peopleAt=id=>Object.keys(PEOPLE).filter(person=>PEOPLE[person].home===id||PEOPLE[person].work===id);
+  const MITZIE_FACTS=4;
+  // 0.7 wilderness numbers. The 10% find chance is the creator's; the costs, yield and thanks are stand-ins.
+  const WILD = {chance:0.1,harvestCost:10,careCost:25,leaves:3,thanks:5};
   function talkLine(n,id){
-    const p=PEOPLE[id],q=n.quests,key=['asher','fran','mitzie'].includes(id)?`mitzie:${q.mitzie}:${id}`:id==='tobias'&&q.love===1?'love:1:tobias':null;
-    if(key&&hasOwn(QUEST_LINES,key)){
-      const first=!n.heard.includes(key);
-      if(first){n.heard.push(key);if(key==='mitzie:2:mitzie')q.mitzie=3;if(key==='love:1:tobias')q.love=2;}
-      if(first||n.absoluteDay%2===0)return QUEST_LINES[key];
+    const p=PEOPLE[id],q=n.quests,everyday=p.lines[n.absoluteDay%p.lines.length];
+    const say=key=>{const first=!n.heard.includes(key);if(first)n.heard.push(key);return first;};
+    if(id==='tobias'&&q.love===1){say('love:1:tobias');q.love=2;return QUEST_LINES['love:1:tobias'];}
+    if(!['asher','fran','mitzie'].includes(id))return everyday;
+    // Once the bush is growing the family says its thanks once and the quest is over.
+    if(q.mitzie===4)return say(`mitzie:4:${id}`)?QUEST_LINES[`mitzie:4:${id}`]:everyday;
+    // After the tea, Mitzie gives one new clue each day she is talked to; the last one names the bear and the bush.
+    if(id==='mitzie'&&(q.mitzie===1||q.mitzie===2)&&n.heard.includes('mitzie:1:mitzie')){
+      for(let i=0;i<MITZIE_FACTS;i++)if(say(`mitzie:fact:${i}`)){if(i===MITZIE_FACTS-1)q.mitzie=3;return QUEST_LINES[`mitzie:fact:${i}`];}
     }
-    return p.lines[n.absoluteDay%p.lines.length];
+    const key=`mitzie:${q.mitzie}:${id}`;
+    if(hasOwn(QUEST_LINES,key)&&(say(key)||n.absoluteDay%2===0))return QUEST_LINES[key];
+    return everyday;
   }
   // Creator rule (0.5.2): each day a villager is not spoken to costs 1 friendship. Stand-in: friendship cannot fall below 0.
   const FRIENDSHIP = {talk:1,decay:1};
   // Difficulty (creator rule, 0.5.1): for each ingredient in a potion's recipe, the days its plant takes to fully grow, plus 1 if it needs processing.
   // Foraged ingredients take 0 days. Stand-in: the recipe used is the family book's inherited one, or the easiest pair when there is none.
   function ingredientDifficulty(id){
-    let raw=id,processed=0;for(const p of Object.values(PROCESSES))for(const [from,to] of Object.entries(p.outputs))if(to===id){raw=from;processed=1;}
+    // Walks back through drying and grinding to the raw ingredient. Any processing counts as the single +1 in the creator's rule.
+    let raw=id,processed=0;for(let step=0;step<4;step++)for(const p of Object.values(PROCESSES))for(const [from,to] of Object.entries(p.outputs))if(to===raw){raw=from;processed=1;}
     const plant=Object.values(PLANTS).find(p=>p.harvest.item===raw);return (plant?plant.days:0)+processed;
   }
   const pairDifficulty=key=>key.split('+').reduce((sum,id)=>sum+ingredientDifficulty(id),0);
@@ -285,7 +314,8 @@
     cemetery:{name:'Cemetery',kind:'Public place',detail:'A quiet burial ground at the edge of town.'},
     roadWest:{name:'West road',kind:'Road',detail:'Leads to a smaller settlement.'},
     roadEast:{name:'East road',kind:'Road',detail:'Leads to a larger settlement. Traveling merchants come this way.'},
-    roadSouth:{name:'South road',kind:'Road',detail:'Leads out toward the wilderness.'}
+    roadSouth:{name:'South road',kind:'Road',detail:'Leads out toward the wilderness.'},
+    wilderness:{name:'Wilderness',kind:'Wild place',detail:'Untamed country beyond the south road.'}
   };
   // Chance comes from the saved seed, the day and a salt, so the same save always plays out the same way.
   function roll(seed,day,salt){let h=(seed^Math.imul(day+1,0x9E3779B1)^Math.imul(salt+1,0x85EBCA6B))>>>0;h=Math.imul(h^h>>>16,0x7FEB352D);h=Math.imul(h^h>>>15,0x846CA68B);return ((h^h>>>16)>>>0)/4294967296;}
@@ -293,7 +323,7 @@
   const moonPhase=day=>{const d=day%MOON.cycle;return {day:d,name:MOON.phases.find(p=>d<=p[0])[1],full:d===MOON.fullDay};};
   const validSeed=seed=>Number.isInteger(seed)&&seed>=0&&seed<=0xFFFFFFFF;
   const initialWorld = seed => ({seed:validSeed(seed)?seed:0,weather:'clear',relationships:Object.fromEntries(Object.keys(PEOPLE).map(id=>[id,0])),talked:[],foraged:0});
-  const initialStory = () => ({quests:{mitzie:0,love:0},heard:[],senses:[],hints:[],greenhouse:'none'});
+  const initialStory = () => ({quests:{mitzie:0,love:0},heard:[],senses:[],hints:[],greenhouse:'none',ventures:0,bush:false});
   const pairKey=(a,b)=>[a,b].sort().join('+');
   const validPair=key=>{if(typeof key!=='string')return false;const p=key.split('+');return p.length===2&&p[0]<p[1]&&hasOwn(INGREDIENTS,p[0])&&hasOwn(INGREDIENTS,p[1]);};
   function brewResult(a,b){const shared=INGREDIENTS[a].find(p=>INGREDIENTS[b].includes(p));return shared?{property:shared,potion:PROPERTIES[shared].potion}:null;}
@@ -361,23 +391,30 @@
   }
   function validStory(s){
     const q=s.quests;
-    return !!q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).length===2&&Number.isInteger(q.mitzie)&&q.mitzie>=0&&q.mitzie<=3&&Number.isInteger(q.love)&&q.love>=0&&q.love<=2&&
+    return !!q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).length===2&&Number.isInteger(q.mitzie)&&q.mitzie>=0&&q.mitzie<=4&&Number.isInteger(q.love)&&q.love>=0&&q.love<=2&&
       uniqueList(s.heard,key=>typeof key==='string'&&hasOwn(QUEST_LINES,key))&&
       uniqueList(s.senses,id=>typeof id==='string'&&Object.values(POTIONS).some(p=>p.sense===id))&&
       uniqueList(s.hints,h=>{if(typeof h!=='string')return false;const [id,prop,extra]=h.split(':');return extra===undefined&&hasOwn(INGREDIENTS,id)&&INGREDIENTS[id].includes(prop);})&&
       ['none','offered','built'].includes(s.greenhouse);
   }
+  function validWild(s){return Number.isSafeInteger(s.ventures)&&s.ventures>=0&&typeof s.bush==='boolean';
+  }
   const V4_ITEMS=[...V3_ITEMS,'driedSilverleaf','driedWildHerb','groundEmberroot','calmingTea','growthTonic','warmingDraught','bitterDraught'],V6_ITEMS=[...V4_ITEMS,'rareMushroom'];
+  const V8_ITEMS=[...V6_ITEMS,'driedMushroom','groundMushroom','sightPotion','scentPotion','tastePotion','touchPotion','hearingPotion'],V8_RACK=[...OLD_RACK,'rareMushroom'];
   const validV4=s=>validCore(s,4)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK);
   const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
   const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
-  const validFull=(s,version)=>validCore(s,version)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s);
+  const validFull=(s,version)=>validCore(s,version)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s)&&validWild(s);
   function validState(s) {return validFull(s,VERSION);}
-  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations). Existing progress is kept; new fields start at their defaults.
+  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations), 8 → 9 (wilderness and dried emberroot). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
     // 7 → 8: buildings became locations. The save shape is unchanged; a save standing in Town is now in the market square.
-    if(validFull(s,7)) return {...clone(s),version:VERSION};
+    // 7 → 8: buildings became locations (same shape). 8 → 9: wilderness, dried emberroot and the wardbush items; new fields start empty.
+    for(const version of [7,8]){
+      const ok=validCore(s,version)&&validInventory(s.inventory,V8_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,V8_RACK)&&validTrade(s)&&validWorld(s)&&validStory(s)&&s.quests.mitzie<=3&&!hasOwn(s,'ventures')&&!hasOwn(s,'bush');
+      if(ok){const n={...clone(s),ventures:0,bush:false,version:VERSION};n.inventory={...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory};n.rack={...initialRack(),...n.rack};return validState(n)?n:null;}
+    }
     let n=null;
     if((validCore(s,1)&&!hasOwn(s,'inventory')||validCore(s,2)&&validInventory(s.inventory,['wildHerb']))&&!hasOwn(s,'garden'))n={...clone(s),inventory:{...initialInventory(),wildHerb:s.inventory?s.inventory.wildHerb:0},garden:initialGarden()};
     else if(validCore(s,3)&&validInventory(s.inventory,V3_ITEMS)&&validGarden(s.garden)&&!hasOwn(s,'recipes')){n=clone(s);n.inventory={...initialInventory(),...n.inventory};n.garden={dust:n.garden.dust,tonic:false,plots:n.garden.plots};}
@@ -399,11 +436,12 @@
   function available(s, action) {
     if (!action || typeof action.type!=='string') return 'Unknown action.';
     switch(action.type) {
-      case 'travel': return !isLocation(action.to) ? 'Unknown location.' : action.to===s.location ? 'You are already here.' : null;
+      case 'travel': return !isLocation(action.to) ? 'Unknown location.' : action.to==='wilderness'&&s.quests.mitzie<3 ? 'You have no reason to venture into the wilderness yet.' : action.to===s.location ? 'You are already here.' : null;
       case 'activity': {
         const a=hasOwn(ACTIVITIES,action.id)?ACTIVITIES[action.id]:null;
         if(!a||a.retired) return 'Unknown activity.';
         if(a.location!==s.location) return 'You need to be in the right location.';
+        if(action.id==='venture'&&s.bush) return 'You have found a bush. Harvest it first.';
         if(a.once&&s.completed.includes(action.id)) return 'Already done today.';
         if(a.item&&s.inventory[a.item]>Number.MAX_SAFE_INTEGER-WEATHER.rainForage-1) return 'Inventory is full.';
         if(action.id==='forage'&&s.inventory.rareMushroom>=Number.MAX_SAFE_INTEGER) return 'Inventory is full.';
@@ -481,6 +519,16 @@
         if(!peopleAt(placeOf(s.location)).includes(action.person))return `${PEOPLE[action.person].name} is not here.`;
         return s.talked.includes(action.person)?'You have already talked today.':null;
       }
+      case 'harvestBush': {
+        if(s.location!=='wilderness')return 'There are no such bushes here.';
+        if(!s.bush)return 'You have not found a bush.';
+        return s.energy<(action.care===true?WILD.careCost:WILD.harvestCost)?'Not enough energy.':null;
+      }
+      case 'giveCutting': {
+        if(s.quests.mitzie!==3)return 'No one has asked for a cutting.';
+        if(s.location!=='farm')return 'Asher is at the farm.';
+        return s.inventory.bushCutting?null:'You have no cutting to give.';
+      }
       case 'buildGreenhouse': {
         if(s.greenhouse==='built')return 'You already have a greenhouse.';
         if(s.greenhouse!=='offered')return 'No one has offered to build one.';
@@ -491,7 +539,7 @@
         if(s.location!=='home')return 'The order box is outside your cottage.';
         const o=s.orders.find(o=>o.id===action.id);
         if(!o||o.status==='fulfilled')return 'No such request in the order box.';
-        if(action.type==='declineOrder')return null;
+        if(action.type==='declineOrder')return orderNote(o)&&s.quests.mitzie===0?'Asher and Fran are counting on this one.':null;
         if(action.type==='acceptOrder')return o.status==='open'?null:'Already accepted.';
         if(o.status!=='accepted')return 'Accept the request first.';
         if(s.inventory[o.item]<o.quantity)return `You need ${o.quantity} ${ITEMS[o.item].name.toLowerCase()}.`;
@@ -528,9 +576,13 @@
           if(n.senses.includes('sight')){n.inventory[a.item]+=POTIONS.sightPotion.forage;message+=' Your sharpened eyes pick out an extra handful.';}
           if(n.quests.mitzie===1&&n.heard.some(key=>key.startsWith('mitzie:1:'))&&n.phase===4&&moonPhase(n.absoluteDay).day===0){n.quests.mitzie=2;message+=' Something moves in the dark off the path. You follow the sound, but you are not fast enough and find nothing.';}
         }
+        if(action.id==='venture'){n.ventures++;if(roll(n.seed,n.absoluteDay,4000+n.ventures)<WILD.chance){n.bush=true;message='Among the thickets you find a low, prickly bush with a sharp smell. This is the kind the bear will not pass.';}}
         if(action.id==='pan'&&n.senses.includes('touch')&&roll(n.seed,n.absoluteDay,3000+n.log.length)<POTIONS.touchPotion.chance&&n.inventory.dust<Number.MAX_SAFE_INTEGER){n.inventory.dust++;message+=' Your steady hands catch a little extra.';}
         break; }
       case 'talk': {n.talked.push(action.person);n.relationships[action.person]+=FRIENDSHIP.talk;message=talkLine(n,action.person);break;}
+      case 'harvestBush': {const care=action.care===true;n.energy-=care?WILD.careCost:WILD.harvestCost;n.bush=false;n.inventory.bushLeaf=Math.min(Number.MAX_SAFE_INTEGER,n.inventory.bushLeaf+WILD.leaves);if(care)n.inventory.bushCutting=Math.min(Number.MAX_SAFE_INTEGER,n.inventory.bushCutting+1);
+        message=care?`Working slowly, you gather ${WILD.leaves} handfuls of leaves and lift a cutting with its roots whole.`:`You strip ${WILD.leaves} handfuls of leaves from the bush.`;break;}
+      case 'giveCutting': n.inventory.bushCutting--;n.quests.mitzie=4;for(const id of ['asher','fran','mitzie'])n.relationships[id]+=WILD.thanks;message='Asher takes the cutting and plants it under Mitzie’s window. He says he will see that it takes.';break;
       case 'buildGreenhouse': n.money-=GREENHOUSE.price;n.greenhouse='built';message=`${PEOPLE[GREENHOUSE.builder].name} builds a greenhouse over your garden beds. Storms can no longer reach your plants.`;break;
       case 'plant': {const p=PLANTS[action.plant];n.inventory[p.seed]--;n.energy-=GARDEN.plantCost;n.garden.plots[action.plot]={plant:action.plant,progress:0,neglect:0,dead:false};message=`You plant ${p.name} in bed ${Math.floor(action.plot/GARDEN.spacesPerBed)+1}.`;break;}
       case 'harvestAll': {const ready=readyPlots(n),got={};let done=0;
@@ -572,7 +624,7 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,REQUEST_NOTES,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });
 
 </script>
@@ -648,7 +700,7 @@
     const grid=element('div','workbench');
     for(const o of pending){
       const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',coins(o.reward)));
-      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`));const note=G.REQUEST_NOTES[`${o.customer}:${o.item}`];if(note)box.append(element('span','muted',note));box.append(element('span','muted',`${state.inventory[o.item]} held`));const gain=G.CUSTOMERS[o.customer].people?` · +${G.orderFriendship(o)} friendship`:'';
+      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`));const note=G.orderNote(o);if(note)box.append(element('span','muted',note));box.append(element('span','muted',`${state.inventory[o.item]} held`));const gain=G.CUSTOMERS[o.customer].people?` · +${G.orderFriendship(o)} friendship`:'';
       if(o.status==='open')box.append(checkedButton('Accept',{type:'acceptOrder',id:o.id}));
       else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}${gain}`));}
       box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));
@@ -667,7 +719,7 @@
     const panel=$('map-page');panel.hidden=!mapOpen;panel.replaceChildren();if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Map'));const close=element('button','secondary','Close');close.type='button';close.addEventListener('click',()=>{mapOpen=false;render();});heading.append(close);panel.append(heading);
     const root=svg('svg',{viewBox:'0 0 900 620',class:'town-map',role:'group','aria-label':'Town map'});
-    const place=id=>{const route=G.placeRoute(id),here=HERE[state.location]===id;const g=svg('g',{class:'place'+(selectedPlace===id?' selected':'')+(here?' here':'')+(route?'':' closed'),tabindex:'0',role:'button','aria-label':G.PLACES[id].name+(here?', you are here':route&&route!==state.location?`, go to ${G.locationInfo(route).name}`:''),'aria-pressed':String(selectedPlace===id)},root);const pick=()=>{selectedPlace=id;if(route&&route!==state.location){mapOpen=false;dispatch({type:'travel',to:route});return;}renderMap();const again=$('map-page').querySelector(`[data-place="${id}"]`);if(again)again.focus();};g.dataset.place=id;g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});svg('title',{},g,G.PLACES[id].name);return g;};
+    const place=id=>{const route=G.placeRoute(id),here=HERE[state.location]===id;const g=svg('g',{class:'place'+(selectedPlace===id?' selected':'')+(here?' here':'')+(route?'':' closed'),tabindex:'0',role:'button','aria-label':G.PLACES[id].name+(here?', you are here':route&&route!==state.location?`, go to ${G.locationInfo(route).name}`:''),'aria-pressed':String(selectedPlace===id)},root);const pick=()=>{selectedPlace=id;if(route&&route!==state.location){const why=G.available(state,{type:'travel',to:route});if(why){renderMap();feedback(why,true);return;}mapOpen=false;dispatch({type:'travel',to:route});return;}renderMap();const again=$('map-page').querySelector(`[data-place="${id}"]`);if(again)again.focus();};g.dataset.place=id;g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});svg('title',{},g,G.PLACES[id].name);return g;};
     const label=(g,x,y,text,anchor='middle',cls='map-label')=>svg('text',{x,y,'text-anchor':anchor,class:cls},g,text);
     const building=(id,x,y,w,h,text,cls='building',lx,ly,anchor)=>{const g=place(id);svg('rect',{x,y,width:w,height:h,rx:3,class:cls},g);if(text)label(g,lx===undefined?x+w/2:lx,ly===undefined?y+h+13:ly,text,anchor);return g;};
     // Woods
@@ -698,7 +750,7 @@
     g=place('cemetery');svg('rect',{x:742,y:470,width:108,height:78,rx:4,class:'cemetery'},g);for(const [x,y] of [[758,488],[782,488],[806,488],[830,488],[758,514],[782,514],[806,514],[830,514]])svg('path',{d:`M${x-4} ${y+8} v-8 a4 4 0 0 1 8 0 v8 z`,class:'grave'},g);label(g,796,564,'Cemetery');
     g=place('cottage');svg('rect',{x:256,y:456,width:44,height:34,rx:3,class:'building you'},g);label(g,262,506,'Herbalist’s cottage');
     g=place('gardenPlot');svg('rect',{x:304,y:455,width:56,height:32,rx:3,class:'garden-hit'},g);for(let i=0;i<6;i++)svg('rect',{x:308+(i%3)*17,y:460+Math.floor(i/3)*14,width:14,height:10,class:'bed'},g);if(state.greenhouse==='built')svg('rect',{x:305,y:456,width:54,height:30,rx:4,class:'greenhouse'},g);label(g,372,476,'Garden','start','map-label small');
-    label(root,820,606,'Wilderness','middle','map-label faint');
+    g=place('wilderness');svg('rect',{x:740,y:584,width:160,height:34,class:'garden-hit'},g);label(g,820,606,'Wilderness','middle','map-label faint');
     g=svg('g',{class:'compass',transform:'translate(866 44)'},root);svg('path',{d:'M0 -20 L6 6 L0 0 L-6 6 Z'},g);label(g,0,-25,'N','middle','map-label small');
     panel.append(root);
     const p=G.PLACES[selectedPlace],detail=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',p.kind));detail.append(line,element('span','muted',p.detail));
@@ -757,8 +809,13 @@
     for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
     $('scene').classList.toggle('night',state.phase===4);$('scene-title').textContent=loc.name;$('scene-description').textContent=state.phase===4?loc.night:loc.day;
     const activities=$('activities');activities.replaceChildren();
-    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='venture'?` · ${Math.round(G.WILD.chance*100)}% chance of a bush`:'')+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     for(const [id,potion] of Object.entries(G.POTIONS)){if(!state.inventory[id]||!['energy','sense','hint'].includes(potion.use))continue;const action={type:'usePotion',item:id},why=G.available(state,action);const b=button(`Drink ${lower(id)}`,'activity',action,why||(potion.use==='energy'?`+${potion.energy} energy`:potion.use==='sense'?'Lasts until you sleep':'Reveals a property'));b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    if(state.location==='wilderness'&&state.bush){
+      const plain={type:'harvestBush'},careful={type:'harvestBush',care:true};
+      activities.append(checkedButton('Harvest the bush',plain,G.available(state,plain)||`−${G.WILD.harvestCost} energy · ${G.WILD.leaves} leaves`),checkedButton('Harvest with care',careful,G.available(state,careful)||`−${G.WILD.careCost} energy · ${G.WILD.leaves} leaves and a cutting`));
+    }
+    if(state.location==='farm'&&state.quests.mitzie===3){const action={type:'giveCutting'};activities.append(checkedButton('Give Asher a cutting',action,G.available(state,action)||`${state.inventory.bushCutting} held`));}
     if(state.location==='workshop'&&state.greenhouse==='offered'){const action={type:'buildGreenhouse'},why=G.available(state,action);const b=button(`Have ${G.PEOPLE[G.GREENHOUSE.builder].name} build a greenhouse`,'activity',action,why||`${G.GREENHOUSE.price} coins`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     renderTalk(activities);if(!activities.children.length)activities.append(element('p','muted','Nothing to do here.'));renderGarden();renderOrders();renderMap();$('map-page').classList.toggle('map-open',mapOpen);renderShop();renderWorkbench();renderBook();
     const next=$('next-actions');next.replaceChildren();

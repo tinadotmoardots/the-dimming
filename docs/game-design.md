@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.17 · Townspeople and quests  
-**Status:** Prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
+**Version:** 0.18 · Townspeople and quests  
+**Status:** Prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -477,6 +477,13 @@ P0 = broader first playable; P1 = next slice; P2 = later candidate. Foundation 0
 | D-78 | Clicking a building on the map gives only the options for things that are in it | Established by creator |
 | D-79 | Quest steps are sparked by speaking with a character, not by hints in the order box | Established by creator |
 | D-80 | Talk with a neighbor offers only the neighbor whose house the player is at | Established by creator |
+| D-81 | Herbs must be dried before they are ground | Established by creator |
+| D-82 | Mitzie's parents request the calming tea only once, to start the quest chain. Other people can request calming tea, and so can her parents later | Established by creator |
+| D-83 | After the first good night's sleep Mitzie is wary but much improved, and tells the player something new about the monster every day | Established by creator |
+| D-84 | The monster is "a bear or something", and there is a bush it does not like | Established by creator |
+| D-85 | The wilderness is a new place to go. Each venture has a 10% chance of finding one of the bushes | Established by creator |
+| D-86 | Harvesting the bush costs energy and gives usable potion ingredients. Taking care costs more energy and also saves a cutting, which the farmer says he can grow | Established by creator |
+| D-87 | Once the nightmares are cured the game moves on from them | Established by creator |
 | D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
 
 ## 11. Brainstorm inbox
@@ -626,3 +633,14 @@ The creator's decisions for this milestone are D-56 to D-60. This section record
 - **Brew buttons:** the creator reported missing Brew buttons. The kettle now always shows one, disabled with the reason, and the recipe book buttons wrap on a narrow window. Where the buttons were missing was not confirmed.
 - **Save:** schema 8, same shape as 7.
 - **Notes for later (D-76, D-77):** the repelling potion and the schedule specification are on the roadmap in the development plan.
+
+## 21. 0.7 — the bear and the wardbush
+
+- **Processing (D-81):** the drying rack takes silverleaf leaves, wild herbs, rare mushrooms and emberroot roots. The mortar takes dried emberroot and dried mushrooms only. Dried emberroot is not a kettle ingredient by itself; raw and ground emberroot are. Difficulty counts processing once, so ground emberroot stays at 5.
+- **Requests (D-82):** the first request of a new game is the family's calming tea with the Mitzie note, and it cannot be declined while the quest has not started. The rotation after it is tavern keeper, farm family (growth tonic), innkeepers (calming tea), trader, tavern keeper (calming tea), farm family (calming tea, no note). The innkeepers Hale and Odette as customers are a stand-in.
+- **Clues (D-83, D-84):** once Mitzie has said she slept, each later talk with her gives the next of four clues, one a day. The fourth says it is a bear and describes the bush, and opens the wilderness. The night noises and the parents' lines from 0.6 remain and are optional. Clue wording is provisional.
+- **Wilderness (D-85):** a map place south of town, closed until the bush is known. Searching costs 20 energy and finds a bush with a 10% seeded roll. A found bush stays until harvested.
+- **Harvest (D-86):** plain harvest costs 10 energy for 3 wardbush leaves. Careful harvest costs 25 energy for 3 leaves and 1 cutting. Giving Asher a cutting at the farm ends the quest and gives Asher, Fran and Mitzie +5 friendship each. All numbers and the name "wardbush" are provisional.
+- **Moving on (D-87):** each family member thanks the player once, then uses everyday lines only.
+- **Repelling potion (D-76):** wardbush leaves and emberroot roots share a new warding property. The potion can be brewed and has no use yet.
+- **Save:** schema 9 adds `ventures` and `bush`, four items and an emberroot slot on the rack.

@@ -1,4 +1,4 @@
-# The Dimming — Townspeople and quests prototype 0.6.1
+# The Dimming — Townspeople and quests prototype 0.7
 
 A text-first, single-player cozy fantasy life simulation. This build adds townspeople for every house and shop, five senses potions, the start of two quests, a greenhouse and travel by map.
 
@@ -118,5 +118,16 @@ Schema 6 saves from 0.5 migrate to schema 7 automatically, keeping everything. S
 - The week runs Sunday to Saturday, so day 1 of a new game is a Sunday.
 
 Schema 7 saves from 0.6 load as schema 8 with nothing lost; a save standing in Town is in the market square.
+
+## 0.7 — The bear and the wardbush
+
+- Herbs are dried before they are ground. Emberroot roots and rare mushrooms go on the drying rack overnight, and the mortar takes only the dried ones. Raw emberroot roots can still go in the kettle.
+- Asher and Fran ask for Mitzie's calming tea once, as the first request of a new game. That request cannot be declined until it is filled. Later calming tea requests come from the innkeepers, the tavern keeper and sometimes the farm family, with no note.
+- After the tea, Mitzie tells you one new thing about the monster each day you talk with her. The fourth clue names it as a bear and describes a bush it will not pass.
+- The wilderness opens on the map once you know about the bush. Each search costs 20 energy and has a 10% chance of finding a bush. Harvesting it costs 10 energy and gives 3 handfuls of leaves. Harvesting with care costs 25 energy and also saves a cutting.
+- Give Asher a cutting at the farm and he plants it under Mitzie's window. The family thanks you once and then goes back to everyday talk.
+- Wardbush leaves and emberroot roots brew a repelling potion. It has no effect yet.
+
+Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and ground mushrooms already held are kept.
 
 `node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).

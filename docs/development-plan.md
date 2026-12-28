@@ -1,6 +1,10 @@
 # Development plan
 
-## Current milestone: 0.6 — Townspeople, senses potions and quests
+## Current milestone: 0.7 — The bear and the wardbush
+
+Implemented from the creator's 0.7 requests: drying before grinding, the Mitzie tea requested once, Mitzie's daily clues, the wilderness with a 10% bush find, plain and careful harvesting, Asher growing the cutting, and the quest closing. Provisional: the name "wardbush", the clue wording, energy costs 20/10/25, 3 leaves per bush, +5 friendship thanks, the repelling recipe, and the innkeepers as calming tea customers.
+
+## Previous milestone: 0.6 — Townspeople, senses potions and quests
 
 Implemented from the creator's answers: townspeople for every house and shop, each with a home; the map as the way to travel; five senses potions using rare mushrooms; the first stages of Mitzie's nightmares; the love potion letter; the carpenter's greenhouse offer after the first storm loss; and seeds bought only in town. Save schema 7.
 
@@ -9,7 +13,7 @@ Implemented from the creator's answers: townspeople for every house and shop, ea
 Each item below is partly built or noted and needs a decision before it can move.
 
 1. **Dinner parties.** Needed by the taste potion (+5 success when you cook) and by Tobias's invitation. Open: how a guest is invited, what cooking is, what "success" measures and what it is out of, and what a good dinner gives.
-2. **Mitzie's nightmares, final step.** Creator direction: the player grows the plant and delivers it to Mitzie's family to ward off the creature, and the same plant is an ingredient in a potion that repels hostile creatures from the player when drunk. Open: what the creature is, what the plant and the potion are called, how the wilderness is reached, what danger means there, how long the plant takes to grow, what else goes in the repelling potion, and what the family gives in return. Built so far ends at Mitzie's clue.
+2. **Repelling potion and the wilderness.** Mitzie's questline is built to its end (0.7). The repelling potion can be brewed from wardbush leaves and emberroot roots and has no effect. Open: what hostile creatures are, where the player meets them, what they do, and how long the potion lasts. Also open: whether the wilderness holds anything besides the bush, whether the player can grow wardbush from spare cuttings, and whether Asher's bush later yields leaves.
 3. **Love potion conversation.** The dinner scene where the player explains that love potions are not real and he should learn what she likes and ask her out. Open: who she is, and what happens afterwards. Waits on item 1.
 4. **Hearing potion.** It can be brewed and has no effect. Open: what sharper hearing does.
 5. **Placeholder townspeople.** Hale, Odette, Bram, Petra, Corin, Garrick, Lise, Nell, Ansel and Tobias are stand-in names with generic lines. Open: real names, households, personalities, and whether the parents get names and friendship.
