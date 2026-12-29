@@ -1,4 +1,4 @@
-# The Dimming — Townspeople and quests prototype 0.7
+# The Dimming — Dinner parties and creatures prototype 0.8
 
 A text-first, single-player cozy fantasy life simulation. This build adds townspeople for every house and shop, five senses potions, the start of two quests, a greenhouse and travel by map.
 
@@ -131,3 +131,14 @@ Schema 7 saves from 0.6 load as schema 8 with nothing lost; a save standing in T
 Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and ground mushrooms already held are kept.
 
 `node tools/build-standalone.cjs` writes a single-file copy of the game (`the-dimming-play.html`).
+
+## 0.8 — Dinner parties, creatures and the roster
+
+- **Small fixes:** Mitzie's line after the tea no longer mentions the moon. The love potion arrives as a normal order from Tobias. It cannot be made, fulfilled or declined, and it closes unpaid after the meal with him.
+- **Townspeople:** twenty people. Seven are new (Wren, Jory, Maren, Edda, Sable, Tam, Dell), so the inn and tavern have day and night staff. Four single women and six single men. Tobias likes Maren.
+- **Dinner parties:** at friendship 10 a person can be invited from the mailbox in the market square, for any meal on a later day, at your cottage or the tavern. The small table seats you and one guest. Corin sells a big table (150 coins, seats six) and chairs (20 coins each). At home every person at the table needs a pantry meal. The tavern needs a reservation made there before the day and costs 6 coins a head plus 10. During the meal the day waits. Each guest gives +5 friendship if you talked to them and +2 if you did not. Missing a meal costs 5 friendship with everyone at it.
+- **Being invited:** after the bush is planted Asher and Fran invite you to dinner at the farm. Any item works as a gift and gives +5 with each of them; without a gift it is +2.
+- **Creatures:** the mountains can now be visited. The mountains and the wilderness are dangerous at any hour and the woods at night. Up to four animals are near each day. Each thing you do there has a 30% chance of meeting one. A hostile animal (bear, wolf, wild boar, mountain lion) costs 30 energy and sends you home. A calm one (deer, mountain goat, rabbit, fox, grouse) is only described.
+- **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
+
+Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.

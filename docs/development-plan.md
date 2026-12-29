@@ -1,6 +1,10 @@
 # Development plan
 
-## Current milestone: 0.7 — The bear and the wardbush
+## Current milestone: 0.8 — Dinner parties, creatures and the roster
+
+Implemented from the creator's 0.8 requests and the eight defaults she accepted: the new Mitzie line, the love potion as an order, the rolled roster of twenty, the mailbox and invitations, the big table and chairs, hosting at home and at the tavern, table talk, missed meals, the invitation from Asher and Fran, creature encounters in the mountains, wilderness and night woods, the repelling potion and the hearing potion. Save schema 10. Every number is a default accepted "for now".
+
+## Previous milestone: 0.7 — The bear and the wardbush
 
 Implemented from the creator's 0.7 requests: drying before grinding, the Mitzie tea requested once, Mitzie's daily clues, the wilderness with a 10% bush find, plain and careful harvesting, Asher growing the cutting, and the quest closing. Provisional: the name "wardbush", the clue wording, energy costs 20/10/25, 3 leaves per bush, +5 friendship thanks, the repelling recipe, and the innkeepers as calming tea customers.
 
@@ -12,11 +16,11 @@ Implemented from the creator's answers: townspeople for every house and shop, ea
 
 Each item below is partly built or noted and needs a decision before it can move.
 
-1. **Dinner parties.** Needed by the taste potion (+5 success when you cook) and by Tobias's invitation. Open: how a guest is invited, what cooking is, what "success" measures and what it is out of, and what a good dinner gives.
-2. **Repelling potion and the wilderness.** Mitzie's questline is built to its end (0.7). The repelling potion can be brewed from wardbush leaves and emberroot roots and has no effect. Open: what hostile creatures are, where the player meets them, what they do, and how long the potion lasts. Also open: whether the wilderness holds anything besides the bush, whether the player can grow wardbush from spare cuttings, and whether Asher's bush later yields leaves.
-3. **Love potion conversation.** The dinner scene where the player explains that love potions are not real and he should learn what she likes and ask her out. Open: who she is, and what happens afterwards. Waits on item 1.
-4. **Hearing potion.** It can be brewed and has no effect. Open: what sharper hearing does.
-5. **Placeholder townspeople.** Hale, Odette, Bram, Petra, Corin, Garrick, Lise, Nell, Ansel and Tobias are stand-in names with generic lines. Open: real names, households, personalities, and whether the parents get names and friendship.
+1. **Dinner parties, next steps.** Built in 0.8. Open: each person's likes and dislikes and how chit chat reveals them after a party is scheduled; cooking at home and potion ingredients as food (needed by the taste potion); whether guests can decline; whether an invitation can be cancelled; whether the tavern reservation must be made exactly the day before; real questions and answers at the table; what a gift is worth once gifts are not generic.
+2. **Creatures, next steps.** Encounters are built in 0.8 with no combat. Open: the mythological and magic creatures; what animals drop for cooking and for potions, and how the player gets it (hunting, combat or something else); what the mountains offer besides a trail. Also open: whether the wilderness holds anything besides the bush, whether the player can grow wardbush from spare cuttings, and whether Asher's bush later yields leaves.
+3. **Tobias and Maren.** The conversation is built in 0.8. Open: what happens afterwards.
+4. **Potion levels.** The hearing potion works at its low level. Open: what makes a potion a higher level, so the hearing potion can name the exact animal.
+5. **Placeholder townspeople.** The rolled roster of seventeen is in as placeholders. Open: final names, who Jory is captivated by, whether the references and tropes stay, and whether the parents get names and friendship.
 6. **Buildings as places.** Built in 0.6.1: each building is its own place and offers only what is in it. Open: what the inn, tavern, eatery, mill, market stalls and cemetery offer beyond conversation.
 7. **Seed-making.** Creator note: after the first year the player can create their own seeds; later, cross-pollination and deliberate breeding, possibly taught by the farmers the player helps. Not built. Open: what unlocks it and how it works.
 8. **Greenhouse scope.** One purchase protects all six beds from storms. Open: whether it should cover only some spaces, and whether it also changes seasons, as earlier greenhouse notes suggest.
@@ -63,7 +67,7 @@ Implemented foundation and 24 independently planted spaces in six beds, shared D
 
 ## Next milestone: not yet chosen
 
-The roadmap above lists what is waiting. Dinner parties unblock the most (items 1 and 3 and the taste potion).
+The roadmap above lists what is waiting.
 
 ## 0.3 scope as planned (kept for reference)
 
