@@ -74,11 +74,15 @@
     o.art.push(room(night));
     if(key==='main'){
       o.art.push(windowAt(230,130,100,90,night),door(762,190,66,210),opening(80,200,84,200),opening(650,200,84,200));
-      if(items.hearth){o.start.push(rect(410,150,210,250,C.stone,C.stoneLine,{rx:4}),rect(445,250,140,150,C.dark,C.stoneLine),poly('490,400 515,340 530,372 545,330 565,400',C.fire),line(455,262,575,262,C.stoneLine,4));hot(o,'panel:workbench-panel',410,150,210,250,'Hearth',{ly:140});}
+      if(items.hearth){o.start.push(rect(410,150,210,250,C.stone,C.stoneLine,{rx:4}),rect(445,250,140,150,C.dark,C.stoneLine),poly('490,400 515,340 530,372 545,330 565,400',C.fire),line(455,262,575,262,C.stoneLine,4));hot(o,'panel:workbench-panel',410,150,210,250,'Hearth',{ly:140});
+        // Accepted requests are pinned on the hearth (creator, after 0.9). The box holds three, and Tobias's can make a fourth.
+        G.pendingOrders(state).filter(r=>r.status==='accepted').slice(0,4).forEach((r,i)=>{const x=424+i*48;o.extra.push(rect(x,170,38,48,'#d8cfb8',C.woodLine,{rx:2}),line(x+6,182,x+32,182,C.wood,2),line(x+6,192,x+32,192,C.wood,2),line(x+6,202,x+24,202,C.wood,2),circle(x+19,172,3,C.fire));hot(o,'order:'+r.id,x-2,166,42,56,'',{quiet:true,aria:`Accepted request from ${G.CUSTOMERS[r.customer].name}: ${r.quantity} ${G.ITEMS[r.item].name}`});});}
       if(items.kettle){o.start.push(line(515,262,515,292,C.stoneLine,3),ellipse(515,312,26,20,'#22242b',C.snow),path('M494 300 Q515 276 536 300',C.snow,3),path('M540 308 l16 -10',C.snow,4));hot(o,'panel:workbench-panel',480,280,72,56,'Kettle',{ly:356,size:12});}
       if(items.rockingChair){o.start.push(rect(250,300,9,96,C.wood,C.woodLine),rect(250,350,58,8,C.wood,C.woodLine),rect(300,358,7,34,C.wood,C.woodLine),path('M232 404 Q282 424 330 398',C.woodLine,5));hot(o,'do:nightfall',226,290,112,130,'Rocking chair',{ly:440});}
-      if(items.broom){o.start.push(line(196,250,214,396,C.woodLine,4),poly('204,396 226,396 232,426 198,426',C.accent));hot(o,'activity:tidy',186,244,52,186,'Broom',{ly:446,size:12});}
-      if(items.orderBox){o.start.push(rect(742,286,22,30,C.wood,C.accent,{rx:2}),line(747,296,759,296,C.dark,2));hot(o,'panel:orders-panel',734,278,38,46,'Order box',{lx:744,ly:336,size:12});}
+      if(items.broom){o.start.push(line(196,250,214,396,C.woodLine,4),poly('204,396 226,396 232,426 198,426',C.accent));hot(o,'activity:tidy',186,244,52,186,`Broom · ${G.messWord(state).toLowerCase()}`,{lx:214,ly:462,size:12,aria:`Broom: tidy the cottage. ${G.messWord(state)}`});}
+      // Dirt tracked in and blown in (creator, after 0.9): more patches the messier the cottage is.
+      [[150,520],[640,470],[300,560],[720,540],[560,560],[110,450],[380,440],[800,500],[230,480],[500,440]].slice(0,state.mess).forEach(([x,y],i)=>o.extra.push(ellipse(x,y,26+(i%3)*6,7+(i%2)*3,'#2c261f',null),circle(x+12,y-2,3,'#57503f'),circle(x-14,y+3,2,'#57503f')));
+      if(items.orderBox){o.start.push(rect(742,286,22,30,C.wood,C.accent,{rx:2}),line(747,296,759,296,C.dark,2));hot(o,'orders',734,278,38,46,'Order box',{lx:744,ly:336,size:12});}
       if(items.table){
         const big=state.table==='big',w=big?300:130,x=450-w/2,y=478;
         (big?o.extra:o.start).push(tableAt(x,y,w));
@@ -93,25 +97,27 @@
       if(items.dryingRack){
         o.start.push(rect(110,130,10,270,C.wood,C.woodLine),rect(380,130,10,270,C.wood,C.woodLine));for(const y of [150,230,310])o.start.push(rect(110,y,280,8,C.wood,C.woodLine));
         const cap=G.PROCESSES.dry.capacity||12;for(let i=0;i<Math.min(items.dryingRack.count,24);i++){const x=132+(i%8)*31,y=158+Math.floor(i/8)*80;o.extra.push(line(x,y,x,y+12,C.woodLine,2),poly(`${x-8},${y+12} ${x+8},${y+12} ${x+4},${y+50} ${x-4},${y+50}`,C.plant,C.treeLine));}
-        hot(o,'panel:workbench-panel',104,124,292,280,`Drying rack · ${items.dryingRack.count} / ${cap} drying`,{ly:422});
+        hot(o,'rack',104,124,292,280,`Drying rack · ${items.dryingRack.count} / ${cap} drying`,{ly:422});
       }
-      if(items.mortar){o.start.push(tag('path',{d:'M486 300 h60 q-4 30 -30 30 q-26 0 -30 -30 z',fill:C.stone,stroke:C.stoneLine}),line(528,278,512,312,C.snow,6));hot(o,'panel:workbench-panel',476,270,80,62,'Mortar and pestle',{ly:262,size:12});}
+      if(items.mortar){o.start.push(tag('path',{d:'M486 300 h60 q-4 30 -30 30 q-26 0 -30 -30 z',fill:C.stone,stroke:C.stoneLine}),line(528,278,512,312,C.snow,6));hot(o,'mortar',476,270,80,62,'Mortar and pestle',{ly:262,size:12});}
+      // Scraps from drying, grinding and brewing (creator, after 0.9).
+      [[200,470],[520,450],[330,520],[640,500],[420,560],[140,540],[580,560],[260,430],[700,440],[460,490]].slice(0,state.mess).forEach(([x,y],i)=>o.extra.push(poly(`${x},${y} ${x+10},${y-5} ${x+18},${y+2} ${x+8},${y+6}`,i%2?C.plant:C.dead),line(x-8,y+6,x-2,y+2,C.woodLine,2),circle(x+26,y+4,2,C.plant)));
       if(items.recipeBook){o.start.push(rect(610,308,70,22,'#6b4a3a',C.accent,{rx:2}),line(618,319,672,319,C.accent,1));hot(o,'book',602,298,86,36,'Family recipe book',{ly:290,size:12});}
       hot(o,'room:main',740,200,84,200,'Main room',{exit:true,ly:192});
     }else{
       o.art.push(windowAt(560,140,80,70,night),opening(740,200,84,200));
-      if(items.bed){o.start.push(rect(120,300,14,110,C.wood,C.woodLine),rect(460,330,12,80,C.wood,C.woodLine),rect(134,350,326,50,C.wood,C.woodLine),rect(134,330,326,28,C.cloth,C.homeLine,{rx:6}),rect(142,316,70,24,'#c9c2b0',C.snow,{rx:8}));hot(o,'do:sleep',116,296,360,118,'Bed',{ly:432});}
+      if(items.bed){o.start.push(rect(120,300,14,110,C.wood,C.woodLine),rect(460,330,12,80,C.wood,C.woodLine),rect(134,350,326,50,C.wood,C.woodLine),rect(134,330,326,28,C.cloth,C.homeLine,{rx:6}),rect(142,316,70,24,'#c9c2b0',C.snow,{rx:8}));hot(o,'bed',116,296,360,118,'Bed',{ly:432});}
       if(items.washstand){o.start.push(rect(566,330,90,10,C.wood,C.woodLine),rect(574,340,8,62,C.wood,C.woodLine),rect(640,340,8,62,C.wood,C.woodLine),ellipse(600,324,26,9,C.stone,C.snow),tag('path',{d:'M634 326 v-22 q8 -8 16 0 v22 z',fill:C.stone,stroke:C.snow}));hot(o,'activity:wash',560,296,104,110,'Washstand',{ly:424});}
       hot(o,'room:main',740,200,84,200,'Main room',{exit:true,ly:192});
     }
   }
   function garden(o,G,state,night){
     o.art.push(sky(night,190),rect(0,190,W,410,C.grass),poly('320,96 450,30 580,96',C.roof,C.woodLine),rect(336,96,228,96,C.building,C.woodLine),door(428,126,44,66),windowAt(520,120,26,30,night)
-      ,poly('428,192 472,192 500,250 400,250',C.road),rect(400,250,100,340,C.road,null,{opacity:.45}),lamp(520,170),fence(0,300,200),fence(600,900,200),line(18,200,18,600,C.woodLine,4),line(882,200,882,600,C.woodLine,4),gate(8,372,22,96),gate(870,372,22,96)
+      ,lamp(520,170),fence(0,300,200),fence(600,900,200),line(18,200,18,600,C.woodLine,4),line(882,200,882,600,C.woodLine,4),gate(8,372,22,96),gate(870,372,22,96)
       ,rect(256,150,44,44,C.wood,C.woodLine,{rx:6}),ellipse(278,150,22,7,C.accent,C.woodLine));
-    const bw=250,bh=120;
+    const bw=220,bh=120;
     for(let b=0;b<G.GARDEN.beds;b++){
-      const bx=60+(b%3)*270,by=266+Math.floor(b/3)*160;
+      const bx=110+(b%3)*240,by=250+Math.floor(b/3)*176;
       o.art.push(rect(bx,by,bw,bh,C.soil,C.woodLine,{rx:4,'stroke-width':3}),line(bx+bw/2,by,bx+bw/2,by+bh,C.woodLine,1),line(bx,by+bh/2,bx+bw,by+bh/2,C.woodLine,1));
       for(let j=0;j<G.GARDEN.spacesPerBed;j++){
         const index=b*G.GARDEN.spacesPerBed+j,x=bx+(j%2)*(bw/2),y=by+Math.floor(j/2)*(bh/2),cx=x+bw/4,base=y+bh/2-8,plot=state.garden.plots[index],status=G.plotStatus(state,plot);
@@ -123,9 +129,9 @@
         hot(o,'plot:'+index,x+3,y+3,bw/2-6,bh/2-6,plot?`${p0(G,plot)} · ${status}`:'',{quiet:!plot,size:10,ly:y+bh/2-2,aria:`Bed ${b+1}, space ${j+1}: ${plot?p0(G,plot)+', '+status:'empty'}`});
       }
     }
-    if(state.greenhouse==='built')o.extra.push(rect(44,252,812,306,C.glass,C.glass,{rx:8,'fill-opacity':.08,'stroke-width':3}),path('M44 252 L450 214 L856 252',C.glass,3),text(450,244,'Greenhouse',{fill:C.glass,'font-size':12}));
+    if(state.greenhouse==='built')o.extra.push(rect(96,238,708,322,C.glass,C.glass,{rx:8,'fill-opacity':.08,'stroke-width':3}),path('M96 238 L450 206 L804 238',C.glass,3),text(450,232,'Greenhouse',{fill:C.glass,'font-size':12}));
     hot(o,'panel:garden-panel',250,138,56,60,`Dust reserve · ${state.garden.dust} / ${G.GARDEN.dustDays}`,{ly:214,size:12});
-    exit(o,'home',420,120,60,76,'Cottage ↑',{ly:112});exit(o,'farm',0,362,40,116,'← Asher and Fran’s farm',{anchor:'start',lx:8,ly:252});exit(o,'lane',860,362,40,116,'Road to town →',{anchor:'end',lx:892,ly:252});
+    exit(o,'home',420,120,60,76,'Cottage ↑',{ly:112});exit(o,'farm',0,362,40,116,'← Asher and Fran’s farm',{anchor:'start',lx:36,ly:402});exit(o,'lane',860,362,40,116,'Road to town →',{anchor:'end',lx:864,ly:402});
   }
   const p0=(G,plot)=>G.PLANTS[plot.plant].name;
   function farm(o,G,state,night){
@@ -134,34 +140,33 @@
     o.art.push(fence(0,780,480),gate(800,462,70,56),lamp(540,230));
     for(const [x,y] of [[470,420],[510,440],[440,446]])o.art.push(ellipse(x,y,12,9,'#c9b48a',C.woodLine),circle(x+11,y-8,5,'#c9b48a',C.woodLine),path(`M${x+16} ${y-8} l5 2`,C.fire,2));
     o.art.push(ellipse(690,330,14,8,'#55505a',C.homeLine),circle(703,322,6,'#55505a',C.homeLine),path('M676 328 q-12 -6 -8 -18',C.homeLine,3));
-    o.over.push(text(170,292,'Kitchen garden',{fill:C.muted,'font-size':12}),text(480,474,'Hens',{fill:C.muted,'font-size':12}));
+    o.over.push(text(170,292,'Kitchen garden',{fill:C.muted,'font-size':12}));hot(o,'pet:hens',420,400,116,62,'Hens',{ly:476,size:12,aria:'Pet the hens'});hot(o,'pet:cat',662,304,56,40,'Cat',{ly:358,size:12,aria:'Pet the cat'});
     people(o,G,state,'farm',560,410,100);
     exit(o,'garden',792,452,86,76,'Your garden →',{anchor:'end',lx:892,ly:444});
   }
   function lane(o,G,state,night){
-    o.art.push(sky(night,220),rect(0,220,W,380,C.grass),poly('380,600 520,600 470,220 440,220',C.road),poly('0,430 0,470 420,400 424,380',C.road,null,{opacity:.8}),poly('900,440 900,490 490,410 486,388',C.road,null,{opacity:.8}));
+    o.art.push(sky(night,220),rect(0,220,W,380,C.grass),poly('380,600 520,600 470,220 440,220',C.road),poly('0,430 0,470 420,400 424,380',C.road,null,{opacity:.8}),poly('0,262 0,292 444,296 446,276',C.road,null,{opacity:.8}));
     for(const [x,y,r] of [[60,330,40],[150,300,34],[30,250,28],[230,270,26]])o.art.push(treeAt(x,y,r));
     for(const x of [300,340,560,600])o.art.push(ellipse(x,300,36,16,C.tree,C.treeLine));
     o.art.push(rect(400,196,34,26,C.building,C.woodLine),rect(440,190,40,32,C.building,C.woodLine),rect(486,198,30,24,C.home,C.homeLine),lamp(560,330),line(640,400,640,330,C.woodLine,5),poly('600,336 690,336 700,346 690,356 600,356',C.wood,C.woodLine),poly('680,362 590,362 580,372 590,382 680,382',C.wood,C.woodLine),gate(410,560,80,34));
-    exit(o,'town',390,180,140,60,'Market square ↑',{ly:172});exit(o,'woods',0,240,260,220,'← Woods',{anchor:'start',lx:10,ly:486});
-    exit(o,'wilderness',720,400,180,110,'South road →',{anchor:'end',lx:892,ly:392,aria:'South road to the wilderness'});exit(o,'garden',380,540,140,60,'↓ Your garden',{ly:532});
+    exit(o,'town',390,180,140,60,'Market square ↑',{ly:172});exit(o,'woods',0,400,300,90,'← Woods',{anchor:'start',lx:10,ly:486});
+    exit(o,'mill',0,246,150,60,'← Dust mill and mountains',{anchor:'start',lx:10,ly:240});exit(o,'garden',380,540,140,60,'↓ Your garden',{ly:532});
   }
   function town(o,G,state,night){
     o.art.push(rect(0,0,W,H,night?C.nightSky:C.sky),rect(0,40,W,560,C.ground),rect(150,170,600,290,'#34363f','#565a66',{rx:6,'stroke-dasharray':'4 4'}));
     const short=id=>G.PLACES[id].name.replace(/’s house$/,'').replace(/’ home$/,'').replace('Carpenter’s workshop','Workshop').replace('Supplies seller','Supplies').replace('Empty storefront','Storefront');
     const b=(id,x,y,w,h,homeStyle)=>{o.art.push(houseAt(x,y,w,h,homeStyle?C.home:C.building,homeStyle?C.homeLine:C.woodLine));exit(o,id,x-8,y-h*0.5,w+16,h*1.5+4,short(id),{size:11,ly:y+h+15});};
     ['house1','house2','house3','house4'].forEach((id,i)=>b(id,56+i*150,80,96,56,true));
-    b('workshop',664,80,110,56);b('supplies',24,230,104,60);b('storefront',24,366,104,60);b('inn',300,236,120,74);b('tavern',480,236,120,74);b('eatery',772,230,104,60);
-    o.art.push(circle(772,396,16,'none',C.accent),line(772,380,772,412,C.accent,2),line(756,396,788,396,C.accent,2));b('mill',778,366,98,60);
+    b('workshop',664,80,110,56);b('supplies',24,196,104,56);b('storefront',24,388,104,54);o.art.push(poly('0,306 150,312 150,344 0,350',C.road));exit(o,'lane',0,300,150,56,'← Road home',{size:12,anchor:'start',lx:8,ly:296});b('inn',300,236,120,74);b('tavern',480,236,120,74);b('eatery',772,230,104,60);
     b('parents',24,500,104,56,true);['houseA','houseB','houseC','houseD'].forEach((id,i)=>b(id,176+i*140,500,96,56,true));
     for(const [x,y] of [[176,190],[236,190],[640,190],[700,190],[176,410],[640,410]])o.art.push(rect(x,y+14,44,22,C.wood,C.woodLine),poly(`${x-4},${y+14} ${x+48},${y+14} ${x+40},${y} ${x+4},${y}`,C.accent,C.woodLine));
     for(const [x,y] of [[292,196],[608,196],[330,384],[608,384]])o.art.push(lamp(x,y));
     o.art.push(line(256,440,256,392,C.woodLine,5),rect(240,370,32,24,C.wood,C.accent,{rx:2}),poly('236,370 256,356 276,370',C.roof,C.woodLine));
     o.art.push(rect(780,470,96,60,'#2b2f36',C.stoneLine,{'stroke-dasharray':'5 3',rx:4}));for(const x of [800,828,856])o.art.push(tag('path',{d:`M${x-5} 512 v-12 a5 5 0 0 1 10 0 v12 z`,fill:C.snow}));
     exit(o,'cemetery',774,464,108,72,'Cemetery',{size:11,ly:550});
-    hot(o,'panel:party-panel',232,352,48,92,'Mailbox',{size:12,ly:456});
+    hot(o,'mailbox',232,352,48,92,'Mailbox',{size:12,ly:456});
     people(o,G,state,'market',420,420,100);
-    o.art.push(poly('730,560 760,600 690,600 700,560',C.road));exit(o,'lane',688,556,86,44,'↓ Road home',{size:12,ly:550,lx:730});
+    o.art.push(poly('730,560 760,600 690,600 700,560',C.road));exit(o,'wilderness',688,556,86,44,'↓ South road',{size:12,ly:550,lx:730,aria:'South road to the wilderness'});
   }
   function woods(o,G,state,night){
     o.art.push(sky(night,150),rect(0,150,W,450,'#27302a'),poly('0,520 0,600 300,600 520,330 560,150 520,150 470,320 240,500',C.road,null,{opacity:.85}));
@@ -175,15 +180,18 @@
     o.art.push(sky(night,420),poly('0,420 150,150 330,420',C.mountain,C.mountainLine),poly('220,420 470,60 720,420',C.mountain,C.mountainLine),poly('600,420 760,200 900,400 900,420',C.mountain,C.mountainLine),poly('118,208 150,150 184,210 150,196',C.snow),poly('420,132 470,60 522,134 470,112',C.snow),rect(0,410,W,190,'#33353d'));
     o.art.push(path('M430 600 C470 520 380 470 450 400 C500 350 470 300 520 250',C.road,10,{'stroke-dasharray':'2 18'}),path('M560 250 C600 330 690 380 720 470 C740 530 800 560 900 580',C.water,8));
     for(const [x,y] of [[250,470],[610,520],[330,540],[160,520]])o.art.push(poly(`${x-22},${y+14} ${x-8},${y-10} ${x+14},${y-6} ${x+24},${y+14}`,C.stone,C.stoneLine));
-    o.art.push(rect(830,548,30,22,C.building,C.woodLine),circle(830,562,8,'none',C.accent));o.over.push(text(846,542,'The mill, below',{fill:C.muted,'font-size':11}));
+    o.art.push(rect(830,548,30,22,C.building,C.woodLine),circle(830,562,8,'none',C.accent));exit(o,'mill',770,520,130,70,'Dust mill, below →',{anchor:'end',lx:892,ly:514,size:12});
+    // The mine's opening is a cave (creator, after 0.9). It cannot be entered until mining is built.
+    o.art.push(tag('path',{d:'M560 400 v-34 a26 26 0 0 1 52 0 v34 z',fill:C.dark,stroke:C.snow,'stroke-width':2}));hot(o,'say:The cave leads into the diggings. There is nothing for you to do in the mine yet.',552,336,68,68,'Mine',{ly:330,size:12,aria:'The mine cave'});
     spot(o,G,'trail',400,300,150,110,'Mountain trail');exit(o,'woods',370,540,150,60,'↓ Woods',{ly:534});
   }
   function wilderness(o,G,state,night){
-    o.art.push(sky(night,200),rect(0,200,W,400,'#252a26'),poly('0,560 0,600 260,600 360,430 330,420',C.road,null,{opacity:.7}));
+    o.art.push(sky(night,200),rect(0,200,W,400,'#252a26'),poly('0,560 0,600 260,600 360,430 330,420',C.road,null,{opacity:.7}),poly('330,420 360,430 900,330 900,312',C.road,null,{opacity:.45}));
     for(const [x,y,rx,ry] of [[140,300,90,44],[330,260,70,36],[520,310,110,50],[740,270,100,46],[640,430,120,54],[840,460,80,50],[430,520,100,46],[200,440,70,36]])o.art.push(ellipse(x,y,rx,ry,'#2c3a30',C.treeLine),path(`M${x-rx*0.6} ${y} q${rx*0.2} -${ry} ${rx*0.5} -${ry*0.2} q${rx*0.3} -${ry*0.9} ${rx*0.6} 0`,C.treeLine,2));
     for(const [x,y,r] of [[60,230,30],[860,240,34],[450,220,26]])o.art.push(treeAt(x,y,r));
     if(state.bush){o.extra.push(ellipse(300,360,34,24,C.plant,C.treeLine));for(const [dx,dy] of [[-14,-6],[4,-12],[16,2],[-4,6]])o.extra.push(circle(300+dx,360+dy,3,C.accent));hot(o,'panel:activities',260,330,80,60,'The bush',{ly:406});}
-    spot(o,G,'venture',430,270,200,90,'Search the thickets');exit(o,'lane',0,540,240,60,'← Road to town',{anchor:'start',lx:10,ly:534});
+    spot(o,G,'venture',430,270,200,90,'Search the thickets');exit(o,'town',0,540,240,60,'← South road to town',{anchor:'start',lx:10,ly:534});
+    hot(o,'say:The road goes on through the wilderness to the larger settlement. It is too far to walk.',740,296,160,50,'To the larger settlement →',{exit:true,anchor:'end',lx:892,ly:290,size:12});
   }
   // Inside a business: the same room with one or two things that tell the places apart. The text in G.PLACES and the townspeople's lines decide what is drawn.
   function business(o,G,state,night,id){
@@ -192,7 +200,8 @@
     if(id==='inn'){o.art.push(counter(330,220),rect(360,150,160,90,C.wall,C.woodLine));for(let i=0;i<8;i++)o.art.push(circle(380+(i%4)*40,176+Math.floor(i/4)*34,4,C.accent),line(380+(i%4)*40,180+Math.floor(i/4)*34,380+(i%4)*40,194+Math.floor(i/4)*34,C.accent,2));for(let i=0;i<6;i++)o.art.push(rect(590+i*14,380-i*30,120-i*14,30,C.wood,C.woodLine));o.over.push(text(440,142,'Room keys',{fill:C.muted,'font-size':12}));}
     if(id==='tavern'){o.art.push(counter(300,280),rect(420,312,18,18,C.accent,C.woodLine),ellipse(640,300,34,44,C.wood,C.woodLine),ellipse(640,300,34,14,'none',C.woodLine),tableAt(500,512,280),rect(520,556,240,10,C.wood,C.woodLine));o.over.push(text(429,304,'Puzzle box',{fill:C.muted,'font-size':12}),text(640,502,'Tables',{fill:C.muted,'font-size':12}));hot(o,'panel:party-panel',494,486,292,100,'',{quiet:true,aria:'Tables: meals with company'});}
     if(id==='supplies'){o.art.push(counter(300,260),rect(300,130,260,10,C.wood,C.woodLine),rect(300,200,260,10,C.wood,C.woodLine));for(let i=0;i<6;i++)o.art.push(rect(312+i*42,100,24,30,C.stone,C.snow,{rx:5}),rect(312+i*42,170,24,30,C.stone,C.snow,{rx:5}));for(const x of [330,380])o.art.push(rect(x,302,22,28,C.stone,C.snow,{rx:5}));hot(o,'panel:shop-panel',296,96,268,250,'Seeds, Dust and pantry meals',{ly:86});}
-    if(id==='eatery'){o.art.push(rect(330,180,170,220,C.stone,C.stoneLine,{rx:4}),rect(360,270,110,130,C.dark,C.stoneLine),poly('390,400 410,350 424,378 440,344 452,400',C.fire),ellipse(415,318,30,20,'#22242b',C.snow),tableAt(440,500,130),tableAt(650,500,130),chairAt(396,478),chairAt(606,478));}
+    // The bakehouse (the place with the id `eatery`): a domed oven, a kneading trough and loaves on a shelf.
+    if(id==='eatery'){o.art.push(tag('path',{d:'M320 400 v-110 a100 100 0 0 1 200 0 v110 z',fill:C.stone,stroke:C.stoneLine,'stroke-width':2}),tag('path',{d:'M380 400 v-60 a40 40 0 0 1 80 0 v60 z',fill:C.dark,stroke:C.stoneLine}),poly('400,400 414,366 424,384 436,360 446,400',C.fire),rect(560,160,150,10,C.wood,C.woodLine));for(let i=0;i<4;i++)o.art.push(ellipse(580+i*36,152,15,9,'#c9a36b',C.woodLine));o.art.push(rect(420,500,200,40,C.wood,C.woodLine,{rx:3}),rect(430,540,10,30,C.wood,C.woodLine),rect(600,540,10,30,C.wood,C.woodLine),line(660,400,700,300,C.woodLine,5),ellipse(706,292,20,8,C.wood,C.woodLine));o.over.push(text(420,180,'Oven',{fill:C.muted,'font-size':12}),text(520,490,'Kneading trough',{fill:C.muted,'font-size':12}));}
     if(id==='workshop'){o.art.push(rect(300,330,300,14,C.wood,C.woodLine),rect(312,344,10,56,C.wood,C.woodLine),rect(578,344,10,56,C.wood,C.woodLine),path('M350 322 h80 l10 -18 h-90 z',C.snow,2),line(470,300,520,328,C.snow,5));for(let i=0;i<5;i++)o.art.push(rect(600+i*6,300-i*16,120,14,C.wood,C.woodLine));o.over.push(text(662,222,'Timber',{fill:C.muted,'font-size':12}));hot(o,'panel:activities',296,290,310,116,'Workbench',{ly:282});}
     people(o,G,state,id,130,490,90);
     exit(o,'town',740,190,70,210,'Market square →',{ly:182,lx:770});
@@ -208,13 +217,13 @@
     o.art.push(sky(night,220),rect(0,220,W,380,C.grass),path('M0 250 C160 270 220 330 330 360',C.water,22),ellipse(400,380,120,54,C.water,C.waterLight),path('M510 400 C640 440 760 500 900 520',C.water,30),houseAt(470,210,230,150),circle(470,330,62,'none',C.accent),circle(470,330,8,C.accent));
     for(let i=0;i<8;i++){const a=i*Math.PI/4;o.art.push(line(470,330,470+Math.cos(a)*62,330+Math.sin(a)*62,C.accent,3));}
     o.over.push(text(380,384,'Mill pond',{fill:C.waterLight,'font-size':12,'font-style':'italic'}));
-    people(o,G,state,'mill',240,530,100);exit(o,'town',0,540,170,60,'← Market square',{anchor:'start',lx:10,ly:534});
+    people(o,G,state,'mill',240,530,100);exit(o,'lane',760,440,140,110,'Road to town →',{anchor:'end',lx:892,ly:560});exit(o,'mountains',0,226,180,70,'← Mountains',{anchor:'start',lx:10,ly:222});
   }
   function cemetery(o,G,state,night){
     o.art.push(sky(night,230),rect(0,230,W,370,C.ground),rect(60,300,780,16,C.stone,C.stoneLine),rect(60,300,16,280,C.stone,C.stoneLine),rect(824,300,16,200,C.stone,C.stoneLine),treeAt(760,220,44));
     for(const [x,y] of [[180,400],[300,400],[420,400],[540,400],[660,400],[240,500],[360,500],[480,500],[600,500]])o.art.push(tag('path',{d:`M${x-18} ${y+30} v-34 a18 18 0 0 1 36 0 v34 z`,fill:C.stone,stroke:C.snow}));
     for(const [x,y] of [[130,290],[420,288]])o.art.push(path(`M${x-10} ${y-4} l10 6 l10 -6`,C.dark,4),circle(x,y+2,4,C.dark));
-    people(o,G,state,'cemetery',150,566,90);exit(o,'town',760,510,140,90,'Market square →',{anchor:'end',lx:892,ly:504});
+    hot(o,'pet:crows',100,268,350,40,'',{quiet:true,aria:'The crows'});people(o,G,state,'cemetery',150,566,90);exit(o,'town',760,510,140,90,'Market square →',{anchor:'end',lx:892,ly:504});
   }
   const INSIDE=['inn','tavern','supplies','eatery','workshop'];
   // Which scene a save is looking at, and the picture file that scene uses.

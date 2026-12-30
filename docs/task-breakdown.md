@@ -145,6 +145,15 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | T-89 | Hot springs reachable, bathing there and at home | S | T-54, R-05 | Both places offer a bath; no new meter |
 | T-90 | Soap, tooth powder and bath herbs as herbalist goods | S | R-05, T-81, creator's say | One can be made and sold |
 
+### H2. From the testing notes on 0.9 (creator, Entries 3 and 4)
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-99 | Sell held items to Dell: clicking him offers what the player carries; he mails a receipt with the gold the next day (creator, Entry 4) | M | T-59, T-61 | An item sold today is gone today and its coins arrive with a receipt in the mail tomorrow; every item has a price |
+| T-100 | More dynamic forest options: each woodland activity does something, and what is on offer changes (creator, Entry 3: "currently most of them don't actually do anything") | M | Creator's say on what each should do | No woodland activity only prints a line |
+
+Also from these notes: fishing (T-67) must use the day's `fishRising` roll that Observe the stream reports; the mine (T-69) opens from the cave on the mountain scene; the larger settlement lies down the south road through the wilderness and is not a place yet; unnamed potions UP1 to UP11 need names, effects and buyers; the bakehouse (id `eatery`) sells and bakes nothing until cooking (T-70 to T-72).
+
 ### I. Later, not sized
 
 Laws and town politics (creator notes after 0.9, section 7; a reach goal: laws that modify gameplay, a vote on the last day of every season in a town hall, running for office); fishing minigame; cut styles in cooking; potion levels (roadmap item 4); schedules (roadmap item 11); hunting calm animals (Q-08); magical creatures (D-96); owning animals at the cottage; clothes and a weaver; chapel and headman (Q-02); grain milling detail (Q-09).
@@ -153,7 +162,7 @@ Laws and town politics (creator notes after 0.9, section 7; a reach goal: laws t
 
 | Milestone | Tasks | Why here |
 |---|---|---|
-| 0.9 Scenes | T-53 to T-57 | Fishing, cooking, combat and the cottage all open as a picture with things to click. Building that once comes first |
+| 0.9 Scenes | T-53 to T-57 (built; 0.9.1 acted on the creator's testing notes) | Fishing, cooking, combat and the cottage all open as a picture with things to click. Building that once comes first |
 | 0.10 Items and prices | T-59 to T-63, R-02 | Every later system adds items. Likes need food, and food needs items |
 | 0.11 Fishing and flowers | T-67, T-68, R-07, R-09 | The two smallest new sources of food and gifts |
 | 0.12 Cooking | T-70 to T-72, R-03 | Turns ingredients into dishes |

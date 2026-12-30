@@ -229,3 +229,31 @@ more notes from testing:
 ## Assistant's notes
 
 Nothing in this part is Kristina's wording. What was built from Entries 2 and 3, the readings made and the stand-ins chosen are recorded in `docs/game-design.md` section 25 (0.9.1), which points back to these entries.
+
+---
+
+# Entry 4: 2026-12-30, 02:47 UTC
+
+Kristina wrote this in the project chat. She called it her last notes for this build. Every sentence of the message is below, and each appears once.
+
+## Kristina's words
+
+### 1. The mailbox and talking
+
+last notes for this build:
+
+- clicking the mailbox should open the party prompt, remove this from the text at the bottom.
+- Same with talk with a neighbor, if they have an icon we shouldn't have the text at the bottom.
+
+### 2. Selling to Dell
+
+- clicking dell should allow you to sell your held items.
+- He mails you a receipt with your gold the next day.
+
+### 3. The eatery
+
+- Since we can eat in the inn, let's change the eatery to something else that hasn't been implemented yet
+
+## Assistant's notes
+
+Nothing in this part is Kristina's wording. What was built from this entry, the readings made and the stand-ins chosen are recorded in `docs/game-design.md` section 25 (0.9.1). Section 2 describes something not yet in the game, so it was placed in `docs/task-breakdown.md` as T-99 and not built.

@@ -1,6 +1,6 @@
-# The Dimming — Scenes and cottage rooms prototype 0.9
+# The Dimming — Testing notes prototype 0.9.1
 
-A text-first, single-player cozy fantasy life simulation. This build draws every place as a scene with things to click and ways out, splits the cottage into rooms, and adds Health beside Energy.
+A text-first, single-player cozy fantasy life simulation. This build acts on the creator's testing notes on 0.9: the cottage gets messy, the order box, drying rack, mortar, bed and mailbox open as pop ups, each potion has one recipe, and the ways out follow the map.
 
 ## Play on your Mac
 
@@ -140,10 +140,19 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
 
+## 0.9.1 — Testing notes on 0.9
+
+- **Mess:** drying, grinding and brewing leave scraps, and rain brings in dirt. A messy cottage costs Energy on waking and lowers what guests think of a meal at home. The broom clears it.
+- **Pop ups:** click the order box to read and accept orders; accepted orders hang on the hearth, three at most, and are filled or declined there. Click the drying rack or the mortar to see what you carry as coloured shapes, with what fits highlighted. Click the mailbox in the market square to send invitations.
+- **Bed:** the bed ends the day at any time and asks first if tasks remain.
+- **Potions:** each potion has one recipe. Every other pair of prepared ingredients makes an unnamed potion, UP1 to UP11. Fresh ingredients fail in a brew.
+- **Ways out:** the Dust mill is on its own road between the road to town and the mountains. The south road leaves the market square for the wilderness. The mountains show the mine's cave. Clicking the words of a way out travels too.
+- **Small things:** the cat, hens and crows can be petted; observing the stream tells you about the fish; the eatery is now the bakehouse; people are talked with by clicking them.
+
 ## 0.9 — Scenes, exits and cottage rooms
 
 - **Scenes:** every place is drawn as a simple diagram in the town map's style, above the activities. Things in the drawing can be clicked: the broom tidies, the washstand washes, the bed sleeps, the rocking chair begins the night, a person talks, a garden space plants or harvests. Other things (hearth, drying rack, order box, mailbox, shop shelves) jump to their panel below. Everything that could be done before can still be done from the lists under the scene.
-- **Ways out:** the cottage leads to the garden. The garden leads to the cottage, Asher and Fran's farm and the road to town. The road leads to the woods, the market square and the south road to the wilderness. The woods lead to the mountains. Every building opens off the market square.
+- **Ways out:** the cottage leads to the garden. The garden leads to the cottage, Asher and Fran's farm and the road to town. The road leads to the woods, the market square and the south road to the wilderness. The woods lead to the mountains. Every building opens off the market square. (Changed in 0.9.1, above.)
 - **Map:** the map still travels, to places you have already been. A new game knows the cottage, the garden and your parents' home; walk to a place once to add it.
 - **Cottage rooms:** main room (hearth and kettle, table and chairs, rocking chair, broom, order box, door to the garden), workroom (drying rack, mortar, recipe book) and sleeping corner (bed, washstand). Each room shows only what is in it. The big table, extra chairs and hanging herbs appear when the save has them.
 - **Health:** the status bar shows Energy and Health as two bars. Nothing lowers Health yet.

@@ -30,7 +30,7 @@ File names are the scene's name in `src/scenes.js`, then `-day` or `-night`. Exa
 | Woodland path | `woods-day.png` | `woods-day-base.png` |
 | Mountains | `mountains-day.png` | `mountains-day-base.png` |
 | Wilderness | `wilderness-day.png` | `wilderness-day-base.png` |
-| Inn, tavern, supplies shop, eatery, workshop (inside) | `inn-day.png`, `tavern-day.png`, `supplies-day.png`, `eatery-day.png`, `workshop-day.png` | the same names with `-base` |
+| Inn, tavern, supplies shop, bakehouse, workshop (inside) | `inn-day.png`, `tavern-day.png`, `supplies-day.png`, `eatery-day.png`, `workshop-day.png` | the same names with `-base` |
 | Dust mill, cemetery, empty storefront | `mill-day.png`, `cemetery-day.png`, `storefront-day.png` | the same names with `-base` |
 | The eight houses and the parents' home | `house-day.png` (one picture shared) | `house-day-base.png` |
 
@@ -81,7 +81,7 @@ Matches: `ROOMS.sleep` (bed, washstand), `ACTIVITIES.wash` ("Wash and brush your
 ### Garden, day. File: `garden-day.png`
 
 ```text
-Scene: a kitchen garden behind a small thatched cottage, seen from the far end looking back toward the cottage's back door. Six rectangular wooden-edged garden beds of bare dark soil, laid out in two rows of three with paths between them. Each bed is clearly divided into four equal planting spaces by thin lines of twine. Nothing is growing in the beds. A small unlit lantern on a post stands beside the path that leads to the cottage door, and a lidded wooden tub stands against the cottage wall. On the left, a wooden gate in a wattle fence opens toward a neighbouring farm. On the right, a second gate opens onto a lane. The sky above is a muted violet.
+Scene: a kitchen garden behind a small thatched cottage, seen from the far end looking back toward the cottage's back door. Six rectangular wooden-edged garden beds of bare dark soil, laid out in two rows of three with bare earth between them. Each bed is clearly divided into four equal planting spaces by thin lines of twine. Nothing is growing in the beds. A small unlit lantern on a post stands near the cottage door, and a lidded wooden tub stands against the cottage wall. On the left, a wooden gate in a wattle fence opens toward a neighbouring farm. On the right, a second gate opens onto a lane. There is no path across the garden. The sky above is a muted violet.
 ```
 
 Matches: `LOCATIONS.garden` ("The garden beds lie beneath a muted violet sky"; "A small lantern marks the path back to the cottage"), `GARDEN` (6 beds, 4 spaces each), `PLACES.gardenPlot` ("Six beds behind the cottage"). The beds are empty because the game draws the plants. The tub is the garden's Dust reserve (`GARDEN.dustDays`). There is no greenhouse because it is bought later. The gates are the exits the creator listed: cottage, neighbours, road to town.
@@ -89,7 +89,7 @@ Matches: `LOCATIONS.garden` ("The garden beds lie beneath a muted violet sky"; "
 ### Market square, day. File: `town-day.png`
 
 ```text
-Scene: the market square of a small medieval village. In the centre stand two larger timber-framed buildings side by side: an inn with a blank painted wooden sign hanging over its door, and a tavern with a wide doorway. Around them are a few simple wooden market stalls with cloth awnings, some holding baskets of vegetables and bread. To one side stands a wooden post with a small roofed box on it for letters. A few oil lamps on brackets are lit even though it is day. Thatched houses and workshops with open doorways line the edges of the square, and packed-earth lanes lead out of it in several directions. The sky is a muted violet-grey.
+Scene: the market square of a small medieval village. In the centre stand two larger timber-framed buildings side by side: an inn with a blank painted wooden sign hanging over its door, and a tavern with a wide doorway. Around them are a few simple wooden market stalls with cloth awnings, some holding baskets of vegetables and bread. To one side stands a wooden post with a small roofed box on it for letters. A few oil lamps on brackets are lit even though it is day. Thatched houses and workshops with open doorways line the edges of the square, a packed-earth lane leaves the square on the left toward home, and a wider road leaves at the bottom toward the south. The sky is a muted violet-grey.
 ```
 
 Matches: `PLACES.market` ("Stalls around the inn and tavern, where food sellers and traders set up. The town mailbox stands here"), `LOCATIONS.town.day` ("A few lamps burn even in the day"), the inn's sign in Hale's and Maren's lines. The sign is blank because pictures must carry no writing.
@@ -131,7 +131,7 @@ Matches: `LOCATIONS.woods.day` ("Tall trees rise above the path. Their leaves ar
 ### Mountains. File: `mountains-day.png`
 
 ```text
-Scene: a mountain trail that has just climbed out of the trees onto bare grey rock. A thin stream comes down from higher up. Far below, the stream runs past a small mill with a water wheel and on toward a village. Loose stones on the trail.
+Scene: a mountain trail that has just climbed out of the trees onto bare grey rock. A thin stream comes down from higher up. In the rock face beside the trail is the dark mouth of a cave, shored with two timbers: the way into a mine. Far below, the stream runs past a small mill with a water wheel and on toward a village. Loose stones on the trail.
 ```
 
 Matches: `LOCATIONS.mountains` and `ACTIVITIES.trail` ("look down on the stream and the mill").
@@ -139,18 +139,18 @@ Matches: `LOCATIONS.mountains` and `ACTIVITIES.trail` ("look down on the stream 
 ### Wilderness. File: `wilderness-day.png`
 
 ```text
-Scene: the end of a rough cart road where it fades into wild country. Dense thickets and brambles close in on both sides. Nothing is tended: no fences, no fields, no buildings. Rough ground rising in the distance.
+Scene: a rough cart road running through wild country and on into the distance. Dense thickets and brambles close in on both sides. Nothing is tended: no fences, no fields, no buildings. Rough ground rising in the distance.
 ```
 
-Matches: `LOCATIONS.wilderness.day` ("The road gives out and the country turns rough. Thickets close in and nothing here has been tended").
+Matches: `LOCATIONS.wilderness.day` ("The road grows faint and the country turns rough. Thickets close in and nothing here has been tended"); the road goes on because it leads to the larger settlement (creator, notes after 0.9, Entry 3).
 
 ### Dust mill. File: `mill-day.png`
 
 ```text
-Scene: a small timber and stone water mill on a mountain stream, with a wooden water wheel turning. Wooden channels divert part of the stream into a wide, perfectly still pond beside the mill. A pale, very fine silvery sediment lies on the bottom of the still pond. A plank door into the mill.
+Scene: a small timber and stone water mill on a mountain stream, with a wooden water wheel turning, part way up a valley between a village below and mountains above. A cart track passes its door. Wooden channels divert part of the stream into a wide, perfectly still pond beside the mill. A pale, very fine silvery sediment lies on the bottom of the still pond. A plank door into the mill.
 ```
 
-Matches: `PLACES.mill` ("A family-run mill on the stream. Fine Dust settles in its still pond"); design document D-39 (diversions and filters); Garrick's line (the mill wheel).
+Matches: `PLACES.mill` ("A family-run mill on the stream, between the town and the mountains. Fine Dust settles in its still pond"); design document D-39 (diversions and filters); Garrick's line (the mill wheel).
 
 ### Tavern, inside. File: `tavern-day.png`
 
@@ -211,10 +211,10 @@ Matches: `PLACES.house1` to `houseD` ("A family home").
 ### Road to town. File: `lane-day.png`
 
 ```text
-Scene: a packed-earth lane between hedges, leading from a garden gate in the foreground straight ahead to the thatched roofs of a village market square in the distance. A footpath turns off to the left toward a wood of tall trees. A rougher cart road turns off to the right. A wooden signpost with two blank arms stands at the turning, and one lit lamp on a post.
+Scene: a packed-earth lane between hedges, leading from a garden gate in the foreground straight ahead to the thatched roofs of a village market square in the distance. A footpath turns off to the left toward a wood of tall trees. Further on, a cart track turns off to the upper left toward a mill and the mountains behind it. A wooden signpost with two blank arms stands at the turning, and one lit lamp on a post.
 ```
 
-Matches: `LOCATIONS.lane.day` ("The lane runs from your garden gate toward the market square. A path turns off toward the woods, and the south road leaves the other way"); `EXITS.lane` (garden, woods, market square, wilderness). The signpost arms are blank because pictures carry no writing.
+Matches: `LOCATIONS.lane.day` ("The lane runs from your garden gate toward the market square. A path turns off toward the woods, and a road climbs toward the Dust mill and the mountains"); `EXITS.lane` (garden, woods, market square, Dust mill). The signpost arms are blank because pictures carry no writing.
 
 ### Inn, inside. File: `inn-day.png`
 
@@ -224,13 +224,13 @@ Scene: the front room of a small village inn. A wooden counter. On the wall behi
 
 Matches: `PLACES.inn` ("Rooms for travelers passing through"). The key board and stairs are the builder's way of showing rooms; nothing in the build names them.
 
-### Eatery, inside. File: `eatery-day.png`
+### Bakehouse, inside. File: `eatery-day.png`
 
 ```text
-Scene: the inside of a small village eating house. A stone hearth with a cooking pot over a low fire on the back wall. Two small wooden tables, each with a chair. One shuttered window and a plank door to the square.
+Scene: the inside of a small village bakehouse. A large domed stone bread oven with a low fire in its mouth on the back wall. A long wooden kneading trough on legs in the middle of the floor. A shelf of round loaves, and a long-handled wooden peel leaning on the wall. One shuttered window and a plank door to the square.
 ```
 
-Matches: `PLACES.eatery` ("A small place to eat"); Nell is the cook and her lines mention soup.
+Matches: `PLACES.eatery` ("The town's shared oven"); Nell is the baker. The file keeps the name `eatery` because the place keeps that id.
 
 ### Parents' home and empty storefront
 
