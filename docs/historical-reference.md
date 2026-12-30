@@ -185,6 +185,41 @@ Asked by the creator on 2026-12-30 (`docs/creator-notes/notes-after-0.9.md`, sec
 
 What this means for the game: a helpful house spirit fits the period. The name "brownie" does not, and "portune" is the name an English writer of the time used (Q-17). The offering by the hearth, the work done only at night and the rules that drive the spirit away are real folklore that a secret could be built from.
 
+## 12. Medicinal herbs and their lore (0.10)
+
+Added for the creator's request of 2026-12-30 (`docs/creator-notes/notes-after-0.9.1.md`, Entry 2, section 3): seeds for alchemy and potions drawn from the lore of the period and its medicine.
+
+**Checked** unless the source column says Unchecked. The uses are what the medieval books claim, and are recorded as lore. The seasons and growing days are **Unchecked**: they come from the assistant's general gardening knowledge. Game days are the real days from sowing to a first harvest divided by ten, which keeps the herbs in the same range as silverleaf (3) and emberroot (4) scaled for slower plants.
+
+| Herb | Grows in | Game days | Harvest | Used for | Source |
+|---|---|---|---|---|---|
+| Sage | Spring to autumn | 8 | Leaves, regrows | A tonic for general health; toothache; a seasoning | Freeman, from Banckes's Herbal, the Forme of Cury and the Goodman of Paris |
+| Rue | Summer, autumn | 8 | Leaves, regrows | "The antidote of poisons"; against disease, insects and witches; headache and snakebite | Walafrid Strabo's Hortulus; Freeman, from Pseudo-Apuleius and Banckes |
+| Wormwood | Summer, autumn | 9 | Leaves, regrows | Worms; the eyes; the heart | Freeman, from Banckes |
+| Hyssop | Summer, autumn | 8 | Leaves, regrows | The mouth; worms; a bitter flavouring | Freeman, from Banckes and a 15th-century manuscript |
+| Fennel | Summer, autumn | 9 | Seed heads | The stomach, dropsy, the eyes; one of the nine herbs | Freeman; Nine Herbs Charm |
+| Mint | Spring to autumn | 6 | Leaves, regrows | Toothache, vomiting; sweet breath; strewn on floors | Freeman, from Banckes |
+| Betony | Summer | 9 | Leaves, regrows | The head, earache, toothache, cough; fearfulness; one of the nine herbs | Freeman, from Banckes and the Grete Herball; Nine Herbs Charm |
+| Chamomile | Spring, summer | 6 | Flowers, regrows | Headache, the liver, the stone; washing water and baths; one of the nine herbs | Freeman, from Banckes, the Grete Herball and John Russell; Nine Herbs Charm |
+| Mugwort | Summer, autumn | 8 | Leaves, regrows | Named first of the nine herbs in a charm against venom | Nine Herbs Charm (10th century, Lacnunga) |
+| Yarrow | Summer | 8 | Flower heads, regrows | Stops bleeding; headache, heartburn | Freeman, from Banckes |
+| Comfrey | Spring to autumn | 7 | Root | Broken bones, sprains, wounds | Unchecked |
+| Poppy | Summer | 9 | Seed heads | Sleep, fever, pain; an ingredient of dwale | Freeman, from Banckes, the Grete Herball and Crescentius; Carter 1999 for dwale |
+| Henbane | Summer | 9 | Leaves | Pain and sleep; poisonous; an ingredient of dwale | Carter 1999 for dwale; the rest Unchecked |
+| Valerian | Spring to autumn | 12 | Root | Calm and sleep | Unchecked |
+| Vervain | Summer, autumn | 8 | Leaves, regrows | The stomach, liver, lungs, bites; good luck and cheer at table | Freeman |
+| St John's wort | Summer | 9 | Flowers | Wounds; hung up at midsummer against evil spirits | Unchecked |
+
+Also checked:
+
+- The Nine Herbs Charm is a 10th-century Old English charm in the Lacnunga (British Library, Harley MS 585). Its herbs are mugwort, plantain, lamb's cress, betony, chamomile, nettle, crab-apple, chervil and fennel. Plantain, nettle, lamb's cress and chervil are wild or kitchen plants and are candidates for foraging (T-100).
+- Dwale was a sleeping draught given before surgery, found in English manuscripts of about the 12th to 15th centuries: boar's or sow's gall, hemlock juice, wild neep (bryony), lettuce, opium, henbane and vinegar, in wine. The patient was woken by washing the temples and cheeks with vinegar and salt.
+- Mandrake was used as an anaesthetic and in love potions (Freeman, from Dioscorides and the Grete Herball, which doubts the stories about its shape). It is a Mediterranean plant, so in the game it comes only from Dell.
+- Lavender guarded clothes from insects, was linked to chastity and was used for headache (Freeman, from the Hortus Sanitatis). It is left for the flowers pass (T-68), since the creator's love potion notes name it.
+- Bread was sold as farthing loaves whose weight, not price, changed with the price of grain (Assize of Bread and Ale).
+
+**Unchecked:** frankincense and myrrh as imported resins for incense and salves; ginger, cinnamon, saffron, sugar, almonds and raisins as imports (their price ranges are checked in section 3: spices 1s to 3s a pound, saffron 12s to 15s a pound, dried fruit and nuts 1d to 4d a pound).
+
 ## Sources
 
 - UC Davis, List of prices of medieval items: https://medieval.ucdavis.edu/120D/Money.html
@@ -200,4 +235,9 @@ What this means for the game: a helpful house spirit fits the period. The name "
 - Wikipedia, Portunes: https://en.wikipedia.org/wiki/Portunes
 - J. E. Thorold Rogers, Six Centuries of Work and Wages, chapter 8, The Famine and the Plague (wheat prices; what did and did not change in price after 1349): https://medieval.pubpub.org/pub/6cent-chap8/release/1
 - K. A. Allsop and J. B. Miller, Honey revisited: a reappraisal of honey in pre-industrial diets, British Journal of Nutrition 75 (1996), 513-520 (honey, butter and sugar prices around 1350, from Rogers 1866): https://www.naturaleater.com/science-articles/158-Reappraisal-honey-intake-pre-industrial-diets.pdf
+- Margaret B. Freeman, Herbs for the Mediaeval Household, for Cooking, Healing and Divers Uses, Metropolitan Museum of Art, 1943: https://resources.metmuseum.org/resources/metpublications/pdf/Herbs_for_the_Mediaeval_Household_for_Cooking_Healing_and_Divers_Uses.pdf
+- Wikipedia, Nine Herbs Charm: https://en.wikipedia.org/wiki/Nine_Herbs_Charm
+- Wikipedia, Walafrid Strabo (the Hortulus; rue as "the antidote of poisons"): https://en.wikipedia.org/wiki/Walafrid_Strabo
+- A. J. Carter, Dwale: an anaesthetic from old England, BMJ 319 (1999), 1623-1626: https://pmc.ncbi.nlm.nih.gov/articles/PMC1127089
+- Wikipedia, Assize of Bread and Ale: https://en.wikipedia.org/wiki/Assize_of_Bread_and_Ale
 - Goucher College, 14th-century price list (compiled from Dyer, Myers and Jusserand; agrees with the UC Davis list on eggs, cheese, fowl, pigs, ale and spices): http://faculty.goucher.edu/eng211/c14_price_list.htm

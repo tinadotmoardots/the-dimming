@@ -143,7 +143,8 @@ Schema 9 saves load as schema 10 with nothing lost. A love letter already receiv
 ## 0.10 — Item records, prices and selling
 
 - **Items:** every item has a type, a listed price, a shape and a colour. The inventory list shows the shape beside each name; hover over a row for its type and price.
-- **Food goods:** Petra sells salt, flour and dried peas. Asher and Fran's farm sells eggs, milk, butter, cheese, honey, bacon and chicken. Ansel's stall in the market square sells vegetables, Dell's stall sells pepper, and Bram sells ale. Some goods are sold only in their seasons. Food can be carried, given as a gift at a meal and sold. It cannot be cooked or eaten yet.
+- **Goods:** Petra sells salt, flour and dried peas. Asher and Fran's farm sells eggs, milk, butter, cheese, honey, bacon, chicken and vegetables. Ansel's stall in the market square sells vegetables and pasties, Nell sells bread at the bakehouse, and Bram sells ale. Dell's stall sells what cannot be got in town: spices, sugar, almonds, raisins, mandrake root, frankincense and myrrh. Some goods are sold only in their seasons. These can be carried, given as a gift at a meal and sold. They cannot be cooked, eaten or brewed yet.
+- **Medicinal herbs:** Petra sells seed for sixteen herbs from medieval herbals, such as sage, rue, betony, chamomile, poppy and vervain. Each grows in its own seasons under the garden rules. Hover over a harvested herb in the inventory to read what it was used for. The garden shows only the seeds you are carrying.
 - **Selling to Dell:** click Dell in the market square. Highlighted items are ones he will buy; click one to sell it, or switch to selling all of a kind. He pays half the listed price. The coins and his receipt arrive the next morning, and the receipt can be read at the order box.
 - **The farm:** a milk cow, pigs and bee skeps have joined the hens. The cow and the pigs can be petted.
 - **Save:** schema 12 saves load as schema 13 with nothing lost.

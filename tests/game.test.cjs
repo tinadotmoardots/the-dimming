@@ -263,11 +263,31 @@ test('0.10: one price for each item, used by orders, shops and the unnamed potio
   // Drying and grinding never make a thing worth less.
   for(const p of Object.values(G.PROCESSES))for(const [from,to] of Object.entries(p.outputs))assert.ok(G.ITEMS[to].value>G.ITEMS[from].value,to);
 });
-test('0.10: every food good is stocked in one place, by someone who is there, and farm goods come from the farm’s animals',()=>{
-  const stocked=Object.values(G.STOCK).flat().map(g=>g.item);assert.deepEqual([...stocked].sort(),[...G.GOODS_13].sort());
-  for(const [place,goods] of Object.entries(G.STOCK))for(const g of goods){assert.ok(G.peopleAt(G.placeOf(place)).includes(g.seller),g.item);assert.equal(G.ITEMS[g.item].type,'food');assert.ok(G.ITEMS[g.item].source.includes(place==='town'?'market':place),g.item);assert.ok(g.seasons===null||g.seasons.length>0&&g.seasons.every(x=>['Spring','Summer','Autumn','Winter'].includes(x)),g.item);assert.deepEqual(G.stockOf(g.item),{...g,place});}
-  const given=Object.values(G.LIVESTOCK).flatMap(a=>a.gives);assert.deepEqual([...given].sort(),G.STOCK.farm.map(g=>g.item).sort());assert.equal(G.stockOf('calmingTea'),null);assert.deepEqual(G.stockAt('woods'),[]);
+test('0.10: every good is stocked by someone who is there, in a place that suits it, and farm goods come from the farm’s animals or its kitchen garden',()=>{
+  const stocked=new Set(Object.values(G.STOCK).flat().map(g=>g.item));
+  for(const [place,goods] of Object.entries(G.STOCK)){assert.equal(new Set(goods.map(g=>g.item)).size,goods.length,place);for(const g of goods){assert.ok(G.peopleAt(G.placeOf(place)).includes(g.seller),g.item);assert.ok(G.ITEMS[g.item].value>0,g.item);
+    assert.ok(G.ITEMS[g.item].source.includes(g.seller==='dell'?'dell':place==='town'?'market':place==='eatery'?'bakehouse':place),g.item);assert.ok(g.seasons===null||g.seasons.length>0&&g.seasons.every(x=>['Spring','Summer','Autumn','Winter'].includes(x)),g.item);assert.deepEqual(G.stockOf(g.item,place),{...g,place});}}
+  // Every food and every seed can be bought somewhere; what is grown or made cannot.
+  for(const [id,it] of Object.entries(G.ITEMS)){const buyable=stocked.has(id)||id in G.SHOP;if(it.type==='food'||it.type==='seed')assert.ok(buyable,id);if(it.source.some(x=>['garden','forage','wilderness','dry','grind','brew'].includes(x)))assert.equal(stocked.has(id),false,id);}
+  const given=Object.values(G.LIVESTOCK).flatMap(a=>a.gives);for(const g of G.STOCK.farm)assert.ok(given.includes(g.item)||G.ITEMS[g.item].tags.includes('vegetable'),g.item);for(const id of given)assert.ok(G.STOCK.farm.some(g=>g.item===id),id);
+  // Creator (2026-12-30): the farm sells vegetables in season too, Dell sells what cannot be got in town, and each place sells what suits the building.
+  for(const g of G.STOCK.town.filter(x=>x.seller==='ansel'&&G.ITEMS[x.item].tags.includes('vegetable')))assert.deepEqual(G.STOCK.farm.find(x=>x.item===g.item).seasons,g.seasons,g.item);
+  const dells=G.STOCK.town.filter(g=>g.seller==='dell').map(g=>g.item);assert.ok(dells.length>=8);for(const id of dells){assert.ok(G.ITEMS[id].tags.includes('import'),id);assert.equal(Object.values(G.STOCK).flat().filter(g=>g.item===id).length,1,id);}
+  for(const [id,it] of Object.entries(G.ITEMS))assert.equal(it.tags.includes('import'),dells.includes(id),id);
+  assert.deepEqual(G.STOCK.eatery.map(g=>g.item),['bread']);assert.ok(G.STOCK.supplies.every(g=>G.ITEMS[g.item].type==='seed'||['salt','flour','peas'].includes(g.item)));
+  assert.equal(G.stockOf('calmingTea'),null);assert.deepEqual(G.stockAt('woods'),[]);assert.equal(G.stockOf('onion','farm').seller,'fran');assert.equal(G.stockOf('onion','town').seller,'ansel');
   for(const animal of ['cow','pigs'])assert.equal(G.PETS[animal].place,'farm');assert.ok(G.PEOPLE.asher.lines.some(l=>/cow/.test(l)&&/bees/.test(l)));assert.ok(G.PEOPLE.fran.lines.some(l=>/pigs/.test(l)));
+});
+test('0.10: medicinal herbs are bought as seed from Petra, grown in season and harvested, and none of them brews yet',()=>{
+  const herbs=Object.entries(G.PLANTS).filter(([id])=>!['silverleaf','emberroot'].includes(id));assert.equal(herbs.length,16);
+  for(const [id,p] of herbs){const seed=G.ITEMS[p.seed],crop=G.ITEMS[p.harvest.item];assert.equal(seed.type,'seed',id);assert.equal(G.stockOf(p.seed).seller,'petra',id);assert.ok(crop.tags.includes('medicinal')&&crop.source.includes('garden'),id);assert.ok(typeof crop.lore==='string'&&crop.lore.length>10,id);
+    assert.ok(p.days>=6&&p.days<=12&&p.seasons.length>=1,id);assert.equal(p.harvest.item in G.INGREDIENTS,false,id);assert.equal(crop.tags.includes('dryable'),false,id);assert.ok(G.GOODS_13.includes(p.seed)&&G.GOODS_13.includes(p.harvest.item),id);}
+  let s=go({...G.initialState(),money:5},'supplies');s=run(s,{type:'buy',item:'sageSeed'});s=run(s,{type:'buy',item:'betonySeed'});assert.equal(s.money,0);assert.match(s.log[0].text,/betony seeds from Petra for 3 coins/);
+  s=go(s,'garden');s=plant(s,0,'sage');reject(s,{type:'plant',plot:1,plant:'betony'});reject(s,{type:'plant',plot:1,plant:'rue'});assert.equal(s.inventory.sageSeed,0);
+  s={...s,garden:{...s.garden,plots:s.garden.plots.map((x,i)=>i===0?{...x,progress:G.PLANTS.sage.days}:x)}};assert.ok(G.validState(s));s=run(s,{type:'harvest',plot:0});assert.equal(s.inventory.sage,2);assert.equal(s.garden.plots[0].progress,G.PLANTS.sage.days-3);
+  reject(go(give(s,{driedWildHerb:1}),'home'),{type:'brew',ingredients:['sage','driedWildHerb']});reject(go(s,'home'),{type:'process',process:'dry',item:'sage'});
+  s=go(give(s,{mandrake:0}),'town');s=run({...s,money:48},{type:'buy',item:'mandrake'});assert.equal(s.inventory.mandrake,1);s=run(s,{type:'sell',item:'sage',quantity:2});assert.equal(s.sales[0].coins,1);
+  let b=go({...G.initialState(),money:3},'eatery');b=run(b,{type:'buy',item:'bread'});assert.match(b.log[0].text,/bread \(loaf\) from Nell for 1 coin/);b=run(go(b,'farm'),{type:'buy',item:'leek'});assert.match(b.log[0].text,/from Fran/);
 });
 test('0.10: goods are bought only at their own place, in season and with the coins for them',()=>{
   let s={...G.initialState(),money:10};reject(s,{type:'buy',item:'eggs'});reject(go(s,'supplies'),{type:'buy',item:'eggs'});

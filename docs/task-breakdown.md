@@ -31,8 +31,8 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-18 | What does Dell pay for what he buys? (0.10) | Half the listed price, rounded up. Built as a stand-in | T-99 |
 | Q-19 | Do Dell's coins arrive at the cottage on waking, or are they collected from the mailbox in the market square? (0.10) | At the cottage on waking; the receipt is read at the order box. Built as a stand-in | T-99 |
 | Q-20 | Does Dell buy everything with a price, including raw herbs, seeds and Dust? (0.10) | Yes. Built as a stand-in | T-99 |
-| Q-21 | Should shops sell tools that do nothing yet (pots, hooks, flower seeds)? (0.10) | No; each arrives with the system that uses it | T-62 |
-| Q-22 | Who sells which food, and in which seasons? (0.10; the list is in `docs/items-and-economy.md` section 7) | As built | T-62, T-63 |
+| Q-21 | Should shops sell tools that do nothing yet (pots, hooks, flower seeds)? (0.10) | No; each arrives with the system that uses it. Answered 2026-12-30: "It's fine to buy and sell items without any usage" (`docs/creator-notes/notes-after-0.9.1.md`, Entry 2) | T-62 |
+| Q-22 | Who sells which food, and in which seasons? (0.10; the list is in `docs/items-and-economy.md` section 7) | As built. Answered in part 2026-12-30: the farm sells vegetables in season too, Dell sells what cannot be got in town, and each place sells what makes sense for the building (Entry 2) | T-62, T-63 |
 | Q-23 | Should storage and the basket limit (T-60) be their own patch? (0.10) | Yes, after 0.10 | T-60 |
 | Q-17 | The word "brownie" is first found about 200 years after the game's period; the medieval English name is "portune". Keep "brownie"? Which chores do they do? | Keep "brownie"; chores are proposed when the secret is designed | T-98 |
 
@@ -83,7 +83,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | T-59 | Built 0.10. Item records: category, value, tags, source, needs. Existing 28 items migrated with ids kept | M | | A test checks every item has a category and value; old saves load |
 | T-60 | Not built; left out of 0.10 as a default awaiting the creator (Q-23). Storage: containers with capacity, basket limit per Q-10 | M | T-59, T-55, Q-10 | Items live in the basket or a container; nothing is lost on migration |
 | T-61 | Built 0.10 (`docs/items-and-economy.md` section 7). Price pass with the farthing yardstick | S | T-59, R-02, Q-07 | Every price has a source or is marked estimate in `docs/items-and-economy.md` |
-| T-62 | Built 0.10 for food only: salt, flour and peas at Petra's, vegetables and pepper at the market stalls, ale at the tavern. Pots, hooks and flower seeds wait for the systems that use them (Q-21). Shop stock: salt, flour, peas, pots, hooks, flower seeds at Petra's; stall goods at the market | M | T-59, T-61 | New goods can be bought at the right place only |
+| T-62 | Built 0.10 for food, herb seeds and Dell's imports. Pots, hooks and flower seeds are still to add, as later passes of items. Shop stock: salt, flour, peas, pots, hooks, flower seeds at Petra's; stall goods at the market | M | T-59, T-61 | New goods can be bought at the right place only |
 | T-63 | Built 0.10. Farm goods: livestock on Asher and Fran's farm, with eggs, milk, honey and seasonal meat for sale | M | T-59, T-61 | Farm stock follows the season; buying works; the family's lines mention the animals |
 
 ### C. Town

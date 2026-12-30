@@ -4,7 +4,11 @@
 
 Built: an item record for every item (type, listed price, unit, inventory shape and colour, tags, source), one listed price for each item on the farthing yardstick, food goods at Petra's, the market stalls, the tavern and the farm by season, livestock on the farm, and selling to Dell with his receipt and the coins the next morning (T-59, T-61, T-62 for food, T-63, T-99). Save schema 13. Details and stand-ins are in GDD section 26; prices and their basis are in `docs/items-and-economy.md` section 7.
 
-Waiting on the creator: six defaults (task breakdown Q-18 to Q-23): what Dell pays, where his coins arrive, what he buys, whether tools with no use are sold, who sells which food, and storage as its own patch.
+Added before the pull request was seen (creator, `docs/creator-notes/notes-after-0.9.1.md` Entry 2): the farm sells vegetables in season, Dell sells only what cannot be got in town, the bakehouse sells bread, and sixteen medicinal herbs from the period's herbals can be bought as seed and grown. Items may be on sale before anything uses them.
+
+Waiting on the creator: four defaults (task breakdown Q-18, Q-19, Q-20, Q-23): what Dell pays, where his coins arrive, what he buys, and storage as its own patch. Also hers to design: what the new herbs brew into.
+
+More passes of items to come, in her order ("Let's start with the potion ingredients"): tools and tackle, flowers, gems, animal parts.
 
 Not built: storage and the basket limit (T-60).
 

@@ -51,7 +51,25 @@
   const GARDEN = {beds:6, spacesPerBed:4, dustDays:7, neglectLimit:3, plantCost:2, harvestCost:3, removeCost:2, dustCost:5};
   const PLANTS = {
     silverleaf:{name:'Silverleaf', seed:'silverleafSeed', seasons:['Spring','Summer'], days:3, harvest:{part:'leaves',item:'silverleafLeaf',quantity:2,regrow:2}},
-    emberroot:{name:'Emberroot', seed:'emberrootSeed', seasons:['Spring','Autumn'], days:4, harvest:{part:'root',item:'emberrootRoot',quantity:1,regrow:0}}
+    emberroot:{name:'Emberroot', seed:'emberrootSeed', seasons:['Spring','Autumn'], days:4, harvest:{part:'root',item:'emberrootRoot',quantity:1,regrow:0}},
+    // Medicinal herbs of the period (0.10, creator 2026-12-30). What each was used for is in the item's `lore`, with sources in docs/historical-reference.md section 12.
+    // Seasons and days are stand-ins: days are the real time from sowing to a first harvest divided by ten. None of them brews yet.
+    sage:{name:'Sage', seed:'sageSeed', seasons:['Spring', 'Summer', 'Autumn'], days:8, harvest:{part:'leaves',item:'sage',quantity:2,regrow:3}},
+    rue:{name:'Rue', seed:'rueSeed', seasons:['Summer', 'Autumn'], days:8, harvest:{part:'leaves',item:'rue',quantity:2,regrow:3}},
+    wormwood:{name:'Wormwood', seed:'wormwoodSeed', seasons:['Summer', 'Autumn'], days:9, harvest:{part:'leaves',item:'wormwood',quantity:2,regrow:3}},
+    hyssop:{name:'Hyssop', seed:'hyssopSeed', seasons:['Summer', 'Autumn'], days:8, harvest:{part:'leaves',item:'hyssop',quantity:2,regrow:3}},
+    fennel:{name:'Fennel', seed:'fennelSeed', seasons:['Summer', 'Autumn'], days:9, harvest:{part:'seed heads',item:'fennel',quantity:2,regrow:0}},
+    mint:{name:'Mint', seed:'mintSeed', seasons:['Spring', 'Summer', 'Autumn'], days:6, harvest:{part:'leaves',item:'mint',quantity:3,regrow:2}},
+    betony:{name:'Betony', seed:'betonySeed', seasons:['Summer'], days:9, harvest:{part:'leaves',item:'betony',quantity:2,regrow:3}},
+    chamomile:{name:'Chamomile', seed:'chamomileSeed', seasons:['Spring', 'Summer'], days:6, harvest:{part:'flowers',item:'chamomile',quantity:2,regrow:2}},
+    mugwort:{name:'Mugwort', seed:'mugwortSeed', seasons:['Summer', 'Autumn'], days:8, harvest:{part:'leaves',item:'mugwort',quantity:2,regrow:3}},
+    yarrow:{name:'Yarrow', seed:'yarrowSeed', seasons:['Summer'], days:8, harvest:{part:'flower heads',item:'yarrow',quantity:2,regrow:3}},
+    comfrey:{name:'Comfrey', seed:'comfreySeed', seasons:['Spring', 'Summer', 'Autumn'], days:7, harvest:{part:'root',item:'comfrey',quantity:1,regrow:0}},
+    poppy:{name:'Poppy', seed:'poppySeed', seasons:['Summer'], days:9, harvest:{part:'seed heads',item:'poppy',quantity:1,regrow:0}},
+    henbane:{name:'Henbane', seed:'henbaneSeed', seasons:['Summer'], days:9, harvest:{part:'leaves',item:'henbane',quantity:1,regrow:0}},
+    valerian:{name:'Valerian', seed:'valerianSeed', seasons:['Spring', 'Summer', 'Autumn'], days:12, harvest:{part:'root',item:'valerian',quantity:1,regrow:0}},
+    vervain:{name:'Vervain', seed:'vervainSeed', seasons:['Summer', 'Autumn'], days:8, harvest:{part:'leaves',item:'vervain',quantity:2,regrow:3}},
+    stJohnsWort:{name:'St John’s wort', seed:'stJohnsWortSeed', seasons:['Summer'], days:9, harvest:{part:'flowers',item:'stJohnsWort',quantity:2,regrow:0}}
   };
   const V3_ITEMS = ['wildHerb','dust','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot'];
   // Item records (0.10, T-59). Every item has one record that shops, the inventory, selling, gifts and later cooking and likes all read.
@@ -65,7 +83,7 @@
   const ITEM_TYPES = {seed:'Seed',ingredient:'Potion ingredient',potion:'Potion',material:'Material',food:'Food'};
   const ITEM_SHAPES = ['seed','leaf','root','mushroom','ground','potion','dust','cutting','egg','jug','wedge','pot','sack','bulb','meat','spice'];
   const ITEM_SOURCES = {forage:'Foraged on the woodland path',pan:'Panned from the stream',garden:'Grown in the garden',wilderness:'Cut from a wardbush in the wilderness',dry:'Dried on the drying rack',grind:'Ground in the mortar',brew:'Brewed in the kettle',
-    supplies:'Bought from Petra',farm:'Bought at Asher and Fran’s farm',market:'Bought at a market stall',tavern:'Bought at the tavern'};
+    supplies:'Bought from Petra',farm:'Bought at Asher and Fran’s farm',market:'Bought at a market stall',tavern:'Bought at the tavern',bakehouse:'Bought at the bakehouse',dell:'Brought from away by Dell'};
   const item=(name,type,value,shape,color,tags,source,more)=>({name,type,value,shape,color,tags,source,...more});
   const rack={needs:'dryingRack'},mortar={needs:'mortar'},kettle={needs:'kettle'};
   const ITEMS = {
@@ -108,15 +126,62 @@
     salt:item('Salt','food',1,'sack','#e6e6ea',['food','seasoning'],['supplies'],{unit:'pound'}),
     flour:item('Flour','food',1,'sack','#e8d9b4',['food','grain'],['supplies'],{unit:'pound'}),
     peas:item('Dried peas','food',1,'sack','#9db56a',['food','vegetable'],['supplies'],{unit:'pound'}),
-    onion:item('Onions','food',1,'bulb','#c98f4a',['food','vegetable'],['market'],{unit:'bunch'}),
-    leek:item('Leeks','food',1,'bulb','#a9c98a',['food','vegetable'],['market'],{unit:'bunch'}),
-    cabbage:item('Cabbage','food',1,'bulb','#6fae7b',['food','vegetable'],['market'],{unit:'head'}),
-    turnip:item('Turnips','food',1,'bulb','#d8c7e0',['food','vegetable'],['market'],{unit:'bunch'}),
+    onion:item('Onions','food',1,'bulb','#c98f4a',['food','vegetable'],['farm','market'],{unit:'bunch'}),
+    leek:item('Leeks','food',1,'bulb','#a9c98a',['food','vegetable'],['farm','market'],{unit:'bunch'}),
+    cabbage:item('Cabbage','food',1,'bulb','#6fae7b',['food','vegetable'],['farm','market'],{unit:'head'}),
+    turnip:item('Turnips','food',1,'bulb','#d8c7e0',['food','vegetable'],['farm','market'],{unit:'bunch'}),
     ale:item('Ale','food',4,'jug','#b9823f',['food','drink'],['tavern'],{unit:'gallon'}),
-    pepper:item('Pepper','food',12,'spice','#a89a8a',['food','spice'],['market'],{unit:'ounce'})
+    pepper:item('Pepper','food',12,'spice','#a89a8a',['food','spice','import'],['dell'],{unit:'ounce'}),
+    // Medicinal herbs grown from seed (0.10). They can be grown, carried, given and sold; they are not potion ingredients until recipes are designed.
+    sageSeed:item('Sage seeds','seed',2,'seed','#a3b59a',['seed'],['supplies']),
+    sage:item('Sage','ingredient',1,'leaf','#a3b59a',['herb','medicinal'],['garden'],{lore:'A tonic for general health and a remedy for toothache; also a seasoning.'}),
+    rueSeed:item('Rue seeds','seed',2,'seed','#7fa6a0',['seed'],['supplies']),
+    rue:item('Rue','ingredient',1,'leaf','#7fa6a0',['herb','medicinal'],['garden'],{lore:'Called the antidote of poisons; kept against disease, insects and witches, and given for headache and snakebite.'}),
+    wormwoodSeed:item('Wormwood seeds','seed',2,'seed','#b7c2b0',['seed'],['supplies']),
+    wormwood:item('Wormwood','ingredient',1,'leaf','#b7c2b0',['herb','medicinal'],['garden'],{lore:'Very bitter; given to drive out worms, and for the eyes and the heart.'}),
+    hyssopSeed:item('Hyssop seeds','seed',2,'seed','#7c86c9',['seed'],['supplies']),
+    hyssop:item('Hyssop','ingredient',1,'leaf','#7c86c9',['herb','medicinal'],['garden'],{lore:'A bitter herb for the mouth and against worms; also a flavouring.'}),
+    fennelSeed:item('Fennel seeds','seed',2,'seed','#c9c45f',['seed'],['supplies']),
+    fennel:item('Fennel','ingredient',2,'seed','#c9c45f',['herb','medicinal'],['garden'],{lore:'For the stomach, dropsy and the eyes; one of the nine herbs of the old charm against venom.'}),
+    mintSeed:item('Mint seeds','seed',2,'seed','#5fb58a',['seed'],['supplies']),
+    mint:item('Mint','ingredient',1,'leaf','#5fb58a',['herb','medicinal'],['garden'],{lore:'For toothache and sickness of the stomach; sweetens the breath and is strewn on floors.'}),
+    betonySeed:item('Betony seeds','seed',3,'seed','#b58ab0',['seed'],['supplies']),
+    betony:item('Betony','ingredient',2,'leaf','#b58ab0',['herb','medicinal'],['garden'],{lore:'For ailments of the head, earache, toothache and cough, and against fearfulness; one of the nine herbs.'}),
+    chamomileSeed:item('Chamomile seeds','seed',2,'seed','#e8e0a0',['seed'],['supplies']),
+    chamomile:item('Chamomile','ingredient',1,'bulb','#e8e0a0',['herb','medicinal'],['garden'],{lore:'For headache, the liver and the stone; put in washing water and baths; one of the nine herbs.'}),
+    mugwortSeed:item('Mugwort seeds','seed',2,'seed','#8a9a7a',['seed'],['supplies']),
+    mugwort:item('Mugwort','ingredient',1,'leaf','#8a9a7a',['herb','medicinal'],['garden'],{lore:'Named first of the nine herbs in the old charm against venom.'}),
+    yarrowSeed:item('Yarrow seeds','seed',2,'seed','#e6e6dc',['seed'],['supplies']),
+    yarrow:item('Yarrow','ingredient',2,'bulb','#e6e6dc',['herb','medicinal'],['garden'],{lore:'Stops bleeding from wounds; also for headache and heartburn.'}),
+    comfreySeed:item('Comfrey seeds','seed',2,'seed','#6a5a4a',['seed'],['supplies']),
+    comfrey:item('Comfrey','ingredient',3,'root','#6a5a4a',['herb','medicinal'],['garden'],{lore:'Known as knitbone: a poultice for broken bones, sprains and wounds.'}),
+    poppySeed:item('Poppy seeds','seed',3,'seed','#c9a0b0',['seed'],['supplies']),
+    poppy:item('Poppy','ingredient',4,'pot','#c9a0b0',['herb','medicinal'],['garden'],{lore:'Brings sleep, eases fever and dulls pain. One of the ingredients of dwale, the sleeping draught given before surgery.'}),
+    henbaneSeed:item('Henbane seeds','seed',3,'seed','#a0a05a',['seed'],['supplies']),
+    henbane:item('Henbane','ingredient',4,'leaf','#a0a05a',['herb','medicinal'],['garden'],{lore:'Poisonous. Dulls pain and brings sleep; one of the ingredients of dwale.'}),
+    valerianSeed:item('Valerian seeds','seed',3,'seed','#d9c9b0',['seed'],['supplies']),
+    valerian:item('Valerian','ingredient',4,'root','#d9c9b0',['herb','medicinal'],['garden'],{lore:'A root to calm and bring sleep.'}),
+    vervainSeed:item('Vervain seeds','seed',3,'seed','#9a8ac9',['seed'],['supplies']),
+    vervain:item('Vervain','ingredient',2,'leaf','#9a8ac9',['herb','medicinal'],['garden'],{lore:'For the stomach, liver, lungs and bites; believed to bring good luck and cheer at table.'}),
+    stJohnsWortSeed:item('St John’s wort seeds','seed',3,'seed','#e6c84f',['seed'],['supplies']),
+    stJohnsWort:item('St John’s wort','ingredient',2,'bulb','#e6c84f',['herb','medicinal'],['garden'],{lore:'Gathered at midsummer; for wounds, and hung up against evil spirits.'}),
+    // Goods that are not made or grown near the town; only Dell brings them (creator 2026-12-30).
+    ginger:item('Ginger','food',6,'spice','#d9b56a',['food','spice','import'],['dell'],{unit:'ounce'}),
+    cinnamon:item('Cinnamon','food',6,'spice','#b5723f',['food','spice','import'],['dell'],{unit:'ounce'}),
+    saffron:item('Saffron','food',10,'spice','#e6843f',['food','spice','import'],['dell'],{unit:'quarter ounce'}),
+    sugar:item('Sugar','food',6,'sack','#f4f1ea',['food','sweet','import'],['dell'],{unit:'ounce'}),
+    almonds:item('Almonds','food',8,'sack','#cfa97a',['food','nut','import'],['dell'],{unit:'pound'}),
+    raisins:item('Raisins','food',8,'sack','#6a4a6a',['food','fruit','sweet','import'],['dell'],{unit:'pound'}),
+    mandrake:item('Mandrake root','ingredient',48,'root','#a8885a',['medicinal','import'],['dell'],{lore:'Used to put a patient to sleep before surgery, and in love potions.'}),
+    frankincense:item('Frankincense','ingredient',12,'dust','#e6d9a0',['resin','import'],['dell'],{lore:'A resin burned as incense.'}),
+    myrrh:item('Myrrh','ingredient',12,'dust','#a86a4a',['resin','import'],['dell'],{lore:'A bitter resin used in salves and incense.'}),
+    // Baked goods (0.10): the bakehouse and the pastry seller.
+    bread:item('Bread','food',1,'wedge','#c9a06a',['food','grain','baked'],['bakehouse'],{unit:'loaf'}),
+    pasty:item('Pasties','food',2,'wedge','#d9b07a',['food','baked'],['market'],{unit:'one'})
   };
   // The goods added in 0.10; a save from before then has none of them.
-  const GOODS_13 = ['eggs','milk','butter','cheese','honey','bacon','chicken','salt','flour','peas','onion','leek','cabbage','turnip','ale','pepper'];
+  const GOODS_13 = ['eggs','milk','butter','cheese','honey','bacon','chicken','salt','flour','peas','onion','leek','cabbage','turnip','ale','pepper',
+    'sageSeed','sage','rueSeed','rue','wormwoodSeed','wormwood','hyssopSeed','hyssop','fennelSeed','fennel','mintSeed','mint','betonySeed','betony','chamomileSeed','chamomile','mugwortSeed','mugwort','yarrowSeed','yarrow','comfreySeed','comfrey','poppySeed','poppy','henbaneSeed','henbane','valerianSeed','valerian','vervainSeed','vervain','stJohnsWortSeed','stJohnsWort','ginger','cinnamon','saffron','sugar','almonds','raisins','mandrake','frankincense','myrrh','bread','pasty'];
   // Herbalism 0.3. All names, properties, recipes, effects and costs below are provisional test content.
   const EQUIPMENT = {dryingRack:{name:'Drying rack'},mortar:{name:'Mortar and pestle'},kettle:{name:'Kettle'}};
   // Creator (after 0.9): every potion has only one recipe, an item that has not been processed fails in a brew, and every other pair of
@@ -183,15 +248,23 @@
   // Shop stock (0.10, T-62 and T-63). Each place sells its own goods at the item's listed price, and only in the seasons given.
   // Who sells what and the seasons are stand-ins (creator defaults of 2026-12-30). Petra's older goods stay in SHOP.
   const ALL_YEAR = null;
+  // Creator (2026-12-30): each place sells what makes sense for the building it is; the farm sells vegetables in season too; Dell sells what cannot be got in town.
   const STOCK = {
-    supplies:[{item:'salt',seller:'petra',seasons:ALL_YEAR},{item:'flour',seller:'petra',seasons:ALL_YEAR},{item:'peas',seller:'petra',seasons:ALL_YEAR}],
+    supplies:[{item:'salt',seller:'petra',seasons:ALL_YEAR},{item:'flour',seller:'petra',seasons:ALL_YEAR},{item:'peas',seller:'petra',seasons:ALL_YEAR},
+      {item:'sageSeed',seller:'petra',seasons:ALL_YEAR},{item:'rueSeed',seller:'petra',seasons:ALL_YEAR},{item:'wormwoodSeed',seller:'petra',seasons:ALL_YEAR},{item:'hyssopSeed',seller:'petra',seasons:ALL_YEAR},
+      {item:'fennelSeed',seller:'petra',seasons:ALL_YEAR},{item:'mintSeed',seller:'petra',seasons:ALL_YEAR},{item:'betonySeed',seller:'petra',seasons:ALL_YEAR},{item:'chamomileSeed',seller:'petra',seasons:ALL_YEAR},
+      {item:'mugwortSeed',seller:'petra',seasons:ALL_YEAR},{item:'yarrowSeed',seller:'petra',seasons:ALL_YEAR},{item:'comfreySeed',seller:'petra',seasons:ALL_YEAR},{item:'poppySeed',seller:'petra',seasons:ALL_YEAR},
+      {item:'henbaneSeed',seller:'petra',seasons:ALL_YEAR},{item:'valerianSeed',seller:'petra',seasons:ALL_YEAR},{item:'vervainSeed',seller:'petra',seasons:ALL_YEAR},{item:'stJohnsWortSeed',seller:'petra',seasons:ALL_YEAR}],
     farm:[{item:'eggs',seller:'fran',seasons:ALL_YEAR},{item:'milk',seller:'fran',seasons:['Spring','Summer','Autumn']},{item:'butter',seller:'fran',seasons:['Spring','Summer','Autumn']},{item:'cheese',seller:'fran',seasons:ALL_YEAR},
-      {item:'honey',seller:'asher',seasons:['Summer','Autumn']},{item:'bacon',seller:'asher',seasons:['Autumn','Winter']},{item:'chicken',seller:'asher',seasons:ALL_YEAR}],
-    town:[{item:'onion',seller:'ansel',seasons:['Summer','Autumn','Winter']},{item:'leek',seller:'ansel',seasons:['Autumn','Winter','Spring']},{item:'cabbage',seller:'ansel',seasons:['Summer','Autumn','Winter']},{item:'turnip',seller:'ansel',seasons:['Autumn','Winter']},
-      {item:'pepper',seller:'dell',seasons:ALL_YEAR}],
-    tavern:[{item:'ale',seller:'bram',seasons:ALL_YEAR}]
+      {item:'honey',seller:'asher',seasons:['Summer','Autumn']},{item:'bacon',seller:'asher',seasons:['Autumn','Winter']},{item:'chicken',seller:'asher',seasons:ALL_YEAR},
+      {item:'onion',seller:'fran',seasons:['Summer','Autumn','Winter']},{item:'leek',seller:'fran',seasons:['Autumn','Winter','Spring']},{item:'cabbage',seller:'fran',seasons:['Summer','Autumn','Winter']},{item:'turnip',seller:'fran',seasons:['Autumn','Winter']}],
+    town:[{item:'onion',seller:'ansel',seasons:['Summer','Autumn','Winter']},{item:'leek',seller:'ansel',seasons:['Autumn','Winter','Spring']},{item:'cabbage',seller:'ansel',seasons:['Summer','Autumn','Winter']},{item:'turnip',seller:'ansel',seasons:['Autumn','Winter']},{item:'pasty',seller:'ansel',seasons:ALL_YEAR},
+      {item:'pepper',seller:'dell',seasons:ALL_YEAR},{item:'ginger',seller:'dell',seasons:ALL_YEAR},{item:'cinnamon',seller:'dell',seasons:ALL_YEAR},{item:'saffron',seller:'dell',seasons:ALL_YEAR},{item:'sugar',seller:'dell',seasons:ALL_YEAR},
+      {item:'almonds',seller:'dell',seasons:ALL_YEAR},{item:'raisins',seller:'dell',seasons:ALL_YEAR},{item:'mandrake',seller:'dell',seasons:ALL_YEAR},{item:'frankincense',seller:'dell',seasons:ALL_YEAR},{item:'myrrh',seller:'dell',seasons:ALL_YEAR}],
+    tavern:[{item:'ale',seller:'bram',seasons:ALL_YEAR}],
+    eatery:[{item:'bread',seller:'nell',seasons:ALL_YEAR}]
   };
-  const stockOf=id=>{for(const [place,goods] of Object.entries(STOCK)){const g=goods.find(g=>g.item===id);if(g)return {...g,place};}return null;};
+  const stockOf=(id,here)=>{let first=null;for(const [place,goods] of Object.entries(STOCK)){const g=goods.find(g=>g.item===id);if(g&&place===here)return {...g,place};if(g&&!first)first={...g,place};}return first;};
   const stockAt=location=>hasOwn(STOCK,location)?STOCK[location]:[];
   const inStock=(g,day)=>!g.seasons||g.seasons.includes(calendar(day).season);
   const unitName=id=>ITEMS[id].unit?`${ITEMS[id].name.toLowerCase()} (${ITEMS[id].unit})`:ITEMS[id].name.toLowerCase();
@@ -398,8 +471,8 @@
     inn:{name:'Inn',kind:'Business',detail:'Rooms for travelers passing through.'},
     tavern:{name:'Tavern',kind:'Business',detail:'Meals, drinks and town gossip.'},
     market:{name:'Market square',kind:'Public place',detail:'Stalls around the inn and tavern, where food sellers and traders set up. The town mailbox stands here.'},
-    supplies:{name:'Supplies seller',kind:'Business',detail:'Seeds, Dust, pantry meals, salt, flour and dried peas.'},
-    eatery:{name:'Bakehouse',kind:'Business',detail:'The town’s shared oven. Nothing is sold here yet.'},
+    supplies:{name:'Supplies seller',kind:'Business',detail:'Seeds for the garden, Dust, pantry meals, salt, flour and dried peas.'},
+    eatery:{name:'Bakehouse',kind:'Business',detail:'The town’s shared oven. Nell sells bread by the loaf.'},
     workshop:{name:'Carpenter’s workshop',kind:'Business',detail:'Timber, tools and repairs.'},
     storefront:{name:'Empty storefront',kind:'Business',detail:'A shop front that could be bought one day.'},
     parents:{name:'Parents’ home',kind:'Home',detail:'A smaller home for your parents’ retirement.'},
@@ -713,7 +786,7 @@
         return s.money>Number.MAX_SAFE_INTEGER-o.reward?'Your purse is full.':null;
       }
       case 'buy': {
-        const g=typeof action.item==='string'&&hasOwn(SHOP,action.item)?SHOP[action.item]:null,stock=g||typeof action.item!=='string'?null:stockOf(action.item);
+        const g=typeof action.item==='string'&&hasOwn(SHOP,action.item)?SHOP[action.item]:null,stock=g||typeof action.item!=='string'?null:stockOf(action.item,s.location);
         if(stock){
           const seller=PEOPLE[stock.seller].name,good=ITEMS[stock.item];
           if(s.location!==stock.place)return `${good.name} ${/s$/.test(good.name)?'are':'is'} sold by ${seller} at ${stock.place==='town'?'the market square':VISITABLE[stock.place]}.`;
@@ -875,7 +948,7 @@
       case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';if(o.customer==='farmFamily'&&o.item==='calmingTea'&&n.quests.mitzie===0)n.quests.mitzie=1;for(const id of CUSTOMERS[o.customer].people||[])n.relationships[id]+=orderFriendship(o);
         const done=n.orders.filter(x=>x.status==='fulfilled');if(done.length>ORDERS.history)n.orders=n.orders.filter(x=>x!==done[0]);
         message=`You set out ${o.quantity} ${ITEMS[o.item].name.toLowerCase()} for ${customerName(o)} and collect ${coins(o.reward)}.`;break;}
-      case 'buy': {if(!hasOwn(SHOP,action.item)){const stock=stockOf(action.item);n.money-=ITEMS[action.item].value;n.inventory[action.item]++;message=`You buy ${unitName(action.item)} from ${PEOPLE[stock.seller].name} for ${coins(ITEMS[action.item].value)}.`;break;}
+      case 'buy': {if(!hasOwn(SHOP,action.item)){const stock=stockOf(action.item,n.location);n.money-=ITEMS[action.item].value;n.inventory[action.item]++;message=`You buy ${unitName(action.item)} from ${PEOPLE[stock.seller].name} for ${coins(ITEMS[action.item].value)}.`;break;}
         const g=SHOP[action.item];n.money-=g.price;if(g.pantry)n.pantry++;else n.inventory[action.item]++;message=`You buy ${g.pantry?'a pantry meal':g.name.toLowerCase()} for ${coins(g.price)}.`;break;}
       case 'meal': { const meal=PHASES[n.phase].meal; if(action.source==='pantry')n.pantry--; n.phase++; n.energy=MAX_ENERGY; message=action.source==='parents'?`You share ${meal.toLowerCase()} with your parents. There is always room for you at their table. Energy restored.`:`You eat ${meal.toLowerCase()} at home. Energy restored.`; break; }
       case 'sell': {const who=PEOPLE[SELL.buyer].name;let line=n.sales.find(l=>l.item===action.item);if(!line){line={item:action.item,quantity:0,coins:0};n.sales.push(line);}

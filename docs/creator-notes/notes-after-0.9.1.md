@@ -58,3 +58,46 @@ These six were sent in the thread as defaults the build would use unless she cha
 ### Where this was recorded
 
 What was built from this entry, the prices chosen and the stand-ins are in `docs/game-design.md` section 26 (0.10) and `docs/items-and-economy.md` section 7. Selling to Dell is her note in `notes-after-0.9.md`, Entry 4, section 2.
+
+---
+
+# Entry 2: 2026-12-30, 03:18 UTC
+
+Kristina wrote this in the project chat after the six defaults were put to her and before she had seen the pull request for 0.10. Every sentence of the message is below, and each appears once.
+
+## Kristina's words
+
+### 1. What each place sells
+
+- shouldn't the farm sell vegetables too, within season?
+- Dell should sell things you can't get in town yet.
+- The items sold in each selling location should make sense for the building it is.
+
+### 2. More items, starting with potion ingredients
+
+- Let's just add a bunch of items in preparation for system design and refinement.
+- It's fine to buy and sell items without any usage.
+- I haven't seen your PR yet, so update it and fold anything else in there from my notes.
+- Let's start with the potion ingredients.
+
+### 3. Seeds for alchemy and potions
+
+- For seeds for alchemy and potions: Research the lore of the time period, and medicine.
+- Draw from these for what can be grown, what time of year it would grow during, how long it would take to grow, what it would be used for, etc.
+
+## Assistant's notes
+
+Nothing in this part is Kristina's wording. It records how her words were read and what was built from them.
+
+### Readings the assistant made
+
+- Section 1 changes default 5 of Entry 1. The farm now sells the same vegetables as Ansel's stall, in the same seasons. Dell sells only goods that are not grown or made near the town. The bakehouse sells bread, and Ansel, whose line has him handing out a pastry, sells pasties.
+- Section 2, "It's fine to buy and sell items without any usage", replaces default 4 of Entry 1. Items may be on sale before anything uses them.
+- Section 2, "fold anything else in there from my notes", is read as: everything in this message goes into the same pull request as 0.10. Whether she also meant older notes is not clear, and nothing older was added.
+- Section 2, "Let's start with the potion ingredients", is read as the order of work: potion ingredients in this pass, with tools, tackle, flowers, gems and animal parts as later passes.
+- Section 3 is read as a request for garden plants taken from medieval herb lore and medicine, each with a growing season, a growing time and a recorded use. Sixteen were added. They are grown, carried, given and sold. They do not brew, dry or grind yet, because which potions they make is hers to design.
+- Defaults 1, 2, 3 and 6 of Entry 1 (what Dell pays, where his coins arrive, what he buys, storage as its own patch) were not mentioned and are still stand-ins.
+
+### Where this was recorded
+
+`docs/game-design.md` section 26 and D-128; `docs/items-and-economy.md` section 7; `docs/historical-reference.md` section 12, with the source for each herb's use.

@@ -246,6 +246,16 @@ One coin is a farthing. **Checked** means the price converts a source in `docs/h
 | Dried peas | pound | 1 | Estimate; no source found |
 | Onions, leeks, turnips | bunch | 1 | Estimate; no source found |
 | Cabbage | head | 1 | Estimate; no source found |
+| Bread | loaf | 1 | Checked: bread was sold as farthing loaves |
+| Pasties | one | 2 | Estimate |
+| Ginger, cinnamon, sugar | ounce | 6 | Checked: spices at 1s to 3s a pound; 2s is used |
+| Saffron | quarter ounce | 10 | Checked: 12s to 15s a pound |
+| Almonds, raisins | pound | 8 | Checked: dried fruit and nuts at 1d to 4d a pound; 2d is used |
+| Mandrake root | one | 48 | Game: six days' wages for a rare import |
+| Frankincense, myrrh | ounce | 12 | Estimate, set level with pepper |
+| Herb seeds (sage, rue, wormwood, hyssop, fennel, mint, chamomile, mugwort, yarrow, comfrey) | one | 2 | Game, level with silverleaf seed |
+| Herb seeds (betony, poppy, henbane, valerian, vervain, St John's wort) | one | 3 | Game, level with emberroot seed |
+| Harvested herbs | handful or root | 1 to 4 | Game: leaves 1 or 2, roots and poppy heads 3 or 4 |
 | Calming tea | one | 6 | Creator (0.4 review) |
 | Warming draught, growth tonic | one | 8, 10 | Game, unchanged from 0.4 |
 | Dust; silverleaf seed; emberroot seed | one | 6; 2; 3 | Game, unchanged from 0.4 |
@@ -267,19 +277,24 @@ A named potion that customers order always lists for more than its two ingredien
 
 | Place | Seller | Goods | Season |
 |---|---|---|---|
-| Supplies shop | Petra | Seeds, Dust, pantry meals (from 0.4); salt, flour, dried peas | All year |
+| Supplies shop | Petra | Seeds, Dust, pantry meals (from 0.4); salt, flour, dried peas; seeds for the sixteen medicinal herbs | All year |
+| Bakehouse | Nell | Bread | All year |
 | Asher and Fran's farm | Fran | Eggs, cheese | All year |
 | | Fran | Milk, butter | Spring to autumn |
 | | Asher | Chicken | All year |
 | | Asher | Honey | Summer, autumn |
 | | Asher | Bacon | Autumn, winter |
+| | Fran | Leeks, onions, cabbage, turnips | The same seasons as Ansel's stall |
 | Market square | Ansel | Leeks | Autumn to spring |
 | | Ansel | Onions, cabbage | Summer to winter |
 | | Ansel | Turnips | Autumn, winter |
-| | Dell | Pepper | All year |
+| | Ansel | Pasties | All year |
+| | Dell | Pepper, ginger, cinnamon, saffron, sugar, almonds, raisins, mandrake root, frankincense, myrrh | All year |
 | Tavern | Bram | Ale | All year |
 
 The seasons are from the assistant's general knowledge and are Unchecked (research tasks R-03 and R-09). Stock never runs out in a day; "fewer eggs in winter" from section 4 is not built.
+
+The creator's rule (2026-12-30): each place sells what makes sense for the building, the farm sells vegetables in season, and Dell sells what cannot be got in town. The herbs, their seasons, days and recorded uses are listed in `docs/historical-reference.md` section 12.
 
 ### Selling to Dell
 
@@ -287,4 +302,4 @@ Dell pays half the listed price, rounded up, for the whole lot of an item sold i
 
 ### Not built from sections 2 to 6
 
-`keeps` (spoiling), storage containers and the basket limit, tools and tackle, flowers, gems, animal parts, stock that changes with Dell's trips, and prices that move with supply and demand.
+`keeps` (spoiling), storage containers and the basket limit, tools and tackle (the next passes of items, which may go on sale before they have a use), flowers, gems, animal parts, stock that changes with Dell's trips, and prices that move with supply and demand.
