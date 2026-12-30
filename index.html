@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>The Dimming</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="src/game.js"></script>
+  <script defer src="src/ui.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand"><div class="sigil" aria-hidden="true">◒</div><div><h1>The Dimming</h1></div></div>
+      <div class="build"><span id="save-status" role="status">Loading…</span></div>
+    </header>
+    <section id="startup-warning" class="startup-warning" role="status"><strong>The game has not started yet.</strong> If this message stays visible, download the file and open it in Chrome or Safari on your Mac, not a file preview. If it still appears in a browser, check that JavaScript is enabled.</section>
+    <section class="status-bar" aria-label="Current game status">
+      <div><span class="label">Calendar</span><strong id="date">—</strong><span id="weekday" class="muted">—</span></div>
+      <div><span class="label">Time of day</span><strong id="time">—</strong><span id="phase" class="muted">—</span></div>
+      <div><span class="label">Weather</span><strong id="weather">—</strong><span id="moon" class="muted">—</span></div>
+      <div class="energy-block"><div class="energy-label"><span class="label">Energy</span><strong id="energy">—</strong></div><progress id="energy-meter" max="100" value="100" aria-label="Energy"></progress></div>
+    </section>
+    <div class="layout">
+      <aside class="side-panel panel" aria-label="Navigation and daily routine">
+        <h2 class="section-label">Travel</h2><nav id="places" aria-label="Travel"></nav>
+        <div class="side-divider"></div><h2 class="section-label">Daily routine</h2><ol id="rhythm" class="rhythm"></ol>
+        <div class="side-divider"></div><h2 class="section-label">Inventory</h2><div class="pantry"><span>Coins</span><strong id="money">—</strong></div><div class="pantry"><span>Pantry meals</span><strong id="pantry">—</strong></div><div id="inventory"></div>
+        <div class="side-divider"></div><button id="book-toggle" type="button" class="place" aria-pressed="false">Family recipe book</button>
+      </aside>
+      <main class="main-panel panel" id="main">
+        <div class="scene" id="scene"><div class="sky" aria-hidden="true"><span class="orb"></span><span class="hills back"></span><span class="hills front"></span></div><div class="scene-copy"><h2 id="scene-title">—</h2><p id="scene-description">—</p></div></div>
+        <div class="main-content"><section id="map-page" class="book-page" hidden aria-label="Map"></section><section id="book-page" class="book-page recipe-book" hidden aria-label="Family recipe book"></section><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="party-panel" class="garden-panel" hidden aria-label="Meals with company"></section><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="orders-panel" class="garden-panel" hidden aria-label="Order box"></section><section id="shop-panel" class="garden-panel" hidden aria-label="Supplies"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
+          <section class="transition" aria-label="Advance time"><div id="next-actions" class="next-actions"></div></section>
+          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        </div>
+      </main>
+      <aside class="journal panel" aria-label="Activity journal"><div class="section-heading"><h2>Journal</h2><span class="dot" aria-hidden="true"></span></div><ol id="journal" class="journal-list"></ol></aside>
+    </div>
+    <footer class="footer"><div class="save-tools"><button id="export" disabled class="quiet">Export save</button><button id="import" disabled class="quiet">Import save</button><input type="file" id="import-file" accept=".json,application/json" hidden><button id="reset" disabled class="quiet danger">New game</button></div></footer>
+    <noscript>JavaScript is required to play.</noscript>
+  </div>
+</body>
+</html>
