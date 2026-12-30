@@ -1,6 +1,6 @@
-# The Dimming — Testing notes prototype 0.9.1
+# The Dimming — Item records prototype 0.10
 
-A text-first, single-player cozy fantasy life simulation. This build acts on the creator's testing notes on 0.9: the cottage gets messy, the order box, drying rack, mortar, bed and mailbox open as pop ups, each potion has one recipe, and the ways out follow the map.
+A text-first, single-player cozy fantasy life simulation. This build gives every item a record with a type, a price, an inventory shape and colour, and tags. It adds food goods at the shops and the farm, and selling what you carry to Dell.
 
 ## Play on your Mac
 
@@ -139,6 +139,15 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.10 — Item records, prices and selling
+
+- **Items:** every item has a type, a listed price, a shape and a colour. The inventory list shows the shape beside each name; hover over a row for its type and price.
+- **Goods:** Petra sells salt, flour and dried peas. Asher and Fran's farm sells eggs, milk, butter, cheese, honey, bacon, chicken and vegetables. Ansel's stall in the market square sells vegetables and pasties, Nell sells bread at the bakehouse, and Bram sells ale. Dell's stall sells what cannot be got in town: spices, sugar, almonds, raisins, mandrake root, frankincense and myrrh. Some goods are sold only in their seasons. These can be carried, given as a gift at a meal and sold. They cannot be cooked, eaten or brewed yet.
+- **Medicinal herbs:** Petra sells seed for sixteen herbs from medieval herbals, such as sage, rue, betony, chamomile, poppy and vervain. Each grows in its own seasons under the garden rules. Hover over a harvested herb in the inventory to read what it was used for. The garden shows only the seeds you are carrying.
+- **Selling to Dell:** click Dell in the market square. Highlighted items are ones he will buy; click one to sell it, or switch to selling all of a kind. He pays half the listed price. The coins and his receipt arrive the next morning, and the receipt can be read at the order box.
+- **The farm:** a milk cow, pigs and bee skeps have joined the hens. The cow and the pigs can be petted.
+- **Save:** schema 12 saves load as schema 13 with nothing lost.
 
 ## 0.9.1 — Testing notes on 0.9
 

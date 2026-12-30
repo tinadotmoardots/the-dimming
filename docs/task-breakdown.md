@@ -1,6 +1,6 @@
 # Task breakdown
 
-**Status:** plan, 2026-12-30, made from the creator's message of that day (D-101 to D-119). T-53 to T-56 were built in 0.9; nothing else here is built. The dependency picture is `docs/dependency-chart.md`.
+**Status:** plan, 2026-12-30, made from the creator's message of that day (D-101 to D-119). T-53 to T-56 were built in 0.9. T-59, T-61, T-63 and T-99 were built in 0.10, and T-62 in part. Nothing else here is built. The dependency picture is `docs/dependency-chart.md`.
 
 Each task is sized to be one bounded piece of work, as `AGENTS.md` requires. Sizes: S is under an hour of assistant work, M is one sitting, L should be split again before it starts. "Needs" lists what must be finished or answered first.
 
@@ -28,6 +28,12 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-14 | Is core information only what can be obtained at a dinner party, or everything about quests, backstories and special events, including what can also be found elsewhere? | Only what is obtained at the table counts toward "all core information" | T-91, T-93 |
 | Q-15 | The journal clears on sleep. Is what the player learns at the table kept in a permanent record? | Yes, a page of things learned, grouped by person | T-93 |
 | Q-16 | Is mundane information always true (the forecast is tomorrow's real weather)? | Yes | T-94 to T-96 |
+| Q-18 | What does Dell pay for what he buys? (0.10) | Half the listed price, rounded up. Built as a stand-in | T-99 |
+| Q-19 | Do Dell's coins arrive at the cottage on waking, or are they collected from the mailbox in the market square? (0.10) | At the cottage on waking; the receipt is read at the order box. Built as a stand-in | T-99 |
+| Q-20 | Does Dell buy everything with a price, including raw herbs, seeds and Dust? (0.10) | Yes. Built as a stand-in | T-99 |
+| Q-21 | Should shops sell tools that do nothing yet (pots, hooks, flower seeds)? (0.10) | No; each arrives with the system that uses it. Answered 2026-12-30: "It's fine to buy and sell items without any usage" (`docs/creator-notes/notes-after-0.9.1.md`, Entry 2) | T-62 |
+| Q-22 | Who sells which food, and in which seasons? (0.10; the list is in `docs/items-and-economy.md` section 7) | As built. Answered in part 2026-12-30: the farm sells vegetables in season too, Dell sells what cannot be got in town, and each place sells what makes sense for the building (Entry 2) | T-62, T-63 |
+| Q-23 | Should storage and the basket limit (T-60) be their own patch? (0.10) | Yes, after 0.10 | T-60 |
 | Q-17 | The word "brownie" is first found about 200 years after the game's period; the medieval English name is "portune". Keep "brownie"? Which chores do they do? | Keep "brownie"; chores are proposed when the secret is designed | T-98 |
 
 ### Answers, 2026-12-30
@@ -45,7 +51,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | ID | Task | Size | Feeds |
 |---|---|---|---|
 | R-01 | Daily life by settlement size: hamlet, village, market village, market town. Who lived there, the working day, the working year, who ran things | M | T-64, Q-01, Q-02 |
-| R-02 | Prices not found on the first pass: raw and tanned hides, tallow, beef and pork by the pound, furs by the pelt, salt, flour, honey, wool, knives, fishhooks | M | T-61, T-81 |
+| R-02 | Second pass done in 0.10: wheat, honey and butter found (`docs/historical-reference.md` section 3); the rest still not found. Prices not found on the first pass: raw and tanned hides, tallow, beef and pork by the pound, furs by the pelt, salt, flour, honey, wool, knives, fishhooks | M | T-61, T-81 |
 | R-03 | Food and cooking: daily dishes, feast dishes, what was eaten in each season, how food was kept. End with 20 real dishes written as game recipes | M | T-71 |
 | R-04 | Animals: carcass weights and yields for the nine animals in the build and for farm stock; which parts were used and by whom; who was allowed to hunt | M | T-81 |
 | R-05 | Hygiene and health for ordinary people: washing, bathing, soap, teeth, clean linen, privies, common remedies | S | T-89, T-90 |
@@ -74,11 +80,11 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
-| T-59 | Item records: category, value, tags, source, needs. Existing 28 items migrated with ids kept | M | | A test checks every item has a category and value; old saves load |
-| T-60 | Storage: containers with capacity, basket limit per Q-10 | M | T-59, T-55, Q-10 | Items live in the basket or a container; nothing is lost on migration |
-| T-61 | Price pass with the farthing yardstick | S | T-59, R-02, Q-07 | Every price has a source or is marked estimate in `docs/items-and-economy.md` |
-| T-62 | Shop stock: salt, flour, peas, pots, hooks, flower seeds at Petra's; stall goods at the market | M | T-59, T-61 | New goods can be bought at the right place only |
-| T-63 | Farm goods: livestock on Asher and Fran's farm, with eggs, milk, honey and seasonal meat for sale | M | T-59, T-61 | Farm stock follows the season; buying works; the family's lines mention the animals |
+| T-59 | Built 0.10. Item records: category, value, tags, source, needs. Existing 28 items migrated with ids kept | M | | A test checks every item has a category and value; old saves load |
+| T-60 | Not built; left out of 0.10 as a default awaiting the creator (Q-23). Storage: containers with capacity, basket limit per Q-10 | M | T-59, T-55, Q-10 | Items live in the basket or a container; nothing is lost on migration |
+| T-61 | Built 0.10 (`docs/items-and-economy.md` section 7). Price pass with the farthing yardstick | S | T-59, R-02, Q-07 | Every price has a source or is marked estimate in `docs/items-and-economy.md` |
+| T-62 | Built 0.10 for food, herb seeds and Dell's imports. Pots, hooks and flower seeds are still to add, as later passes of items. Shop stock: salt, flour, peas, pots, hooks, flower seeds at Petra's; stall goods at the market | M | T-59, T-61 | New goods can be bought at the right place only |
+| T-63 | Built 0.10. Farm goods: livestock on Asher and Fran's farm, with eggs, milk, honey and seasonal meat for sale | M | T-59, T-61 | Farm stock follows the season; buying works; the family's lines mention the animals |
 
 ### C. Town
 
@@ -149,7 +155,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
-| T-99 | Sell held items to Dell: clicking him offers what the player carries; he mails a receipt with the gold the next day (creator, Entry 4) | M | T-59, T-61 | An item sold today is gone today and its coins arrive with a receipt in the mail tomorrow; every item has a price |
+| T-99 | Built 0.10. Sell held items to Dell: clicking him offers what the player carries; he mails a receipt with the gold the next day (creator, Entry 4) | M | T-59, T-61 | An item sold today is gone today and its coins arrive with a receipt in the mail tomorrow; every item has a price |
 | T-100 | More dynamic forest options: each woodland activity does something, and what is on offer changes (creator, Entry 3: "currently most of them don't actually do anything") | M | Creator's say on what each should do | No woodland activity only prints a line |
 
 Also from these notes: fishing (T-67) must use the day's `fishRising` roll that Observe the stream reports; the mine (T-69) opens from the cave on the mountain scene; the larger settlement lies down the south road through the wilderness and is not a place yet; unnamed potions UP1 to UP11 need names, effects and buyers; the bakehouse (id `eatery`) sells and bakes nothing until cooking (T-70 to T-72).
@@ -163,7 +169,7 @@ Laws and town politics (creator notes after 0.9, section 7; a reach goal: laws t
 | Milestone | Tasks | Why here |
 |---|---|---|
 | 0.9 Scenes | T-53 to T-57 (built; 0.9.1 acted on the creator's testing notes) | Fishing, cooking, combat and the cottage all open as a picture with things to click. Building that once comes first |
-| 0.10 Items and prices | T-59 to T-63, R-02 | Every later system adds items. Likes need food, and food needs items |
+| 0.10 Items and prices | T-59, T-61 to T-63, T-99, R-02 second pass (built; T-60 storage left for its own patch) | Every later system adds items. Likes need food, and food needs items |
 | 0.11 Fishing and flowers | T-67, T-68, R-07, R-09 | The two smallest new sources of food and gifts |
 | 0.12 Cooking | T-70 to T-72, R-03 | Turns ingredients into dishes |
 | 0.13 Likes and parties | T-74 to T-77 | The reason for the items. Closes roadmap item 1 |

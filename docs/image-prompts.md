@@ -115,10 +115,10 @@ Matches: `LOCATIONS.home.night` ("The window reflects the warm lamplight. Beyond
 ### Asher and Fran's farm. File: `farm-day.png`
 
 ```text
-Scene: a small family farm next to a cottage garden. A thatched farmhouse with one small shuttered window on its back wall facing a back yard. A wooden rail fence, part of it newly mended. A few hens pecking in the yard and one cat sitting in the yard. A neat kitchen garden with rows of vegetables beside the house. A small barn behind. A gate leads back toward the neighbouring garden.
+Scene: a small family farm next to a cottage garden. A thatched farmhouse with one small shuttered window on its back wall facing a back yard. A wooden rail fence, part of it newly mended. A few hens pecking in the yard and one cat sitting in the yard. One brown milk cow standing beside the barn. Two pigs in a low wooden pen in front of the fence. Two straw bee skeps on a stand beside the farmhouse. A neat kitchen garden with rows of vegetables beside the house. A small barn behind. A gate leads back toward the neighbouring garden.
 ```
 
-Matches: `PLACES.farm`; Asher's lines (mending a fence, the hens), Fran's lines (the kitchen garden), Mitzie's line (the farm cat); the back window is Mitzie's (D-72). The wardbush is left out because it only exists after the quest.
+Matches: `PLACES.farm`; `LIVESTOCK` (hens, milk cow, pigs, bees; added 0.10); Asher's lines (mending a fence, the hens, the cow and the bee skeps), Fran's lines (the kitchen garden), Mitzie's line (the farm cat); the back window is Mitzie's (D-72). The wardbush is left out because it only exists after the quest.
 
 ### Woodland path. File: `woods-day.png`
 
