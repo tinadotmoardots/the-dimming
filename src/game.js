@@ -5,7 +5,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 13, MAX_ENERGY = 100;
+  const VERSION = 14, MAX_ENERGY = 100;
   // Creator (2026-12-30): the player has Energy and Health. Nothing lowers Health yet; what does is the creator's to decide with combat. The maximum is a stand-in.
   const MAX_HEALTH = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
@@ -80,10 +80,10 @@
   //   tags   what it counts as: dryable, grindable and brewable follow PROCESSES and BREWABLE (a test checks it); food and its kinds are for cooking and likes
   //   source where it comes from (ITEM_SOURCES); needs is the equipment that makes it
   // Ids from before 0.10 are unchanged. Every value, shape, colour and tag is provisional; the basis of each price is in docs/items-and-economy.md.
-  const ITEM_TYPES = {seed:'Seed',ingredient:'Potion ingredient',potion:'Potion',material:'Material',food:'Food'};
-  const ITEM_SHAPES = ['seed','leaf','root','mushroom','ground','potion','dust','cutting','egg','jug','wedge','pot','sack','bulb','meat','spice'];
+  const ITEM_TYPES = {seed:'Seed',ingredient:'Potion ingredient',potion:'Potion',material:'Material',food:'Food',tool:'Tool',tackle:'Tackle'};
+  const ITEM_SHAPES = ['seed','leaf','root','mushroom','ground','potion','dust','cutting','egg','jug','wedge','pot','sack','bulb','meat','spice','blade','cask','rod','hook','tool','candle'];
   const ITEM_SOURCES = {forage:'Foraged on the woodland path',pan:'Panned from the stream',garden:'Grown in the garden',wilderness:'Cut from a wardbush in the wilderness',dry:'Dried on the drying rack',grind:'Ground in the mortar',brew:'Brewed in the kettle',
-    supplies:'Bought from Petra',farm:'Bought at Asher and Fran’s farm',market:'Bought at a market stall',tavern:'Bought at the tavern',bakehouse:'Bought at the bakehouse',dell:'Brought from away by Dell'};
+    supplies:'Bought from Petra',farm:'Bought at Asher and Fran’s farm',market:'Bought at a market stall',tavern:'Bought at the tavern',bakehouse:'Bought at the bakehouse',workshop:'Bought at the carpenter’s workshop',dell:'Brought from away by Dell'};
   const item=(name,type,value,shape,color,tags,source,more)=>({name,type,value,shape,color,tags,source,...more});
   const rack={needs:'dryingRack'},mortar={needs:'mortar'},kettle={needs:'kettle'};
   const ITEMS = {
@@ -177,11 +177,37 @@
     myrrh:item('Myrrh','ingredient',12,'dust','#a86a4a',['resin','import'],['dell'],{lore:'A bitter resin used in salves and incense.'}),
     // Baked goods (0.10): the bakehouse and the pastry seller.
     bread:item('Bread','food',1,'wedge','#c9a06a',['food','grain','baked'],['bakehouse'],{unit:'loaf'}),
-    pasty:item('Pasties','food',2,'wedge','#d9b07a',['food','baked'],['market'],{unit:'one'})
+    pasty:item('Pasties','food',2,'wedge','#d9b07a',['food','baked'],['market'],{unit:'one'}),
+    // Tools and tackle (0.10.1, creator 2026-12-30: items may be on sale before anything uses them). `does` says what each is for; nothing uses them yet.
+    cookingPot:item('Cooking pot','tool',2,'pot','#b5653f',['kitchen', 'clay'],['supplies'],{does:'An earthenware pot for pottage, stews and boiling.'}),
+    bakestone:item('Bakestone','tool',4,'tool','#8f939c',['kitchen', 'stone'],['supplies'],{does:'A flat stone set by the fire for flat breads and cakes.'}),
+    quern:item('Hand quern','tool',24,'tool','#8f939c',['kitchen', 'stone'],['supplies'],{does:'Two stones turned by hand to grind grain.'}),
+    tallowCandles:item('Tallow candles','material',6,'candle','#e6dcb0',['light'],['supplies'],{does:'Candles of rendered fat, sold by the pound.',unit:'pound'}),
+    cuttingBoard:item('Cutting board','tool',2,'tool','#a8845a',['kitchen', 'wood'],['workshop'],{does:'A board for cutting on.'}),
+    pail:item('Pail','tool',24,'cask','#a8845a',['kitchen', 'wood'],['workshop'],{does:'A wooden bucket for milk and water.'}),
+    churn:item('Butter churn','tool',12,'cask','#b8946a',['kitchen', 'wood'],['workshop'],{does:'Turns cream into butter.'}),
+    cheesePress:item('Cheese press','tool',16,'tool','#98744a',['kitchen', 'wood'],['workshop'],{does:'Presses curds into cheese.'}),
+    barrel:item('Barrel','tool',12,'cask','#88643a',['kitchen', 'wood'],['workshop'],{does:'For salting meat and fish, or for keeping ale.'}),
+    fishingRod:item('Fishing rod and line','tackle',8,'rod','#a8845a',['fishing', 'wood'],['workshop'],{does:'A rod with a horsehair line.'}),
+    handcart:item('Handcart','tool',60,'tool','#78542a',['field', 'wood'],['workshop'],{does:'Carries a load too heavy for a basket.'}),
+    knife:item('Knife','tool',6,'blade','#aab0bb',['kitchen', 'metal', 'import'],['dell'],{does:'For cutting, gutting and slicing.'}),
+    skinningKnife:item('Skinning knife','tool',8,'blade','#c0c6d0',['field', 'metal', 'import'],['dell'],{does:'For dressing an animal in the field.'}),
+    fryingPan:item('Frying pan','tool',16,'pot','#7a808b',['kitchen', 'metal', 'import'],['dell'],{does:'A long-handled iron pan.'}),
+    spit:item('Spit','tool',12,'rod','#aab0bb',['kitchen', 'metal', 'import'],['dell'],{does:'An iron rod for roasting before the fire.'}),
+    gridiron:item('Gridiron','tool',12,'tool','#9aa0ab',['kitchen', 'metal', 'import'],['dell'],{does:'An iron grate to grill on or stand pots on.'}),
+    brassPot:item('Brass pot','tool',96,'pot','#c9a54a',['kitchen', 'metal', 'import'],['dell'],{does:'A large pot that lasts a lifetime.'}),
+    hooks:item('Fish hooks','tackle',2,'hook','#aab0bb',['fishing', 'metal', 'import'],['dell'],{does:'Five iron hooks.',unit:'five'}),
+    snare:item('Snares','tackle',2,'hook','#b8946a',['field', 'import'],['dell'],{does:'Cord nooses for rabbits and birds.'}),
+    axe:item('Axe','tool',20,'tool','#aab0bb',['field', 'metal', 'import'],['dell'],{does:'For felling and splitting firewood.'}),
+    spade:item('Spade','tool',12,'blade','#8a909b',['field', 'metal', 'import'],['dell'],{does:'An iron-shod spade for digging.'}),
+    pick:item('Pick','tool',20,'tool','#7a808b',['field', 'metal', 'import'],['dell'],{does:'For breaking rock.'}),
+    hammerChisel:item('Hammer and chisel','tool',16,'tool','#c0c6d0',['field', 'metal', 'import'],['dell'],{does:'For working stones out of rock.'})
   };
   // The goods added in 0.10; a save from before then has none of them.
   const GOODS_13 = ['eggs','milk','butter','cheese','honey','bacon','chicken','salt','flour','peas','onion','leek','cabbage','turnip','ale','pepper',
     'sageSeed','sage','rueSeed','rue','wormwoodSeed','wormwood','hyssopSeed','hyssop','fennelSeed','fennel','mintSeed','mint','betonySeed','betony','chamomileSeed','chamomile','mugwortSeed','mugwort','yarrowSeed','yarrow','comfreySeed','comfrey','poppySeed','poppy','henbaneSeed','henbane','valerianSeed','valerian','vervainSeed','vervain','stJohnsWortSeed','stJohnsWort','ginger','cinnamon','saffron','sugar','almonds','raisins','mandrake','frankincense','myrrh','bread','pasty'];
+  // The tools and tackle added in 0.10.1; a schema 13 save has none of them.
+  const GOODS_14 = ['cookingPot','bakestone','quern','tallowCandles','cuttingBoard','pail','churn','cheesePress','barrel','fishingRod','handcart','knife','skinningKnife','fryingPan','spit','gridiron','brassPot','hooks','snare','axe','spade','pick','hammerChisel'];
   // Herbalism 0.3. All names, properties, recipes, effects and costs below are provisional test content.
   const EQUIPMENT = {dryingRack:{name:'Drying rack'},mortar:{name:'Mortar and pestle'},kettle:{name:'Kettle'}};
   // Creator (after 0.9): every potion has only one recipe, an item that has not been processed fails in a brew, and every other pair of
@@ -251,6 +277,7 @@
   // Creator (2026-12-30): each place sells what makes sense for the building it is; the farm sells vegetables in season too; Dell sells what cannot be got in town.
   const STOCK = {
     supplies:[{item:'salt',seller:'petra',seasons:ALL_YEAR},{item:'flour',seller:'petra',seasons:ALL_YEAR},{item:'peas',seller:'petra',seasons:ALL_YEAR},
+      {item:'cookingPot',seller:'petra',seasons:ALL_YEAR},{item:'bakestone',seller:'petra',seasons:ALL_YEAR},{item:'quern',seller:'petra',seasons:ALL_YEAR},{item:'tallowCandles',seller:'petra',seasons:ALL_YEAR},
       {item:'sageSeed',seller:'petra',seasons:ALL_YEAR},{item:'rueSeed',seller:'petra',seasons:ALL_YEAR},{item:'wormwoodSeed',seller:'petra',seasons:ALL_YEAR},{item:'hyssopSeed',seller:'petra',seasons:ALL_YEAR},
       {item:'fennelSeed',seller:'petra',seasons:ALL_YEAR},{item:'mintSeed',seller:'petra',seasons:ALL_YEAR},{item:'betonySeed',seller:'petra',seasons:ALL_YEAR},{item:'chamomileSeed',seller:'petra',seasons:ALL_YEAR},
       {item:'mugwortSeed',seller:'petra',seasons:ALL_YEAR},{item:'yarrowSeed',seller:'petra',seasons:ALL_YEAR},{item:'comfreySeed',seller:'petra',seasons:ALL_YEAR},{item:'poppySeed',seller:'petra',seasons:ALL_YEAR},
@@ -260,9 +287,15 @@
       {item:'onion',seller:'fran',seasons:['Summer','Autumn','Winter']},{item:'leek',seller:'fran',seasons:['Autumn','Winter','Spring']},{item:'cabbage',seller:'fran',seasons:['Summer','Autumn','Winter']},{item:'turnip',seller:'fran',seasons:['Autumn','Winter']}],
     town:[{item:'onion',seller:'ansel',seasons:['Summer','Autumn','Winter']},{item:'leek',seller:'ansel',seasons:['Autumn','Winter','Spring']},{item:'cabbage',seller:'ansel',seasons:['Summer','Autumn','Winter']},{item:'turnip',seller:'ansel',seasons:['Autumn','Winter']},{item:'pasty',seller:'ansel',seasons:ALL_YEAR},
       {item:'pepper',seller:'dell',seasons:ALL_YEAR},{item:'ginger',seller:'dell',seasons:ALL_YEAR},{item:'cinnamon',seller:'dell',seasons:ALL_YEAR},{item:'saffron',seller:'dell',seasons:ALL_YEAR},{item:'sugar',seller:'dell',seasons:ALL_YEAR},
-      {item:'almonds',seller:'dell',seasons:ALL_YEAR},{item:'raisins',seller:'dell',seasons:ALL_YEAR},{item:'mandrake',seller:'dell',seasons:ALL_YEAR},{item:'frankincense',seller:'dell',seasons:ALL_YEAR},{item:'myrrh',seller:'dell',seasons:ALL_YEAR}],
+      {item:'almonds',seller:'dell',seasons:ALL_YEAR},{item:'raisins',seller:'dell',seasons:ALL_YEAR},{item:'mandrake',seller:'dell',seasons:ALL_YEAR},{item:'frankincense',seller:'dell',seasons:ALL_YEAR},{item:'myrrh',seller:'dell',seasons:ALL_YEAR},
+      // There is no smith in town yet, so metal goods come with Dell.
+      {item:'knife',seller:'dell',seasons:ALL_YEAR},{item:'skinningKnife',seller:'dell',seasons:ALL_YEAR},{item:'fryingPan',seller:'dell',seasons:ALL_YEAR},{item:'spit',seller:'dell',seasons:ALL_YEAR},
+      {item:'gridiron',seller:'dell',seasons:ALL_YEAR},{item:'brassPot',seller:'dell',seasons:ALL_YEAR},{item:'hooks',seller:'dell',seasons:ALL_YEAR},{item:'snare',seller:'dell',seasons:ALL_YEAR},
+      {item:'axe',seller:'dell',seasons:ALL_YEAR},{item:'spade',seller:'dell',seasons:ALL_YEAR},{item:'pick',seller:'dell',seasons:ALL_YEAR},{item:'hammerChisel',seller:'dell',seasons:ALL_YEAR}],
     tavern:[{item:'ale',seller:'bram',seasons:ALL_YEAR}],
-    eatery:[{item:'bread',seller:'nell',seasons:ALL_YEAR}]
+    eatery:[{item:'bread',seller:'nell',seasons:ALL_YEAR}],
+    workshop:[{item:'cuttingBoard',seller:'corin',seasons:ALL_YEAR},{item:'pail',seller:'corin',seasons:ALL_YEAR},{item:'churn',seller:'corin',seasons:ALL_YEAR},{item:'cheesePress',seller:'corin',seasons:ALL_YEAR},
+      {item:'barrel',seller:'corin',seasons:ALL_YEAR},{item:'fishingRod',seller:'corin',seasons:ALL_YEAR},{item:'handcart',seller:'corin',seasons:ALL_YEAR}]
   };
   const stockOf=(id,here)=>{let first=null;for(const [place,goods] of Object.entries(STOCK)){const g=goods.find(g=>g.item===id);if(g&&place===here)return {...g,place};if(g&&!first)first={...g,place};}return first;};
   const stockAt=location=>hasOwn(STOCK,location)?STOCK[location]:[];
@@ -473,7 +506,7 @@
     market:{name:'Market square',kind:'Public place',detail:'Stalls around the inn and tavern, where food sellers and traders set up. The town mailbox stands here.'},
     supplies:{name:'Supplies seller',kind:'Business',detail:'Seeds for the garden, Dust, pantry meals, salt, flour and dried peas.'},
     eatery:{name:'Bakehouse',kind:'Business',detail:'The town’s shared oven. Nell sells bread by the loaf.'},
-    workshop:{name:'Carpenter’s workshop',kind:'Business',detail:'Timber, tools and repairs.'},
+    workshop:{name:'Carpenter’s workshop',kind:'Business',detail:'Timber, repairs, furniture and wooden goods: pails, churns, barrels and fishing rods.'},
     storefront:{name:'Empty storefront',kind:'Business',detail:'A shop front that could be bought one day.'},
     parents:{name:'Parents’ home',kind:'Home',detail:'A smaller home for your parents’ retirement.'},
     house1:{name:'Hale and Odette’s house',kind:'Home',detail:'One of four family homes.'},
@@ -606,9 +639,9 @@
   const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
   const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
   // The items and rack hooks a save had up to 0.9 (schema 11).
-  const V12_ITEMS=Object.keys(ITEMS).filter(id=>!GOODS_13.includes(id)),V11_ITEMS=V12_ITEMS.filter(id=>id!=='driedBushLeaf'&&!UNNAMED.includes(id)),V11_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot'],oldRack=()=>Object.fromEntries(V11_RACK.map(id=>[id,0]));
+  const V13_ITEMS=Object.keys(ITEMS).filter(id=>!GOODS_14.includes(id)),V12_ITEMS=V13_ITEMS.filter(id=>!GOODS_13.includes(id)),V11_ITEMS=V12_ITEMS.filter(id=>id!=='driedBushLeaf'&&!UNNAMED.includes(id)),V11_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot'],oldRack=()=>Object.fromEntries(V11_RACK.map(id=>[id,0]));
   const V9_ITEMS=V11_ITEMS.filter(id=>id!=='lovePotion'),V9_PEOPLE=['asher','fran','mitzie','hale','odette','bram','petra','corin','garrick','lise','nell','ansel','tobias'];
-  const validFull=(s,version,scenes=true)=>{const now=version===VERSION,v12=version>=12;return validCore(s,version)&&validInventory(s.inventory,now?Object.keys(ITEMS):v12?V12_ITEMS:V11_ITEMS)&&validGarden(s.garden)&&(v12?validHerbalism(s):validHerbalism(s,V11_RACK,false))&&validTrade(s)&&validWorld(s)&&validStory(s,false,!v12)&&validWild(s)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'))&&(v12?validMess(s):!hasOwn(s,'mess'))&&(now?validSales(s):!hasOwn(s,'sales')&&!hasOwn(s,'receipt'));};
+  const validFull=(s,version,scenes=true)=>{const now=version===VERSION,v13=version>=13,v12=version>=12;return validCore(s,version)&&validInventory(s.inventory,now?Object.keys(ITEMS):v13?V13_ITEMS:v12?V12_ITEMS:V11_ITEMS)&&validGarden(s.garden)&&(v12?validHerbalism(s):validHerbalism(s,V11_RACK,false))&&validTrade(s)&&validWorld(s)&&validStory(s,false,!v12)&&validWild(s)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'))&&(v12?validMess(s):!hasOwn(s,'mess'))&&(v13?validSales(s):!hasOwn(s,'sales')&&!hasOwn(s,'receipt'));};
   // 9 → 10 (0.8): new townspeople, the love potion order, furniture and planned meals. Everything new starts empty; a love letter already received becomes the order.
   function to10(n){
     // Only what a save of that time could hold is carried here; the steps before this one add today's empty items and hooks, and 11 → 12 adds them back.
@@ -633,13 +666,20 @@
   // 12 → 13 (0.10): item records, food goods and selling to Dell. Every item held is kept; the new goods start at zero, with nothing sold and no receipt.
   function to13(n){
     if(!validFull(n,12))return null;
-    n={...n,version:VERSION,inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory},...initialSales()};
+    n={...n,version:13,inventory:{...Object.fromEntries(V13_ITEMS.map(id=>[id,0])),...n.inventory},...initialSales()};
+    return to14(n);
+  }
+  // 13 → 14 (0.10.1): tools and tackle. Every item held is kept; the new ones start at zero.
+  function to14(n){
+    if(!validFull(n,13))return null;
+    n={...n,version:VERSION,inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory}};
     return validState(n)?n:null;
   }
   function validState(s) {return validFull(s,VERSION);}
   // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations), 8 → 9 (wilderness and dried emberroot). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
+    if(validFull(s,13))return to14(clone(s));
     if(validFull(s,12))return to13(clone(s));
     if(validFull(s,11))return to12(clone(s));
     if(validFull(s,10,false))return to11(clone(s));
@@ -972,5 +1012,5 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,RAW,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,GOODS_14,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,RAW,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });

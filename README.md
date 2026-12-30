@@ -1,4 +1,4 @@
-# The Dimming — Item records prototype 0.10
+# The Dimming — Tools and tackle prototype 0.10.1
 
 A text-first, single-player cozy fantasy life simulation. This build gives every item a record with a type, a price, an inventory shape and colour, and tags. It adds food goods at the shops and the farm, and selling what you carry to Dell.
 
@@ -139,6 +139,13 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.10.1 — Tools and tackle
+
+- **Kitchen tools:** Petra sells a cooking pot, a bakestone, a hand quern and tallow candles. Corin sells a cutting board, pail, butter churn, cheese press and barrel at his workshop.
+- **Tackle and field tools:** Corin sells a fishing rod and line and a handcart. Dell sells the metal goods, since there is no smith in town yet: knives, a frying pan, spit, gridiron, brass pot, fish hooks, snares, an axe, spade, pick, and hammer and chisel.
+- Nothing uses these yet. They can be bought, carried, given and sold. Hover over one in the inventory to read what it is for.
+- **Save:** schema 13 saves load as schema 14 with nothing lost.
 
 ## 0.10 — Item records, prices and selling
 

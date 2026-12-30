@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.23 · Item records, prices and selling (prototype 0.10)  
-**Status:** Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
+**Version:** 0.24 · Tools and tackle (prototype 0.10.1)  
+**Status:** Prototype 0.10.1 implemented (tools and tackle on sale; the creator's decisions on Dell and storage; see section 27). Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -560,6 +560,7 @@ From 2026-12-30 the creator's decisions are logged in her own words in `docs/cre
 | D-126 | Last notes (Entry 4): the mailbox opens the party prompt and its text section goes; no Talk with a neighbor text where people have an icon; clicking Dell sells held items and he mails a receipt with the gold the next day; the eatery becomes something not yet implemented. | Creator | Built in 0.9.1, except selling to Dell, which is planned (T-99) |
 | D-127 | Go-ahead for milestone 0.10, the item record (`docs/creator-notes/notes-after-0.9.1.md`, Entry 1): "confirm with me anything you need my decisions on, and use the research (or notes about it if you haven't yet) to decide what to include, how much it should cost, and how it's obtained." | Creator | Built in 0.10, with selling to Dell from D-126. Six defaults await her answer (section 26) |
 | D-128 | Notes given before she had seen the 0.10 pull request (`docs/creator-notes/notes-after-0.9.1.md`, Entry 2): the farm sells vegetables too, within season; Dell sells things that cannot be got in town yet; what each place sells makes sense for the building; add a bunch of items in preparation for system design, and it is fine to buy and sell items without any usage; start with the potion ingredients; seeds for alchemy and potions come from research into the lore and medicine of the period, giving what can be grown, when, how long it takes and what it is used for. | Creator | Built in 0.10 for stock and for sixteen medicinal herbs; later passes add other kinds of item |
+| D-129 | "yeah, I agree with all of that." (`docs/creator-notes/notes-after-0.9.1.md`, Entry 3), in reply to: Dell pays half price, his coins arrive at the cottage on waking, he buys anything with a price, storage with a carry limit gets its own patch, and the next passes of items are tools and tackle, then flowers, gems and animal parts. | Creator | The four were built in 0.10; tools and tackle built in 0.10.1 |
 
 ## 11. Brainstorm inbox
 
@@ -816,3 +817,16 @@ Built from D-127 and from D-126 (selling to Dell). Her words are in `docs/creato
 - **Save:** schema 13 adds the new goods, seeds and herbs at zero, `sales` (what Dell took today) and `receipt` (his last receipt). A schema 12 save loads with every item kept.
 
 Open for the creator: defaults 1, 2, 3 and 6 (what Dell pays, where his coins arrive, what he buys, storage as its own patch); what the new herbs brew into; every price marked estimate; the item colours and shapes; the new farm lines; whether food should do anything before cooking is built.
+
+## 27. 0.10.1 — tools and tackle, and the creator's decisions on Dell and storage
+
+Built from D-128 ("add a bunch of items in preparation for system design and refinement. It's fine to buy and sell items without any usage") and D-129. Her words are in `docs/creator-notes/notes-after-0.9.1.md`, Entries 2 and 3.
+
+- **Decided by the creator (D-129):** Dell pays half the listed price; his coins arrive at the cottage on waking; he buys anything with a price; storage with a carry limit gets its own patch. These were stand-ins in section 26 and are now hers. Still stand-ins: the rounding up on the day's lot, and reading the receipt at the order box.
+- **Tools and tackle:** 23 items, each a full record with a `does` line saying what it is for. Nothing uses them yet. Petra sells the cooking pot, bakestone, hand quern and tallow candles. Corin sells the cutting board, pail, butter churn, cheese press, barrel, fishing rod and line, and handcart at his workshop. Dell sells the metal goods, because no smith works in town yet: knife, skinning knife, frying pan, spit, gridiron, brass pot, fish hooks, snares, axe, spade, pick, and hammer and chisel. When the forge is built (T-65) the metal goods move to the smith.
+- **Prices:** the checked ones are the cooking pot, brass pot, pail, barrel, axe, spade and tallow candles. The rest are the estimates from `docs/items-and-economy.md` section 3. The pail is 24 coins and the barrel 12, as in the source.
+- **Save:** schema 14 adds the 23 items at zero. A schema 13 save loads with every item, Dell's unpaid sales and his last receipt kept.
+
+Next passes of items, in the order she agreed: flowers, gems, animal parts. Storage and the carry limit are their own patch (T-60).
+
+Open for the creator: which tools the player owns at the start (the proposal gave a cooking pot, a knife and board, and a pail); every price marked estimate.

@@ -1,6 +1,6 @@
 # Task breakdown
 
-**Status:** plan, 2026-12-30, made from the creator's message of that day (D-101 to D-119). T-53 to T-56 were built in 0.9. T-59, T-61, T-63 and T-99 were built in 0.10, and T-62 in part. Nothing else here is built. The dependency picture is `docs/dependency-chart.md`.
+**Status:** plan, 2026-12-30, made from the creator's message of that day (D-101 to D-119). T-53 to T-56 were built in 0.9. T-59, T-61, T-63 and T-99 were built in 0.10, and T-62 in part; tools and tackle went on sale in 0.10.1. Nothing else here is built. The dependency picture is `docs/dependency-chart.md`.
 
 Each task is sized to be one bounded piece of work, as `AGENTS.md` requires. Sizes: S is under an hour of assistant work, M is one sitting, L should be split again before it starts. "Needs" lists what must be finished or answered first.
 
@@ -28,12 +28,12 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-14 | Is core information only what can be obtained at a dinner party, or everything about quests, backstories and special events, including what can also be found elsewhere? | Only what is obtained at the table counts toward "all core information" | T-91, T-93 |
 | Q-15 | The journal clears on sleep. Is what the player learns at the table kept in a permanent record? | Yes, a page of things learned, grouped by person | T-93 |
 | Q-16 | Is mundane information always true (the forecast is tomorrow's real weather)? | Yes | T-94 to T-96 |
-| Q-18 | What does Dell pay for what he buys? (0.10) | Half the listed price, rounded up. Built as a stand-in | T-99 |
-| Q-19 | Do Dell's coins arrive at the cottage on waking, or are they collected from the mailbox in the market square? (0.10) | At the cottage on waking; the receipt is read at the order box. Built as a stand-in | T-99 |
-| Q-20 | Does Dell buy everything with a price, including raw herbs, seeds and Dust? (0.10) | Yes. Built as a stand-in | T-99 |
+| Q-18 | What does Dell pay for what he buys? (0.10) | Half the listed price. Agreed by the creator 2026-12-30 (`docs/creator-notes/notes-after-0.9.1.md`, Entry 3); the rounding up is still a stand-in | T-99 |
+| Q-19 | Do Dell's coins arrive at the cottage on waking, or are they collected from the mailbox in the market square? (0.10) | At the cottage on waking. Agreed by the creator 2026-12-30 (Entry 3); reading the receipt at the order box is still a stand-in | T-99 |
+| Q-20 | Does Dell buy everything with a price, including raw herbs, seeds and Dust? (0.10) | Yes. Agreed by the creator 2026-12-30 (Entry 3) | T-99 |
 | Q-21 | Should shops sell tools that do nothing yet (pots, hooks, flower seeds)? (0.10) | No; each arrives with the system that uses it. Answered 2026-12-30: "It's fine to buy and sell items without any usage" (`docs/creator-notes/notes-after-0.9.1.md`, Entry 2) | T-62 |
 | Q-22 | Who sells which food, and in which seasons? (0.10; the list is in `docs/items-and-economy.md` section 7) | As built. Answered in part 2026-12-30: the farm sells vegetables in season too, Dell sells what cannot be got in town, and each place sells what makes sense for the building (Entry 2) | T-62, T-63 |
-| Q-23 | Should storage and the basket limit (T-60) be their own patch? (0.10) | Yes, after 0.10 | T-60 |
+| Q-23 | Should storage and the basket limit (T-60) be their own patch? (0.10) | Yes. Agreed by the creator 2026-12-30 (Entry 3) | T-60 |
 | Q-17 | The word "brownie" is first found about 200 years after the game's period; the medieval English name is "portune". Keep "brownie"? Which chores do they do? | Keep "brownie"; chores are proposed when the secret is designed | T-98 |
 
 ### Answers, 2026-12-30
@@ -81,9 +81,9 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
 | T-59 | Built 0.10. Item records: category, value, tags, source, needs. Existing 28 items migrated with ids kept | M | | A test checks every item has a category and value; old saves load |
-| T-60 | Not built; left out of 0.10 as a default awaiting the creator (Q-23). Storage: containers with capacity, basket limit per Q-10 | M | T-59, T-55, Q-10 | Items live in the basket or a container; nothing is lost on migration |
+| T-60 | Not built; its own patch, by the creator's agreement (Q-23). Storage: containers with capacity, basket limit per Q-10 | M | T-59, T-55, Q-10 | Items live in the basket or a container; nothing is lost on migration |
 | T-61 | Built 0.10 (`docs/items-and-economy.md` section 7). Price pass with the farthing yardstick | S | T-59, R-02, Q-07 | Every price has a source or is marked estimate in `docs/items-and-economy.md` |
-| T-62 | Built 0.10 for food, herb seeds and Dell's imports. Pots, hooks and flower seeds are still to add, as later passes of items. Shop stock: salt, flour, peas, pots, hooks, flower seeds at Petra's; stall goods at the market | M | T-59, T-61 | New goods can be bought at the right place only |
+| T-62 | Built 0.10 for food, herb seeds and Dell's imports. Pots, kitchen tools, hooks and other tackle went on sale in 0.10.1 (GDD section 27). Flower seeds come with the flowers pass. Shop stock: salt, flour, peas, pots, hooks, flower seeds at Petra's; stall goods at the market | M | T-59, T-61 | New goods can be bought at the right place only |
 | T-63 | Built 0.10. Farm goods: livestock on Asher and Fran's farm, with eggs, milk, honey and seasonal meat for sale | M | T-59, T-61 | Farm stock follows the season; buying works; the family's lines mention the animals |
 
 ### C. Town
@@ -91,7 +91,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
 | T-64 | Roll and add the new townspeople and their buildings; creator approves the roll first | M | Q-01, R-01 | The every-house-has-someone test passes with the new places |
-| T-65 | The forge: metal tools for sale | S | T-64, T-59, R-06 | Knife, hooks, pick, pan and spit come from the smith |
+| T-65 | Until this is built, Dell sells the metal goods (0.10.1); they move to the smith here. The forge: metal tools for sale | S | T-64, T-59, R-06 | Knife, hooks, pick, pan and spit come from the smith |
 | T-66 | Dell as courier: trip days, trade goods from the east | M | T-59, T-61, R-11 | He is away on trip days and his stock changes on return |
 
 ### D. Gathering
