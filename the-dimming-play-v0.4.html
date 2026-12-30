@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>The Dimming</title>
+  <style>
+:root{color-scheme:dark;--bg:#181a21;--panel:#22252e;--line:#393e49;--text:#e6e3dc;--muted:#b3b7c3;--accent:#d5b781;--green:#91b39e;--focus:#e9c88b;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#2c2b3b 0,transparent 55%),var(--bg);color:var(--text);min-height:100vh}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.55}h1,h2,h3,p{margin:0}h1,.scene h2{font-family:Georgia,serif;font-weight:400}h1{font-size:43px;letter-spacing:-1.7px;line-height:1.05}.shell{max-width:1500px;min-width:920px;margin:auto;padding:34px 36px 22px}.masthead,.brand,.status-bar,.energy-label,.section-heading,.footer,.save-tools,.pantry{display:flex;align-items:center;justify-content:space-between}.brand{gap:17px}.sigil{font-family:Georgia,serif;font-size:40px;color:var(--accent);border:1px solid #83765e;width:62px;height:62px;border-radius:50%;display:grid;place-items:center}.label,.section-label{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent)}.build{text-align:right;display:grid;gap:7px}#save-status{font-size:12px;color:var(--green)}#save-status.error{color:#f4a29d}.status-bar{margin:26px 0 20px;padding:17px 22px;background:#20232b;border:1px solid var(--line);border-radius:9px;gap:28px}.status-bar>div{flex:1;display:grid;gap:5px}.status-bar>div+div{border-left:1px solid var(--line);padding-left:27px}.status-bar strong{font-size:22px;font-weight:550;font-variant-numeric:tabular-nums}.muted{color:var(--muted);font-size:13px}.small{font-size:12px;line-height:1.6}.energy-label strong{font-size:15px}.energy-label{gap:10px}progress{width:100%;height:8px;border:0;border-radius:8px;overflow:hidden;appearance:none;background:#3b414a}progress::-webkit-progress-bar{background:#3b414a;border-radius:8px}progress::-webkit-progress-value{background:var(--green);border-radius:8px}progress::-moz-progress-bar{background:var(--green);border-radius:8px}progress.low::-webkit-progress-value{background:#d2a16b}progress.low::-moz-progress-bar{background:#d2a16b}.layout{display:grid;grid-template-columns:220px minmax(390px,1fr) 260px;gap:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.side-panel,.journal{padding:20px 17px}.section-label{margin-bottom:12px}nav{display:grid;gap:5px}.place{padding:11px 12px;text-align:left;background:transparent;color:var(--text);border:1px solid transparent;border-radius:6px;display:flex;align-items:center;justify-content:space-between}.place:hover:not(:disabled),.quiet:hover{background:#333743}.place[aria-current=true]{background:#343b43;border-color:#526459;opacity:1;color:#e1e9df}.place small{font-size:10px;color:var(--green)}.side-divider{border-top:1px solid var(--line);margin:22px 0}.rhythm{list-style:none;margin:0;padding:0;display:grid;gap:14px}.rhythm li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)}.rhythm .marker{color:#818796;width:15px;text-align:center}.rhythm .current{color:var(--text);font-weight:650}.rhythm .current .marker{color:var(--accent)}.rhythm .past .marker{color:var(--green)}.rhythm small{display:block;font-size:11px;color:var(--muted);margin-top:2px}.pantry{margin:0 0 8px}.pantry strong{color:var(--accent);font-variant-numeric:tabular-nums}.scene{position:relative;overflow:hidden;min-height:215px;display:flex;align-items:end;border-bottom:1px solid var(--line);isolation:isolate;background:#353749}.sky{position:absolute;inset:0;z-index:-2;background:linear-gradient(#303348,#565366 60%,#444651)}.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1c202ce8 0%,#1c202ca0 55%,#1c202c20),linear-gradient(0deg,#1b2028 0%,transparent 85%);z-index:-1}.orb{position:absolute;right:14%;top:19%;width:54px;height:54px;background:#c8c2b4;border-radius:50%;opacity:.25;box-shadow:0 0 45px #ded2ae33}.hills{position:absolute;inset:34% 0 0;background:#343b49;clip-path:polygon(0 65%,12% 36%,24% 52%,42% 9%,57% 56%,75% 20%,89% 40%,100% 13%,100% 100%,0 100%)}.hills.front{background:#25323a;inset:51% 0 0;clip-path:polygon(0 33%,14% 58%,30% 30%,46% 52%,65% 13%,81% 42%,100% 2%,100% 100%,0 100%)}.scene.night .sky{background:radial-gradient(circle at 10% 20%,#e4dbbd 0 1px,transparent 2px),radial-gradient(circle at 75% 22%,#e4dbbd 0 1px,transparent 2px),radial-gradient(circle at 60% 12%,#e4dbbd 0 1px,transparent 2px),radial-gradient(circle at 88% 45%,#e4dbbd 0 1px,transparent 2px),linear-gradient(#171e36,#35394c)}.scene.night .orb{opacity:.8;box-shadow:0 0 30px #ded2ae44}.scene-copy{padding:26px;max-width:85%}.scene h2{font-size:34px;line-height:1.1;margin:0 0 12px}.scene-copy>p:last-child{font-size:14px;line-height:1.65;color:#e4e3e4}.main-content{padding:23px 24px 12px}.section-heading{gap:10px;margin-bottom:12px}.section-heading h2{font-size:16px;font-weight:600}.activities{display:grid;gap:8px}.activity{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:var(--text);background:#292d37;border:1px solid #414652;border-radius:7px;padding:12px 14px;min-height:53px;width:100%}.activity:hover:not(:disabled){background:#363e45;border-color:#718a79}.activity .cost{font-size:11px;color:var(--muted);white-space:nowrap}.activity:disabled .cost{color:var(--accent)}.transition{margin-top:25px;border-top:1px solid var(--line);padding:20px 0 4px;display:grid;gap:15px}.next-actions{display:grid;gap:8px}.primary{border:1px solid #dbc395;background:#cbb17e;border-radius:7px;color:#20232b;font-weight:700;padding:13px 15px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px}.primary:hover{background:#e3ca99}.secondary{border:1px solid #596473;background:transparent;color:var(--text);border-radius:7px;text-align:left;padding:11px 14px}.secondary:hover{background:#343b43}.feedback{min-height:22px;margin-top:12px;font-size:12px;line-height:1.6;color:var(--green)}.feedback.error{color:#f4a29d}.journal .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}.journal-list{list-style:none;margin:18px 0 0;padding:0;max-height:540px;overflow:auto;scrollbar-color:#555d6b transparent}.journal-list li{border-top:1px solid var(--line);padding:13px 1px;line-height:1.55;font-size:13px}.journal-list li:first-child{border-top:0;padding-top:0}.journal-list time{display:block;font-size:10px;letter-spacing:.4px;color:var(--accent);margin-bottom:4px}.footer{margin:20px 0 0;padding:12px 0;gap:20px;justify-content:flex-end}.save-tools{gap:5px}.quiet{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 10px;border-radius:5px;font-size:12px;white-space:nowrap}.danger{color:#e0aaa4}@media(max-width:1150px){.shell{padding:25px 20px}.layout{grid-template-columns:190px minmax(380px,1fr) 210px;gap:12px}.side-panel,.journal{padding:16px 12px}.main-content{padding:20px 18px}.scene-copy{padding:22px}}
+
+.startup-warning{margin-top:20px;padding:14px 18px;border:1px solid #8a7657;border-radius:7px;color:#e6cfaa;background:#332e2a;line-height:1.6}.startup-warning[hidden]{display:none}.startup-warning strong{display:block}
+
+.recipe-book summary{cursor:pointer;color:var(--text);font-weight:600;font-size:13px;padding:4px 0}.recipe-book summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}.recipe-book p{margin-top:10px;line-height:1.5}
+
+.garden-panel{margin-top:24px}.garden-panel[hidden]{display:none}.garden-reserve,.plot-detail{border:1px solid var(--line);border-radius:7px;padding:12px;display:grid;gap:10px}.garden-line{display:flex;justify-content:space-between;align-items:center;font-size:13px}.garden-reserve progress::-webkit-progress-value{background:var(--accent)}.garden-reserve progress::-moz-progress-bar{background:var(--accent)}.garden-beds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.garden-bed{background:#252a32;border:1px solid var(--line);border-radius:7px;padding:9px}.garden-bed h3,.plot-detail h3{font-size:13px;font-weight:600}.garden-spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}.plot{min-width:0;min-height:77px;text-align:left;display:grid;align-content:start;gap:3px;border:1px solid #514b46;background:#37332f;color:var(--text);border-radius:4px;padding:7px 5px;overflow-wrap:anywhere}.plot:hover{border-color:var(--accent)}.plot[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.plot.growing,.plot.neglected,.plot.ready{background:#303e35}.plot.out-of-season{background:#363645}.plot.dead{background:#483738}.plot-number,.plot-status{font-size:10px;color:var(--muted)}.plot-name{font-size:12px;font-weight:600}.plot.ready .plot-status{color:#b8d9a4}.plot.dead .plot-status{color:#f4a29d}.seed-select{width:100%;min-width:0;padding:10px;background:#292d37;border:1px solid #596473;border-radius:5px;color:var(--text);font:inherit}.plot-detail p{font-size:13px}.plot-detail .activity{min-height:44px}.plot-detail .cost{white-space:normal;text-align:right}.garden-reserve .activity{min-height:44px}
+
+.workbench{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:start}
+.recipe-book .book-heading{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.recipe-book .book-entry{margin-bottom:12px}.recipe-book .book-entry>p.muted{margin:2px 0 4px}
+.recipe-book .book-row{display:flex;flex-direction:column;gap:1px;margin:0 0 6px;font-size:13px;line-height:1.35}
+.recipe-book .book-row small{font-size:12px}.recipe-book .book-row small.ready{color:var(--green)}
+
+</style>
+  
+  
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand"><div class="sigil" aria-hidden="true">◒</div><div><h1>The Dimming</h1></div></div>
+      <div class="build"><span id="save-status" role="status">Loading…</span></div>
+    </header>
+    <section id="startup-warning" class="startup-warning" role="status"><strong>The game has not started yet.</strong> If this message stays visible, download the file and open it in Chrome or Safari on your Mac, not a file preview. If it still appears in a browser, check that JavaScript is enabled.</section>
+    <section class="status-bar" aria-label="Current game status">
+      <div><span class="label">Calendar</span><strong id="date">—</strong><span id="weekday" class="muted">—</span></div>
+      <div><span class="label">Time of day</span><strong id="time">—</strong><span id="phase" class="muted">—</span></div>
+      <div class="energy-block"><div class="energy-label"><span class="label">Energy</span><strong id="energy">—</strong></div><progress id="energy-meter" max="100" value="100" aria-label="Energy"></progress></div>
+    </section>
+    <div class="layout">
+      <aside class="side-panel panel" aria-label="Navigation and daily routine">
+        <h2 class="section-label">Places</h2><nav id="places" aria-label="Travel"></nav>
+        <div class="side-divider"></div><h2 class="section-label">Daily routine</h2><ol id="rhythm" class="rhythm"></ol>
+        <div class="side-divider"></div><h2 class="section-label">Inventory</h2><div class="pantry"><span>Coins</span><strong id="money">—</strong></div><div class="pantry"><span>Pantry meals</span><strong id="pantry">—</strong></div><div id="inventory"></div>
+        <div class="side-divider"></div><details class="recipe-book"><summary>Family recipe book</summary><div id="recipe-book"></div></details>
+      </aside>
+      <main class="main-panel panel" id="main">
+        <div class="scene" id="scene"><div class="sky" aria-hidden="true"><span class="orb"></span><span class="hills back"></span><span class="hills front"></span></div><div class="scene-copy"><h2 id="scene-title">—</h2><p id="scene-description">—</p></div></div>
+        <div class="main-content"><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="orders-panel" class="garden-panel" hidden aria-label="Order box"></section><section id="shop-panel" class="garden-panel" hidden aria-label="Supplies"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
+          <section class="transition" aria-label="Advance time"><div id="next-actions" class="next-actions"></div></section>
+          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        </div>
+      </main>
+      <aside class="journal panel" aria-label="Activity journal"><div class="section-heading"><h2>Journal</h2><span class="dot" aria-hidden="true"></span></div><ol id="journal" class="journal-list"></ol></aside>
+    </div>
+    <footer class="footer"><div class="save-tools"><button id="export" disabled class="quiet">Export save</button><button id="import" disabled class="quiet">Import save</button><input type="file" id="import-file" accept=".json,application/json" hidden><button id="reset" disabled class="quiet danger">New game</button></div></footer>
+    <noscript>JavaScript is required to play.</noscript>
+  </div>
+<script>
+/* The Dimming — deterministic rules, independent of the browser UI. */
+(function (root, factory) {
+  const rules = factory();
+  if (typeof module === 'object' && module.exports) module.exports = rules;
+  else root.Dimming = rules;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const VERSION = 5, MAX_ENERGY = 100;
+  const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
+  const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const PHASES = [
+    {name:'Early morning', time:'5:00 AM', meal:'Breakfast'},
+    {name:'Morning', time:'7:00 AM', meal:'Lunch'},
+    {name:'Afternoon', time:'12:00 PM', meal:'Dinner'},
+    {name:'Evening', time:'6:00 PM'},
+    {name:'Night', time:'Night'}
+  ];
+  const LOCATIONS = {
+    home: {name:'Home', subtitle:'Your cottage', day:'A faint grey light rests against the window. The cottage is quiet, with a few familiar belongings and the work your father left in your hands.', night:'The window reflects the warm lamplight. Beyond it the stars are sharp and countless. Your rocking chair sits near the window.'},
+    garden: {name:'Garden', subtitle:'Behind the cottage', day:'The garden beds lie beneath a muted violet sky. There is always something to tend here, even on the quietest days.', night:'The beds are still beneath the stars. A small lantern marks the path back to the cottage.'},
+    town: {name:'Town', subtitle:'The village lane', day:'Familiar faces pass along the lane. A few lamps burn even in the day, and someone calls a greeting from a doorway.', night:'Lamplight spills from shuttered windows. The lane is quieter now, but you still feel at home.'},
+    woods: {name:'Woodland path', subtitle:'A safe path near town', day:'Tall trees rise above the path. Their leaves are unusually lush near the stream. You can wander here without worrying about danger.', night:'The trees frame a clear, star-filled sky. You follow the familiar path, well within the safe woods.'}
+  };
+  const ACTIVITIES = {
+    wash:{label:'Wash and brush your teeth', location:'home', cost:0, once:true, result:'You wash up and feel ready for the day.'},
+    tidy:{label:'Tidy the cottage', location:'home', cost:10, once:true, result:'You sweep the floor and put the cottage in order.'},
+    water:{label:'Water the garden', location:'garden', cost:10, once:true, result:'You water the beds carefully.'},
+    weed:{label:'Clear the garden beds', location:'garden', cost:20, once:true, result:'You pull weeds and clear the beds.'},
+    chat:{label:'Talk with a neighbor', location:'town', cost:0, once:true, result:'You catch up with a familiar face. It is good to be among friends.'},
+    visit:{label:'Visit your parents', location:'town', cost:0, once:true, result:'Your parents are settling into retirement. They remind you that you are always welcome at their table.'},
+    wander:{label:'Wander along the path', location:'woods', cost:0, result:'You take in the quiet woodland and listen to the stream.'},
+    forage:{label:'Forage', location:'woods', cost:15, result:'You gather a handful of wild herbs.', item:'wildHerb'},
+    pan:{label:'Pan for Dust', location:'woods', cost:25, result:'You carefully pan the stream and collect a small measure of Dust.', item:'dust'},
+    walk:{label:'Take a long woodland walk', location:'woods', cost:25, result:'You take the longer trail and return pleasantly tired.'},
+    observe:{label:'Observe the stream', location:'woods', cost:0, result:'The water carries very fine particles. The tallest trees stand near its banks.'}
+  };
+  // Provisional content and balance; crop rules are data-driven.
+  const GARDEN = {beds:6, spacesPerBed:4, dustDays:7, neglectLimit:3, plantCost:2, harvestCost:3, removeCost:2, dustCost:5};
+  const PLANTS = {
+    silverleaf:{name:'Silverleaf', seed:'silverleafSeed', seasons:['Spring','Summer'], days:3, harvest:{part:'leaves',item:'silverleafLeaf',quantity:2,regrow:2}},
+    emberroot:{name:'Emberroot', seed:'emberrootSeed', seasons:['Spring','Autumn'], days:4, harvest:{part:'root',item:'emberrootRoot',quantity:1,regrow:0,returnSeed:1}}
+  };
+  const V3_ITEMS = ['wildHerb','dust','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot'];
+  const ITEMS = {wildHerb:{name:'Wild herbs'},dust:{name:'Dust'},silverleafSeed:{name:'Silverleaf seeds'},emberrootSeed:{name:'Emberroot seeds'},silverleafLeaf:{name:'Silverleaf leaves'},emberrootRoot:{name:'Emberroot roots'},
+    driedSilverleaf:{name:'Dried silverleaf'},driedWildHerb:{name:'Dried wild herbs'},groundEmberroot:{name:'Ground emberroot'},
+    calmingTea:{name:'Calming tea'},growthTonic:{name:'Growth tonic'},warmingDraught:{name:'Warming draught'},bitterDraught:{name:'Bitter draught'}};
+  // Herbalism 0.3. All names, properties, recipes, effects and costs below are provisional test content.
+  const EQUIPMENT = {dryingRack:{name:'Drying rack'},mortar:{name:'Mortar and pestle'},kettle:{name:'Kettle'}};
+  const PROPERTIES = {soothing:{name:'Soothing',potion:'calmingTea'},quickening:{name:'Quickening',potion:'growthTonic'},warming:{name:'Warming',potion:'warmingDraught'},bitter:{name:'Bitter',potion:'bitterDraught'}};
+  // Each ingredient or preparation has two properties. A brew of two ingredients expresses the property they share.
+  const INGREDIENTS = {silverleafLeaf:['quickening','bitter'],driedSilverleaf:['soothing','quickening'],wildHerb:['bitter','soothing'],driedWildHerb:['soothing','warming'],emberrootRoot:['warming','bitter'],groundEmberroot:['warming','quickening']};
+  const PROCESSES = {
+    dry:{name:'Dry',equipment:'dryingRack',cost:2,overnight:true,capacity:6,outputs:{silverleafLeaf:'driedSilverleaf',wildHerb:'driedWildHerb'}},
+    grind:{name:'Grind',equipment:'mortar',cost:5,outputs:{emberrootRoot:'groundEmberroot'}}
+  };
+  const BREW = {equipment:'kettle',cost:10};
+  const POTIONS = {
+    calmingTea:{description:'A mild tea for restless nights. Customers ask for it.'},
+    growthTonic:{description:'Poured on the beds, it gives tended plants an extra day of growth overnight.',use:'garden'},
+    warmingDraught:{description:'Restores some energy once a day.',use:'energy',energy:25},
+    bitterDraught:{description:'Unpleasant, with no known use.'}
+  };
+  const INHERITED_RECIPES = ['driedSilverleaf+driedWildHerb','driedSilverleaf+groundEmberroot'];
+  // Making a living 0.4. Customers, prices, order rules, shop stock and the currency are provisional test content.
+  const CUSTOMERS = {neighbor:{name:'A neighbor'},tavernKeeper:{name:'The tavern keeper'},farmer:{name:'A farmer'},trader:{name:'A traveling trader'}};
+  const PRICES = {calmingTea:6,warmingDraught:8,growthTonic:10};
+  const ORDERS = {capacity:3,history:10,maxQuantity:9};
+  // A new request arrives overnight while the box has room. Requests follow this fixed rotation so the rules stay deterministic.
+  const ORDER_ROTATION = [
+    {customer:'neighbor',item:'calmingTea',quantity:1},{customer:'tavernKeeper',item:'warmingDraught',quantity:1},{customer:'farmer',item:'growthTonic',quantity:1},
+    {customer:'neighbor',item:'calmingTea',quantity:2},{customer:'trader',item:'warmingDraught',quantity:2},{customer:'tavernKeeper',item:'calmingTea',quantity:1}
+  ];
+  const SHOP = {silverleafSeed:{name:'Silverleaf seed',price:2},emberrootSeed:{name:'Emberroot seed',price:3},dust:{name:'Dust',price:6},pantryMeal:{name:'Pantry meal',price:4,pantry:true}};
+  const coins=n=>`${n} coin${n===1?'':'s'}`;
+  const customerName=o=>{const name=CUSTOMERS[o.customer].name;return name[0].toLowerCase()+name.slice(1);};
+  const pendingOrders=s=>s.orders.filter(o=>o.status!=='fulfilled');
+  function addOrder(n){const t=ORDER_ROTATION[n.orderCount%ORDER_ROTATION.length];n.orders.push({id:n.orderCount,customer:t.customer,item:t.item,quantity:t.quantity,reward:PRICES[t.item]*t.quantity,day:n.absoluteDay,status:'open'});n.orderCount++;}
+  const initialTrade = day => {const n={money:0,orders:[],orderCount:0,absoluteDay:day};addOrder(n);delete n.absoluteDay;return n;};
+  const pairKey=(a,b)=>[a,b].sort().join('+');
+  const validPair=key=>{if(typeof key!=='string')return false;const p=key.split('+');return p.length===2&&p[0]<p[1]&&hasOwn(INGREDIENTS,p[0])&&hasOwn(INGREDIENTS,p[1]);};
+  function brewResult(a,b){const shared=INGREDIENTS[a].find(p=>INGREDIENTS[b].includes(p));return shared?{property:shared,potion:PROPERTIES[shared].potion}:null;}
+  // Properties the player has learned: one per recorded recipe, for both of its ingredients.
+  function knownProperties(s){const known={};for(const id of Object.keys(INGREDIENTS))known[id]=[];for(const key of s.recipes){const [a,b]=key.split('+'),r=brewResult(a,b);for(const id of [a,b])if(!known[id].includes(r.property))known[id].push(r.property);}return known;}
+  const initialInventory = () => ({wildHerb:0,dust:3,silverleafSeed:12,emberrootSeed:12,silverleafLeaf:0,emberrootRoot:0,driedSilverleaf:0,driedWildHerb:0,groundEmberroot:0,calmingTea:0,growthTonic:0,warmingDraught:0,bitterDraught:0});
+  const initialRack = () => Object.fromEntries(Object.keys(PROCESSES.dry.outputs).map(id=>[id,0]));
+  const rackCount = s => Object.values(s.rack).reduce((a,b)=>a+b,0);
+  const initialHerbalism = () => ({rack:initialRack(),equipment:Object.keys(EQUIPMENT),recipes:[...INHERITED_RECIPES],failures:[],draughtTaken:false});
+  const initialGarden = () => ({dust:GARDEN.dustDays,tonic:false,plots:Array.from({length:GARDEN.beds*GARDEN.spacesPerBed},()=>null)});
+  const plotIndex = i=>Number.isInteger(i)&&i>=0&&i<GARDEN.beds*GARDEN.spacesPerBed;
+  const inSeason=(plant,day)=>PLANTS[plant].seasons.includes(calendar(day).season);
+  const mature=plot=>plot&&!plot.dead&&plot.progress>=PLANTS[plot.plant].days;
+  function plotStatus(s,plot){if(!plot)return 'Empty';if(plot.dead)return 'Dead';if(!inSeason(plot.plant,s.absoluteDay))return 'Out of season';if(mature(plot))return 'Ready';if(plot.neglect)return 'Neglected';return 'Growing';}
+  function updateGarden(n){
+    const watered=n.completed.includes('water'), dust=n.garden.dust>0; let deaths=0;
+    for(const plot of n.garden.plots){if(!plot||plot.dead)continue;
+      if(!watered||!dust){plot.neglect++;if(plot.neglect>=GARDEN.neglectLimit){plot.dead=true;deaths++;}continue;}
+      plot.neglect=0;
+      if(inSeason(plot.plant,n.absoluteDay))plot.progress=Math.min(PLANTS[plot.plant].days,plot.progress+1+(n.garden.tonic?1:0));
+    }
+    n.garden.tonic=false;n.garden.dust=Math.max(0,n.garden.dust-1);return deaths;
+  }
+  const LOG_LIMIT = 40;
+  const initialState = () => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
+  const calendar = (day) => ({year:Math.floor(day/120)+1, season:SEASONS[Math.floor((day%120)/30)], day:day%30+1, weekday:WEEKDAYS[day%7]});
+  const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const clone = s => JSON.parse(JSON.stringify(s));
+  function validCore(s,version) {
+    return !!s && s.version===version && Number.isSafeInteger(s.absoluteDay) && s.absoluteDay>=0 && s.absoluteDay<Number.MAX_SAFE_INTEGER &&
+      Number.isInteger(s.phase) && s.phase>=0 && s.phase<5 && Number.isInteger(s.energy) && s.energy>=0 && s.energy<=MAX_ENERGY &&
+      hasOwn(LOCATIONS,s.location) && Number.isSafeInteger(s.pantry) && s.pantry>=0 &&
+      Array.isArray(s.completed) && new Set(s.completed).size===s.completed.length && s.completed.every(id=>hasOwn(ACTIVITIES,id)&&ACTIVITIES[id].once) &&
+      Array.isArray(s.log) && s.log.length<=LOG_LIMIT && s.log.every(e=>e && Number.isSafeInteger(e.day)&&e.day>=0&&e.day<=s.absoluteDay&&Number.isInteger(e.phase)&&e.phase>=0&&e.phase<5&&typeof e.text==='string'&&e.text.length<=500);
+  }
+  function validInventory(inv,ids){return !!inv&&typeof inv==='object'&&!Array.isArray(inv)&&Object.keys(inv).length===ids.length&&ids.every(id=>hasOwn(inv,id)&&Number.isSafeInteger(inv[id])&&inv[id]>=0);}
+  function validGarden(g){return !!g&&Number.isInteger(g.dust)&&g.dust>=0&&g.dust<=GARDEN.dustDays&&Array.isArray(g.plots)&&g.plots.length===GARDEN.beds*GARDEN.spacesPerBed&&g.plots.every(p=>p===null||(p&&hasOwn(PLANTS,p.plant)&&Number.isInteger(p.progress)&&p.progress>=0&&p.progress<=PLANTS[p.plant].days&&Number.isInteger(p.neglect)&&p.neglect>=0&&p.neglect<=GARDEN.neglectLimit&&typeof p.dead==='boolean'&&p.dead===(p.neglect===GARDEN.neglectLimit)));}
+  const uniqueList=(list,ok)=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(ok);
+  function validHerbalism(s){
+    const rackIds=Object.keys(PROCESSES.dry.outputs);
+    return !!s.rack&&typeof s.rack==='object'&&!Array.isArray(s.rack)&&Object.keys(s.rack).length===rackIds.length&&rackIds.every(id=>hasOwn(s.rack,id)&&Number.isInteger(s.rack[id])&&s.rack[id]>=0)&&rackCount(s)<=PROCESSES.dry.capacity&&
+      uniqueList(s.equipment,id=>typeof id==='string'&&hasOwn(EQUIPMENT,id))&&
+      uniqueList(s.recipes,key=>validPair(key)&&!!brewResult(...key.split('+')))&&uniqueList(s.failures,key=>validPair(key)&&!brewResult(...key.split('+')))&&
+      typeof s.draughtTaken==='boolean'&&typeof s.garden.tonic==='boolean';
+  }
+  function validTrade(s){
+    if(!Number.isSafeInteger(s.money)||s.money<0||!Number.isSafeInteger(s.orderCount)||s.orderCount<0||!Array.isArray(s.orders))return false;
+    let last=-1;
+    for(const o of s.orders){
+      if(!o||typeof o!=='object'||!Number.isSafeInteger(o.id)||o.id<=last||o.id>=s.orderCount)return false;last=o.id;
+      if(typeof o.customer!=='string'||!hasOwn(CUSTOMERS,o.customer)||typeof o.item!=='string'||!hasOwn(PRICES,o.item))return false;
+      if(!Number.isInteger(o.quantity)||o.quantity<1||o.quantity>ORDERS.maxQuantity||!Number.isSafeInteger(o.reward)||o.reward<0)return false;
+      if(!Number.isSafeInteger(o.day)||o.day<0||o.day>s.absoluteDay||!['open','accepted','fulfilled'].includes(o.status))return false;
+    }
+    const pending=pendingOrders(s).length;
+    return pending<=ORDERS.capacity&&s.orders.length-pending<=ORDERS.history;
+  }
+  const validV4=s=>validCore(s,4)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s);
+  function validState(s) {return validCore(s,VERSION)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s);}
+  // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money). Existing progress is kept; new fields start at their defaults.
+  function loadState(s) {
+    if(validState(s)) return clone(s);
+    let n=null;
+    if((validCore(s,1)&&!hasOwn(s,'inventory')||validCore(s,2)&&validInventory(s.inventory,['wildHerb']))&&!hasOwn(s,'garden'))n={...clone(s),inventory:{...initialInventory(),wildHerb:s.inventory?s.inventory.wildHerb:0},garden:initialGarden()};
+    else if(validCore(s,3)&&validInventory(s.inventory,V3_ITEMS)&&validGarden(s.garden)&&!hasOwn(s,'recipes')){n=clone(s);n.inventory={...initialInventory(),...n.inventory};n.garden={dust:n.garden.dust,tonic:false,plots:n.garden.plots};}
+    if(n)n={...n,...initialHerbalism()};
+    else if(validV4(s)&&!hasOwn(s,'orders')&&!hasOwn(s,'money'))n=clone(s);
+    if(!n)return null;
+    n={...n,...initialTrade(n.absoluteDay),version:VERSION};
+    return validState(n)?n:null;
+  }
+  function available(s, action) {
+    if (!action || typeof action.type!=='string') return 'Unknown action.';
+    switch(action.type) {
+      case 'travel': return !hasOwn(LOCATIONS,action.to) ? 'Unknown location.' : action.to===s.location ? 'You are already here.' : null;
+      case 'activity': {
+        const a=hasOwn(ACTIVITIES,action.id)?ACTIVITIES[action.id]:null;
+        if(!a) return 'Unknown activity.';
+        if(a.location!==s.location) return 'You need to be in the right location.';
+        if(a.once&&s.completed.includes(action.id)) return 'Already done today.';
+        if(a.item&&s.inventory[a.item]>=Number.MAX_SAFE_INTEGER) return 'Inventory is full.';
+        if(s.energy<a.cost) return 'Not enough energy. You can still travel, socialize and eat.';
+        return null;
+      }
+      case 'plant': case 'harvest': case 'removePlant': case 'replenishDust': {
+        if(s.location!=='garden')return 'Visit the garden first.';
+        if(action.type==='replenishDust'){
+          if(s.garden.dust===GARDEN.dustDays)return 'Dust reserve is full.';
+          if(!s.inventory.dust)return 'No Dust in inventory.';
+          return s.energy<GARDEN.dustCost?'Not enough energy.':null;
+        }
+        if(!plotIndex(action.plot))return 'Unknown planting space.';
+        const plot=s.garden.plots[action.plot];
+        if(action.type==='plant'){
+          if(plot)return 'This space is occupied.';
+          if(!hasOwn(PLANTS,action.plant))return 'Unknown plant.';
+          if(!inSeason(action.plant,s.absoluteDay))return 'Out of season.';
+          if(!s.inventory[PLANTS[action.plant].seed])return 'No seeds available.';
+          return s.energy<GARDEN.plantCost?'Not enough energy.':null;
+        }
+        if(!plot)return 'This space is empty.';
+        if(action.type==='removePlant')return s.energy<GARDEN.removeCost?'Not enough energy.':null;
+        if(!mature(plot)||!inSeason(plot.plant,s.absoluteDay))return 'Not ready to harvest.';
+        const plant=PLANTS[plot.plant],h=plant.harvest;
+        if(s.inventory[h.item]>Number.MAX_SAFE_INTEGER-h.quantity||(h.returnSeed&&s.inventory[plant.seed]>Number.MAX_SAFE_INTEGER-h.returnSeed))return 'Inventory is full.';
+        return s.energy<GARDEN.harvestCost?'Not enough energy.':null;
+      }
+      case 'process': {
+        const p=typeof action.process==='string'&&hasOwn(PROCESSES,action.process)?PROCESSES[action.process]:null;
+        if(!p)return 'Unknown process.';
+        if(s.location!=='home')return 'Your workbench is at home.';
+        if(!s.equipment.includes(p.equipment))return `You need a ${EQUIPMENT[p.equipment].name.toLowerCase()}.`;
+        if(typeof action.item!=='string'||!hasOwn(p.outputs,action.item))return 'This cannot be prepared that way.';
+        if(!s.inventory[action.item])return `No ${ITEMS[action.item].name.toLowerCase()} to prepare.`;
+        if(p.overnight&&rackCount(s)>=p.capacity)return 'The drying rack is full.';
+        if(!p.overnight&&s.inventory[p.outputs[action.item]]>=Number.MAX_SAFE_INTEGER)return 'Inventory is full.';
+        return s.energy<p.cost?'Not enough energy.':null;
+      }
+      case 'brew': {
+        if(s.location!=='home')return 'Your workbench is at home.';
+        if(!s.equipment.includes(BREW.equipment))return `You need a ${EQUIPMENT[BREW.equipment].name.toLowerCase()}.`;
+        const list=action.ingredients;
+        if(!Array.isArray(list)||list.length!==2||!list.every(id=>typeof id==='string'&&hasOwn(INGREDIENTS,id)))return 'Choose two ingredients.';
+        if(list[0]===list[1])return 'Choose two different ingredients.';
+        const missing=list.find(id=>!s.inventory[id]);
+        if(missing)return `No ${ITEMS[missing].name.toLowerCase()}.`;
+        const r=brewResult(list[0],list[1]);
+        if(r&&s.inventory[r.potion]>=Number.MAX_SAFE_INTEGER)return 'Inventory is full.';
+        return s.energy<BREW.cost?'Not enough energy.':null;
+      }
+      case 'usePotion': {
+        const p=typeof action.item==='string'&&hasOwn(POTIONS,action.item)?POTIONS[action.item]:null;
+        if(!p)return 'Unknown potion.';
+        if(!p.use)return 'This has no use yet.';
+        if(!s.inventory[action.item])return `No ${ITEMS[action.item].name.toLowerCase()}.`;
+        if(p.use==='garden'){
+          if(s.location!=='garden')return 'Visit the garden first.';
+          if(s.garden.tonic)return 'The beds have already had tonic today.';
+          return s.garden.plots.some(plot=>plot&&!plot.dead)?null:'Nothing is growing.';
+        }
+        if(s.draughtTaken)return 'One draught a day is enough.';
+        return s.energy>=MAX_ENERGY?'You are not tired.':null;
+      }
+      case 'acceptOrder': case 'declineOrder': case 'fulfillOrder': {
+        if(s.location!=='home')return 'The order box is outside your cottage.';
+        const o=s.orders.find(o=>o.id===action.id);
+        if(!o||o.status==='fulfilled')return 'No such request in the order box.';
+        if(action.type==='declineOrder')return null;
+        if(action.type==='acceptOrder')return o.status==='open'?null:'Already accepted.';
+        if(o.status!=='accepted')return 'Accept the request first.';
+        if(s.inventory[o.item]<o.quantity)return `You need ${o.quantity} ${ITEMS[o.item].name.toLowerCase()}.`;
+        return s.money>Number.MAX_SAFE_INTEGER-o.reward?'Your purse is full.':null;
+      }
+      case 'buy': {
+        const g=typeof action.item==='string'&&hasOwn(SHOP,action.item)?SHOP[action.item]:null;
+        if(!g)return 'That is not for sale.';
+        if(s.location!=='town')return 'Supplies are sold in town.';
+        if(s.money<g.price)return 'Not enough coins.';
+        return (g.pantry?s.pantry:s.inventory[action.item])>=Number.MAX_SAFE_INTEGER?'Inventory is full.':null;
+      }
+      case 'meal':
+        if(s.phase>2) return 'You have eaten all three meals today.';
+        if(action.source==='pantry') return s.location!=='home'?'Eat at home first.':s.pantry===0?'The pantry is empty. Your parents will share a meal.':null;
+        if(action.source==='parents') return s.location==='town'?null:'Visit town to eat with your parents.';
+        return 'Unknown meal source.';
+      case 'nightfall': return s.phase!==3?'You can settle into the rocking chair after dinner.':s.location!=='home'?'Return home to your rocking chair.':null;
+      case 'sleep': return s.phase!==4?'You can go to bed after nightfall.':s.location!=='home'?'Return home to sleep in your bed.':null;
+      default: return 'Unknown action.';
+    }
+  }
+  function apply(s, action) {
+    const reason=available(s,action);
+    if(reason) return {ok:false,state:s,message:reason};
+    const n=clone(s); let message;
+    switch(action.type) {
+      case 'travel': n.location=action.to; message=`You arrive at ${n.location==='home'?'your cottage':LOCATIONS[n.location].name.toLowerCase()}.`; break;
+      case 'activity': { const a=ACTIVITIES[action.id]; n.energy-=a.cost; if(a.once)n.completed.push(action.id); if(a.item)n.inventory[a.item]++; message=a.result; break; }
+      case 'plant': {const p=PLANTS[action.plant];n.inventory[p.seed]--;n.energy-=GARDEN.plantCost;n.garden.plots[action.plot]={plant:action.plant,progress:0,neglect:0,dead:false};message=`You plant ${p.name} in bed ${Math.floor(action.plot/GARDEN.spacesPerBed)+1}.`;break;}
+      case 'harvest': {const plot=n.garden.plots[action.plot],p=PLANTS[plot.plant],h=p.harvest;n.energy-=GARDEN.harvestCost;n.inventory[h.item]+=h.quantity;if(h.returnSeed)n.inventory[p.seed]+=h.returnSeed;if(h.regrow)plot.progress=p.days-h.regrow;else n.garden.plots[action.plot]=null;message=`You harvest ${h.quantity} ${ITEMS[h.item].name.toLowerCase()}.${h.returnSeed?' You save a seed for replanting.':''}`;break;}
+      case 'removePlant': {const p=PLANTS[n.garden.plots[action.plot].plant];n.garden.plots[action.plot]=null;n.energy-=GARDEN.removeCost;message=`You clear the ${p.name.toLowerCase()} from its planting space.`;break;}
+      case 'replenishDust': n.inventory.dust--;n.energy-=GARDEN.dustCost;n.garden.dust=GARDEN.dustDays;message='You replenish the garden’s Dust reserve.';break;
+      case 'process': {const p=PROCESSES[action.process],out=p.outputs[action.item];n.inventory[action.item]--;n.energy-=p.cost;
+        if(p.overnight){n.rack[action.item]++;message=`You hang ${ITEMS[action.item].name.toLowerCase()} on the drying rack. They will be ready in the morning.`;}
+        else{n.inventory[out]++;message=`You grind the ${ITEMS[action.item].name.toLowerCase()} into ${ITEMS[out].name.toLowerCase()}.`;}break;}
+      case 'brew': {const [a,b]=action.ingredients,key=pairKey(a,b),r=brewResult(a,b);n.inventory[a]--;n.inventory[b]--;n.energy-=BREW.cost;
+        if(!r){const first=!n.failures.includes(key);if(first)n.failures.push(key);message='The brew turns murky and has to be thrown out. These two have nothing in common.'+(first?' You note it in the family book.':'');}
+        else{const first=!n.recipes.includes(key);if(first)n.recipes.push(key);n.inventory[r.potion]++;message=`You brew ${ITEMS[r.potion].name.toLowerCase()}.`+(first?` Both ingredients are ${PROPERTIES[r.property].name.toLowerCase()}. You record the recipe in the family book.`:'');}break;}
+      case 'usePotion': {const p=POTIONS[action.item];n.inventory[action.item]--;
+        if(p.use==='garden'){n.garden.tonic=true;message='You pour growth tonic over the beds. Tended plants will grow faster tonight.';}
+        else{n.draughtTaken=true;n.energy=Math.min(MAX_ENERGY,n.energy+p.energy);message='You drink the warming draught. Heat spreads through your chest and your tiredness eases.';}break;}
+      case 'acceptOrder': {const o=n.orders.find(o=>o.id===action.id);o.status='accepted';message=`You accept ${customerName(o)}’s request for ${o.quantity} ${ITEMS[o.item].name.toLowerCase()}.`;break;}
+      case 'declineOrder': {const o=n.orders.find(o=>o.id===action.id);n.orders=n.orders.filter(x=>x!==o);message=`You set aside ${customerName(o)}’s request.`;break;}
+      case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';
+        const done=n.orders.filter(x=>x.status==='fulfilled');if(done.length>ORDERS.history)n.orders=n.orders.filter(x=>x!==done[0]);
+        message=`You set out ${o.quantity} ${ITEMS[o.item].name.toLowerCase()} for ${customerName(o)} and collect ${coins(o.reward)}.`;break;}
+      case 'buy': {const g=SHOP[action.item];n.money-=g.price;if(g.pantry)n.pantry++;else n.inventory[action.item]++;message=`You buy ${g.pantry?'a pantry meal':g.name.toLowerCase()} for ${coins(g.price)}.`;break;}
+      case 'meal': { const meal=PHASES[n.phase].meal; if(action.source==='pantry')n.pantry--; n.phase++; n.energy=MAX_ENERGY; message=action.source==='parents'?`You share ${meal.toLowerCase()} with your parents. There is always room for you at their table. Energy restored.`:`You eat ${meal.toLowerCase()} at home. Energy restored.`; break; }
+      case 'nightfall': n.phase=4; message='You settle into the rocking chair. The last trace of twilight fades and the stars come into view.'; break;
+      case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} n.draughtTaken=false; n.absoluteDay++; const arrived=pendingOrders(n).length<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; n.energy=MAX_ENERGY; n.completed=[]; message='You sleep soundly and wake to a new day.'+(dried?' The herbs on the drying rack are ready.':'')+(arrived?' There is a new request in the order box.':'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:''); break;}
+    }
+    n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
+    return {ok:true,state:n,message};
+  }
+  return {VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+});
+
+</script>
+<script>
+/* Browser presentation and persistence. All gameplay mutations go through apply(). */
+(() => {
+  'use strict';
+  const warning=document.getElementById('startup-warning');
+  try {
+  const G=window.Dimming, KEY='the-dimming.save.v1', $=id=>document.getElementById(id);
+  if(!G)throw new Error('Game rules did not load. Keep the project files together.');
+  let state=G.initialState(), storageWarning='';
+  function showSave(message, error=false){$('save-status').textContent=message;$('save-status').classList.toggle('error',error);}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));storageWarning='';showSave('Saved');}catch(e){storageWarning='Local saving unavailable — export your save';showSave(storageWarning,true);}}
+  function feedback(message,error=false){$('feedback').textContent=message;$('feedback').classList.toggle('error',error);}
+  function dispatch(action){const result=G.apply(state,action);if(!result.ok){feedback(result.message,true);return;}state=result.state;persist();render();feedback(result.message);}
+  function element(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+  function button(text,cls,action,detail){const b=element('button',cls);b.type='button';b.append(element('span','',text));if(detail)b.append(element('span','cost',detail));b.addEventListener('click',()=>dispatch(action));return b;}
+  function travelButton(to,label,cls='secondary'){return button(label,cls,{type:'travel',to});}
+  let selectedPlot=0, selectedPlant=Object.keys(G.PLANTS)[0];
+  function checkedButton(text,action,detail){const b=button(text,'activity',action,detail),why=G.available(state,action);b.disabled=!!why;if(why)b.title=why;return b;}
+  function renderGarden(){
+    const panel=$('garden-panel');panel.hidden=state.location!=='garden';panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','Garden beds'),element('span','muted',`${state.garden.plots.filter(Boolean).length} / ${state.garden.plots.length} occupied`));panel.append(heading);
+    const reserve=element('div','garden-reserve'),line=element('div','garden-line');line.append(element('strong','','Dust reserve'),element('span','',`${state.garden.dust} / ${G.GARDEN.dustDays} days`));const meter=element('progress');meter.max=G.GARDEN.dustDays;meter.value=state.garden.dust;meter.setAttribute('aria-label','Dust reserve');reserve.append(line,meter,checkedButton('Replenish Dust',{type:'replenishDust'},'1 Dust · −5 energy'));if(state.inventory.growthTonic||state.garden.tonic)reserve.append(checkedButton('Pour growth tonic',{type:'usePotion',item:'growthTonic'},state.garden.tonic?'Applied today':`${state.inventory.growthTonic} held`));reserve.append(element('span','muted',state.completed.includes('water')?'Watered today':'Needs water'));panel.append(reserve);
+    const beds=element('div','garden-beds');for(let i=0;i<G.GARDEN.beds;i++){
+      const bed=element('section','garden-bed');bed.append(element('h3','',`Bed ${i+1}`));const spaces=element('div','garden-spaces');
+      for(let j=0;j<G.GARDEN.spacesPerBed;j++){const index=i*G.GARDEN.spacesPerBed+j,plot=state.garden.plots[index],status=G.plotStatus(state,plot);const b=element('button',`plot ${status.toLowerCase().replaceAll(' ','-')}`);b.type='button';b.setAttribute('aria-pressed',String(selectedPlot===index));b.setAttribute('aria-label',`Bed ${i+1}, space ${j+1}: ${plot?G.PLANTS[plot.plant].name:'Empty'}, ${status}`);b.append(element('span','plot-number',String(j+1)),element('span','plot-name',plot?G.PLANTS[plot.plant].name:'Empty'),element('span','plot-status',plot&&status==='Growing'?`${plot.progress}/${G.PLANTS[plot.plant].days} days`:status));b.addEventListener('click',()=>{selectedPlot=index;renderGarden();});spaces.append(b);}
+      bed.append(spaces);beds.append(bed);
+    }panel.append(beds);
+    const detail=element('div','plot-detail'),plot=state.garden.plots[selectedPlot];detail.append(element('h3','',`Bed ${Math.floor(selectedPlot/G.GARDEN.spacesPerBed)+1} · Space ${selectedPlot%G.GARDEN.spacesPerBed+1}`));
+    if(!plot){const select=element('select','seed-select');select.setAttribute('aria-label','Choose seeds');for(const [id,p] of Object.entries(G.PLANTS)){const opt=element('option','',`${p.name} (${state.inventory[p.seed]}) · ${p.seasons.join(', ')}`);opt.value=id;select.append(opt);}select.value=selectedPlant;select.addEventListener('change',()=>{selectedPlant=select.value;renderGarden();});detail.append(select);const action={type:'plant',plot:selectedPlot,plant:selectedPlant},why=G.available(state,action);detail.append(checkedButton('Plant',{...action},why||`−${G.GARDEN.plantCost} energy`));}
+    else{const p=G.PLANTS[plot.plant];detail.append(element('p','',`${p.name} · ${G.plotStatus(state,plot)}`),element('p','muted',`Growth ${plot.progress}/${p.days} · ${p.seasons.join(', ')} · ${p.harvest.part}${p.harvest.regrow?' (regrows)':' (whole plant)'}`));if(plot.neglect&&!plot.dead)detail.append(element('p','muted',`Neglect: ${plot.neglect}/${G.GARDEN.neglectLimit} days`));if(!plot.dead){const action={type:'harvest',plot:selectedPlot};detail.append(checkedButton(`Harvest ${p.harvest.part}`,action,G.available(state,action)||`−${G.GARDEN.harvestCost} energy`));}const remove={type:'removePlant',plot:selectedPlot};const clear=checkedButton(plot.dead?'Clear dead plant':'Remove plant',remove,`−${G.GARDEN.removeCost} energy`);if(!plot.dead){const confirmButton=element('button','secondary','Remove plant');confirmButton.type='button';confirmButton.disabled=!!G.available(state,remove);confirmButton.addEventListener('click',()=>{confirmButton.replaceWith(clear);clear.querySelector('span').textContent='Confirm removal';});detail.append(confirmButton);}else detail.append(clear);}
+    panel.append(detail);
+  }
+  const lower=id=>G.ITEMS[id].name.toLowerCase();
+  let brewA='',brewB='';
+  function pairNote(a,b){const key=G.pairKey(a,b);if(state.recipes.includes(key))return `Makes ${lower(G.brewResult(a,b).potion)}`;if(state.failures.includes(key))return 'Known to fail';return 'Untried';}
+  function renderWorkbench(){
+    const panel=$('workbench-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','Workbench'));panel.append(heading);
+    const grid=element('div','workbench');
+    for(const [pid,p] of Object.entries(G.PROCESSES)){
+      const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.EQUIPMENT[p.equipment].name));
+      if(p.overnight){const hung=Object.values(state.rack).reduce((a,b)=>a+b,0);line.append(element('span','',`${hung} / ${p.capacity} drying`));}
+      box.append(line);
+      if(!state.equipment.includes(p.equipment))box.append(element('p','muted','Not owned'));
+      else for(const id of Object.keys(p.outputs)){const action={type:'process',process:pid,item:id},why=G.available(state,action);box.append(checkedButton(`${p.name} ${lower(id)}`,action,why&&state.inventory[id]?why:`${state.inventory[id]} held · −${p.cost} energy`));}
+      if(p.overnight)box.append(element('span','muted','Ready after a night'));
+      grid.append(box);
+    }
+    const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.EQUIPMENT[G.BREW.equipment].name));box.append(line);
+    const held=Object.keys(G.INGREDIENTS).filter(id=>state.inventory[id]>0);
+    if(!state.equipment.includes(G.BREW.equipment))box.append(element('p','muted','Not owned'));
+    else if(held.length<2)box.append(element('p','muted','Brewing needs two different ingredients.'));
+    else{
+      if(!held.includes(brewA))brewA=held[0];if(!held.includes(brewB)||brewB===brewA)brewB=held.find(id=>id!==brewA);
+      const pick=(value,other,label,set)=>{const select=element('select','seed-select');select.setAttribute('aria-label',label);for(const id of held){if(id===other)continue;const opt=element('option','',`${G.ITEMS[id].name} (${state.inventory[id]})`);opt.value=id;select.append(opt);}select.value=value;select.addEventListener('change',()=>{set(select.value);renderWorkbench();});return select;};
+      box.append(pick(brewA,brewB,'First ingredient',v=>{brewA=v;}),pick(brewB,brewA,'Second ingredient',v=>{brewB=v;}),element('span','muted',pairNote(brewA,brewB)));
+      const action={type:'brew',ingredients:[brewA,brewB]},why=G.available(state,action);box.append(checkedButton('Brew',action,why||`−${G.BREW.cost} energy`));
+    }
+    grid.append(box);panel.append(grid);
+  }
+  const coins=n=>`${n} coin${n===1?'':'s'}`;
+  function renderOrders(){
+    const panel=$('orders-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
+    const pending=G.pendingOrders(state),heading=element('div','section-heading');heading.append(element('h2','','Order box'),element('span','muted',`${pending.length} / ${G.ORDERS.capacity} requests`));panel.append(heading);
+    if(!pending.length){panel.append(element('p','muted','The box is empty.'));return;}
+    const grid=element('div','workbench');
+    for(const o of pending){
+      const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',coins(o.reward)));
+      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`),element('span','muted',`${state.inventory[o.item]} held`));
+      if(o.status==='open')box.append(checkedButton('Accept',{type:'acceptOrder',id:o.id}));
+      else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}`));}
+      box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));
+      grid.append(box);
+    }
+    panel.append(grid);
+  }
+  function renderShop(){
+    const panel=$('shop-panel');panel.hidden=state.location!=='town';panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','','Supplies'),element('span','muted',coins(state.money)));panel.append(heading);
+    const list=element('div','activities');
+    for(const [id,g] of Object.entries(G.SHOP))list.append(checkedButton(`Buy ${g.name.toLowerCase()}`,{type:'buy',item:id},coins(g.price)));
+    panel.append(list);
+  }
+  function renderBook(){
+    const book=$('recipe-book');book.replaceChildren();
+    const byPotion={};for(const key of state.recipes){const [a,b]=key.split('+'),potion=G.brewResult(a,b).potion;(byPotion[potion]=byPotion[potion]||[]).push([a,b]);}
+    book.append(element('h3','book-heading','Recipes'));
+    if(!state.recipes.length)book.append(element('p','muted','No recipes recorded.'));
+    for(const [potion,pairs] of Object.entries(byPotion)){
+      const entry=element('div','book-entry');entry.append(element('strong','',G.ITEMS[potion].name),element('p','muted',G.POTIONS[potion].description));
+      for(const [a,b] of pairs){const ready=state.inventory[a]>0&&state.inventory[b]>0,missing=[a,b].filter(id=>!state.inventory[id]).map(lower);const row=element('p','book-row');row.append(element('span','',`${G.ITEMS[a].name} + ${lower(b)}`),element('small',ready?'ready':'muted',ready?'Can brew':`Need ${missing.join(' and ')}`));entry.append(row);}
+      book.append(entry);
+    }
+    book.append(element('h3','book-heading','Ingredients'));
+    const known=G.knownProperties(state);
+    for(const id of Object.keys(G.INGREDIENTS)){const row=element('p','book-row');row.append(element('span','',G.ITEMS[id].name),element('small','muted',known[id].length?known[id].map(p=>G.PROPERTIES[p].name).join(', '):'Unknown'));book.append(row);}
+    if(state.failures.length){book.append(element('h3','book-heading','Failed brews'));for(const key of state.failures){const [a,b]=key.split('+');book.append(element('p','book-row muted',`${G.ITEMS[a].name} + ${lower(b)}`));}}
+  }
+  function render(){
+    const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.LOCATIONS[state.location];
+    $('date').textContent=`${c.season} ${c.day}, Year ${c.year}`;$('weekday').textContent=c.weekday;$('time').textContent=p.time;$('phase').textContent=p.name;
+    $('energy').textContent=`${state.energy} / ${G.MAX_ENERGY}`;$('energy-meter').value=state.energy;$('energy-meter').classList.toggle('low',state.energy<=25);
+    $('pantry').textContent=state.pantry;$('money').textContent=state.money;
+    const inventory=$('inventory');inventory.replaceChildren();
+    for(const [id,item] of Object.entries(G.ITEMS)){if(!state.inventory[id])continue;const row=element('div','pantry');row.append(element('span','',item.name),element('strong','',state.inventory[id]));inventory.append(row);}
+    const places=$('places');places.replaceChildren();
+    for(const [id,l] of Object.entries(G.LOCATIONS)){const b=travelButton(id,l.name,'place');if(state.location===id){b.setAttribute('aria-current','true');b.disabled=true;b.append(element('small','','HERE'));}places.append(b);}
+    const rhythm=$('rhythm');rhythm.replaceChildren();
+    for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
+    $('scene').classList.toggle('night',state.phase===4);$('scene-title').textContent=loc.name;$('scene-description').textContent=state.phase===4?loc.night:loc.day;
+    const activities=$('activities');activities.replaceChildren();
+    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?'Done today':'Too tired'):a.cost?`−${a.cost} energy`:'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    if(state.inventory.warmingDraught){const action={type:'usePotion',item:'warmingDraught'},why=G.available(state,action);const b=button('Drink warming draught','activity',action,why?(state.draughtTaken?'Taken today':'Not tired'):`+${G.POTIONS.warmingDraught.energy} energy`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    renderGarden();renderOrders();renderShop();renderWorkbench();renderBook();
+    const next=$('next-actions');next.replaceChildren();
+    if(state.phase<3){const meal=p.meal;
+      if(state.location==='home'&&state.pantry>0)next.append(button(`Eat ${meal.toLowerCase()} at home`,'primary',{type:'meal',source:'pantry'},'Full energy'));
+      if(state.location==='town')next.append(button(`Share ${meal.toLowerCase()} with your parents`,'primary',{type:'meal',source:'parents'},'Full energy'));
+      if(state.location!=='town')next.append(travelButton('town',`Visit your parents for ${meal.toLowerCase()}`,state.pantry===0||state.location!=='home'?'primary':'secondary'));
+      if(state.location!=='home'&&state.pantry>0)next.append(travelButton('home','Return home to eat'));
+    }else if(state.phase===3){next.append(state.location==='home'?button('Sit in the rocking chair','primary',{type:'nightfall'},'Begin night'):travelButton('home','Return to your rocking chair','primary'));
+    }else{next.append(state.location==='home'?button('Sleep in your bed','primary',{type:'sleep'},'Next day'):travelButton('home','Return home to sleep','primary'));}
+    const journal=$('journal');journal.replaceChildren();for(const entry of [...state.log].reverse()){const ec=G.calendar(entry.day),li=element('li');li.append(element('time','',`${ec.season} ${ec.day} · ${G.PHASES[entry.phase].time}`),element('div','',entry.text));journal.append(li);}journal.scrollTop=journal.scrollHeight;
+  }
+  try{const raw=localStorage.getItem(KEY);if(raw){const parsed=G.loadState(JSON.parse(raw));if(!parsed)throw new Error('Invalid save');state=parsed;showSave('Save loaded');}else persist();}catch(e){storageWarning='Save could not be loaded — new session';showSave(storageWarning,true);}
+  $('export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='the-dimming-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback('Save exported. Keep this file to restore your progress.');});
+  $('import').addEventListener('click',()=>$('import-file').click());
+  $('import-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1000000)throw new Error('File too large');const data=G.loadState(JSON.parse(await f.text()));if(!data)throw new Error('Invalid or unsupported save');if(!confirm('Replace your current game with this save?'))return;state=data;persist();render();feedback('Imported your saved game.');}catch(err){feedback('Could not import this save. Your current progress is unchanged.',true);}});
+  let resetPending=false;
+  $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState();persist();render();feedback('A new chapter begins.');});
+  document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
+  render();if(storageWarning)feedback(storageWarning,true);
+  for(const id of ['export','import','reset'])$(id).disabled=false;
+  warning.hidden=true;
+  } catch(e) {
+    warning.hidden=false;warning.textContent='Game startup failed: '+e.message+' — open this file in a desktop browser and make sure all project files are present.';
+    const status=document.getElementById('save-status');status.textContent='Startup error';status.classList.add('error');
+    console.error(e);
+  }
+})();
+
+</script>
+</body>
+</html>
