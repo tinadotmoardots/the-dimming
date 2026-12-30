@@ -131,6 +131,33 @@ The daily routine is meant to drive time rather than a constantly running clock.
 - Every breakfast, lunch and dinner restores energy to full, independent of food choice. Shared meals give temporary benefits and affect social standing with the people involved. These are still the three designated meal opportunities; a shared or holiday meal uses its corresponding slot, rather than adding an extra meal (proposed implementation interpretation).
 - Open: cooking rules, ingredient and money costs, meal booking and availability, duration/type of buffs, whether social standing means individual relationship and/or broader reputation, whether attendance is compulsory, and specific fallback meal providers when supplies or money are exhausted. **Established in v0.6:** the player knows enough kind people that inability to afford or obtain food must not prevent access to the three daily meals. Proposed: a parent or neighbor offers a free meal, without requiring a friendship threshold. Exact provider and interaction remain open; skipping meals was not explicitly resolved. Proposed: no food-based energy tiers; differentiate food via flavor, expense, convenience and social context. Avoid soft-locks and repeated social rewards from the same meal.
 
+### Dinner party information (creator direction 2026-12-30; not built)
+Her words are in `docs/creator-notes/notes-after-0.9.md`, sections 3, 4 and 6. This is a summary; read the notes before building.
+
+- The questions the player asks at a dinner party give usable details about the world.
+- Some of those details can also be discovered another way. Some can only be obtained in dinner party conversation, and that is core information.
+- The number of questions is limited, so that it takes several dinner parties to obtain all core information.
+- Core information is about quests, NPC backstories and other special events. Getting all of it should feel enjoyable and rewarding.
+- Once all core information is obtained there is still information to get, so that dining with a favourite family, or working to get everyone to 100, is not repetitive.
+- Some of that is mundane: what the weather will be like (the farmer has an almanac), what is growing well or not (lower or higher prices by supply and demand), whether the fish are biting, what animals are in the area, and so on.
+- Open (Q-13 to Q-16 in `docs/task-breakdown.md`): the size of the limit, exactly what counts as core, where learned information is kept, and whether mundane information is always true. No list of the information exists yet (T-91). Prices do not move with supply and demand in the build, and there is no forecast.
+
+### Secrets (creator direction 2026-12-30; not built)
+Her words are in `docs/creator-notes/notes-after-0.9.md`, section 5.
+
+- There will be secret things to find: hidden goodies, and legends to investigate that lead to a special encounter to summon a mythological creature.
+- Her example: a series of steps, untracked in the quest log because it is a secret, that eventually unlocks brownies who come and help with chores. It cannot be done until the end of year 1 at least.
+- History: the helpful house spirit is medieval and the word "brownie" is first found in the early 1500s. See `docs/historical-reference.md` section 11.
+- Open: every step of the brownie secret, which chores they do, the other secrets and legends, and which mythological creatures exist (still undecided, D-96).
+
+### Laws and town politics (creator idea 2026-12-30; reach goal, not planned)
+Her words are in `docs/creator-notes/notes-after-0.9.md`, section 7. She placed this beyond the current plan because there is already a lot going on. Do not build from it.
+
+- A possible later milestone: the player can work for laws that modify gameplay. Her example is a player who dislikes free market capitalism, and what could change so that the economy feels good to them.
+- The political direction would emerge from the laws the player and the neighbors pass.
+- The player could attend a vote on the last day of every season in the town hall, and run for office.
+- Not decided: whether this is related to the community vote on the Dimming below. The town has no town hall in the build.
+
 ### Formal skills and learning (established direction)
 - A formal skill system primarily improves through practice. Training and other leveling methods exist in some cases. Childhood activities grant starting bonuses and relationship boosts.
 - Candidate skills (not approved list): cultivation, herbalism/foraging, alchemy, cooking, animal husbandry, animal handling, mining, hunting, combat, commerce, leadership and craftsmanship. Decide where related skills should be merged. Proposed: award progress for meaningful successful actions; use small test skill progression before expanding, and prevent trivial repeat-action grinding.
@@ -401,6 +428,8 @@ The open questions for the next milestones are Q-01 to Q-12 in `docs/task-breakd
 
 ## 10. Decision log
 
+From 2026-12-30 the creator's decisions are logged in her own words in `docs/creator-notes/`, one file for each patch, and that folder is the source of truth. The notes after 0.9 are not repeated as rows here; sections 3 and 11 summarize them and point to the file.
+
 | ID | Decision / observation | Status |
 |---|---|---|
 | D-01 | Player starts as an herbalist | Established by creator |
@@ -557,6 +586,11 @@ Capture new ideas here without requiring immediate implementation. Promote appro
 - [ ] Design home order-box requests, fulfillment, payments and optional deadlines.
 - [ ] Review local Git workflow and shared assistant instructions; plain JavaScript foundation is implemented.
 - [ ] Define medieval-inspired plumbing, cooling and mechanical technology limits.
+
+- [ ] List every piece of dinner party information: core, found elsewhere too, and mundane (creator notes after 0.9, sections 3 to 6).
+- [ ] Design the brownie secret and the other secrets and legends (creator notes after 0.9, section 5).
+- [ ] Reach goal: laws passed by the player and neighbors, a season-end vote in a town hall, running for office (creator notes after 0.9, section 7).
+- [ ] Pictures and visual polish come last, after the inventory of what is needed is accurate (creator notes after 0.9, section 1).
 
 ## 12. Foundation 0.1 implementation record
 

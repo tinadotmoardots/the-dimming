@@ -161,6 +161,24 @@ What this means for the lumberjack question: the historical answer is yes, as a 
 
 **Unchecked** (research task R-09): plants in medieval gardens included rose, lily, violet, lavender, marigold (calendula), chamomile, primrose, iris, peony, columbine, sage, mint, rue, hyssop and fennel. Kitchen gardens grew onions, leeks, garlic, cabbage, peas, beans, turnips and parsnips. Potatoes, tomatoes, maize, peppers and squash came from the Americas later and should stay out.
 
+## 11. Household spirits (brownies)
+
+Asked by the creator on 2026-12-30 (`docs/creator-notes/notes-after-0.9.md`, section 5): were brownies a thing in this period?
+
+**Checked** (Wikipedia, Brownie (folklore); Wikipedia, Portunes):
+
+- The word "brownie" arose as a dialect word in the early 16th century, in the Scottish Lowlands and along the English border. That is about 200 years after the proposed anchor of 1300 to 1350.
+- The creature is older than the word. Gervase of Tilbury's Latin *Otia Imperialia* describes "portunes" in England (called "neptunes" in France): very small beings with an aged, wrinkled face who come into peasant houses at night, warm themselves at the fire, roast small frogs they carry with them, and do heavy domestic work quickly. They also take the reins of a lone rider at night, lead the horse into mud and leave laughing.
+- Gerald of Wales, in the 12th century, records a household spirit in Wales (the bwbach) that made havoc in a house that angered it.
+- Brownies work only at night while the household sleeps. They thresh, churn, sweep and tidy.
+- The household leaves a bowl of milk or cream by the hearth; porridge or a small cake are also named.
+- A brownie leaves for good when given clothing, which is the most common rule, and also when baptized, watched at work, criticized, laughed at, insulted or given a name. Some accounts say an angered brownie turns into a harmful boggart.
+- Related spirits: the hob of Yorkshire and Lancashire, the Manx fenodyree, the Roman Lares.
+
+**Unchecked:** the *Otia Imperialia* was written about 1210 to 1215; the German kobold is a household spirit of the same kind, recorded from the 13th century.
+
+What this means for the game: a helpful house spirit fits the period. The name "brownie" does not, and "portune" is the name an English writer of the time used (Q-17). The offering by the hearth, the work done only at night and the rules that drive the spirit away are real folklore that a secret could be built from.
+
 ## Sources
 
 - UC Davis, List of prices of medieval items: https://medieval.ucdavis.edu/120D/Money.html
@@ -172,3 +190,5 @@ What this means for the lumberjack question: the historical answer is yes, as a 
 - Medievalists.net, Medieval fishing: https://www.medievalists.net/2020/11/medieval-fishing/
 - Wikipedia, Bear hunting (bear meat): https://en.wikipedia.org/wiki/Bear_meat
 - Project Gutenberg, A Treatyse of Fysshynge wyth an Angle (named by the fishing article; the text itself was not read this turn and is the best source for baits and tackle in R-07): https://www.gutenberg.org/ebooks/57943
+- Wikipedia, Brownie (folklore): https://en.wikipedia.org/wiki/Brownie_(folklore)
+- Wikipedia, Portunes: https://en.wikipedia.org/wiki/Portunes
