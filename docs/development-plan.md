@@ -1,6 +1,16 @@
 # Development plan
 
-## Current milestone: 0.9.1 — The creator's testing notes on 0.9
+## Current milestone: 0.10 — Item records, prices, shop stock, farm goods and selling to Dell
+
+Built: an item record for every item (type, listed price, unit, inventory shape and colour, tags, source), one listed price for each item on the farthing yardstick, food goods at Petra's, the market stalls, the tavern and the farm by season, livestock on the farm, and selling to Dell with his receipt and the coins the next morning (T-59, T-61, T-62 for food, T-63, T-99). Save schema 13. Details and stand-ins are in GDD section 26; prices and their basis are in `docs/items-and-economy.md` section 7.
+
+Waiting on the creator: six defaults (task breakdown Q-18 to Q-23): what Dell pays, where his coins arrive, what he buys, whether tools with no use are sold, who sells which food, and storage as its own patch.
+
+Not built: storage and the basket limit (T-60).
+
+Next: 0.11, fishing and flowers (T-67, T-68), unless she chooses storage first.
+
+## Previous milestone: 0.9.1 — The creator's testing notes on 0.9
 
 Built: mess in the cottage, the pop ups (order box, hearth notes, drying rack, mortar, bed, mailbox), one recipe per potion with unnamed potions UP1 to UP11, exits that follow the map, petting, the fish sentence, the bakehouse. Save schema 12. Details and stand-ins are in GDD section 25.
 

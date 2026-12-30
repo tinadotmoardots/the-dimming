@@ -62,7 +62,7 @@
   const exit=(o,to,x,y,w,h,label,more)=>hot(o,'exit:'+to,x,y,w,h,label,{exit:true,...more});
   function person(o,G,state,id,x,y){
     const p=G.PEOPLE[id],talked=state.talked.includes(id);
-    o.over.push(tag('g',{class:'hot person'+(talked?' talked':''),'data-hot':'talk:'+id,tabindex:0,role:'button','aria-label':`Talk with ${p.name}, ${p.role}${talked?', talked today':''}`},
+    o.over.push(tag('g',{class:'hot person'+(talked?' talked':''),'data-hot':'talk:'+id,tabindex:0,role:'button','aria-label':`${id===G.SELL.buyer?'Sell to or talk with':'Talk with'} ${p.name}, ${p.role}${talked?', talked today':''}`},
       tag('title',{},esc(`${p.name} · ${p.role}`))+rect(x-36,y-78,72,100,'transparent',null,{class:'hit',rx:5,'pointer-events':'all'})+tag('path',{d:`M${x-16} ${y} L${x-10} ${y-44} H${x+10} L${x+16} ${y} Z`,fill:talked?'#4a4d57':C.cloth,stroke:C.homeLine})+circle(x,y-56,11,talked?'#6d6f78':'#c9b48a',C.homeLine)+text(x,y+17,p.name,{class:'hot-label','font-size':12,fill:talked?C.muted:C.text})));
   }
   function people(o,G,state,place,x,y,step){G.peopleAt(place).forEach((id,i)=>person(o,G,state,id,x+i*(step||90),y));}
@@ -140,6 +140,13 @@
     o.art.push(fence(0,780,480),gate(800,462,70,56),lamp(540,230));
     for(const [x,y] of [[470,420],[510,440],[440,446]])o.art.push(ellipse(x,y,12,9,'#c9b48a',C.woodLine),circle(x+11,y-8,5,'#c9b48a',C.woodLine),path(`M${x+16} ${y-8} l5 2`,C.fire,2));
     o.art.push(ellipse(690,330,14,8,'#55505a',C.homeLine),circle(703,322,6,'#55505a',C.homeLine),path('M676 328 q-12 -6 -8 -18',C.homeLine,3));
+    // Livestock (0.10): the milk cow by the byre, the pigs in a pen in front of the fence, and the bee skeps beside the house.
+    o.art.push(ellipse(350,392,40,22,'#8a7a66',C.woodLine),circle(396,376,13,'#8a7a66',C.woodLine),ellipse(340,388,12,8,'#d9cfbb',null),path('M402 366 l8 -8 M390 366 l-6 -8',C.woodLine,3),path('M312 388 q-12 4 -10 18',C.woodLine,3));
+    for(const x of [326,340,362,376])o.art.push(line(x,410,x,430,C.woodLine,5));
+    o.art.push(rect(96,522,196,56,'#3a3128',C.woodLine,{rx:4}),line(96,540,292,540,C.woodLine,2));
+    for(const [x,y] of [[150,556],[222,560]])o.art.push(ellipse(x,y,24,13,'#c79a94',C.woodLine),circle(x+24,y-4,9,'#c79a94',C.woodLine),ellipse(x+31,y-3,4,3,'#a87a76',null),path(`M${x-24} ${y-4} q-8 -6 -2 -10`,C.woodLine,2));
+    for(const x of [812,852])o.art.push(tag('path',{d:`M${x-16} 372 q0 -34 16 -34 q16 0 16 34 z`,fill:'#b79a5a',stroke:C.woodLine}),line(x-13,360,x+13,360,C.woodLine,1),line(x-10,350,x+10,350,C.woodLine,1),circle(x,366,3,C.dark));
+    o.over.push(text(832,392,'Bee skeps',{fill:C.muted,'font-size':12}));hot(o,'pet:cow',304,352,112,82,'Cow',{ly:448,size:12,aria:'Pet the cow'});hot(o,'pet:pigs',96,522,196,56,'Pigs',{ly:594,size:12,aria:'Pet the pigs'});
     o.over.push(text(170,292,'Kitchen garden',{fill:C.muted,'font-size':12}));hot(o,'pet:hens',420,400,116,62,'Hens',{ly:476,size:12,aria:'Pet the hens'});hot(o,'pet:cat',662,304,56,40,'Cat',{ly:358,size:12,aria:'Pet the cat'});
     people(o,G,state,'farm',560,410,100);
     exit(o,'garden',792,452,86,76,'Your garden →',{anchor:'end',lx:892,ly:444});

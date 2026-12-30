@@ -1,6 +1,6 @@
 # Items and economy
 
-**Status:** proposal, 2026-12-30. Nothing here is built. The creator's requirements are D-102 to D-104 and D-110 to D-114 in `docs/game-design.md`. The lists and numbers below are proposals to be accepted, changed or replaced. Prices marked **checked** come from a source in `docs/historical-reference.md`. Prices marked **estimate** are reasoned from checked prices and need research task R-02 or R-04 before they count as realistic.
+**Status:** proposal, 2026-12-30, partly built in 0.10. Section 7 records what 0.10 built: the item record, the listed prices, shop stock, farm goods and selling to Dell. The rest is not built. The creator's requirements are D-102 to D-104 and D-110 to D-114 in `docs/game-design.md`. The lists and numbers below are proposals to be accepted, changed or replaced. Prices marked **checked** come from a source in `docs/historical-reference.md`. Prices marked **estimate** are reasoned from checked prices and need research task R-02 or R-04 before they count as realistic.
 
 ## 1. What a coin is worth
 
@@ -62,7 +62,7 @@ The 28 items already in `ITEMS` keep their ids.
 | Milk (gallon) | Farm cow | Pail | 2 | Estimate |
 | Butter (lb) | Milk | Churn | 4 | Estimate |
 | Cheese (lb) | Milk | Pot, rennet, cheese press | 2 | Checked |
-| Honey (lb) | Farm bee skeps | | 6 | Estimate |
+| Honey (lb) | Farm bee skeps | | 6 | Estimate. Replaced in 0.10 by a checked price: 7 coins a quart, see section 7 |
 | Salt (lb) | Dell, supplies shop | | 2 | Estimate |
 | Flour (lb) | Grain ground at a mill | | 1 | Estimate |
 | Peas, beans (lb) | Farm, supplies shop | | 1 | Estimate |
@@ -221,3 +221,70 @@ Proposed: every item lives in a place. The player carries a limited load. The co
 | Flower vase, gem box | Gifts on show in the room picture | No | 4, 8 |
 
 Spoiling and carry limits add rules the game does not have now. Both are question Q-10.
+
+## 7. Built in 0.10
+
+Built from the creator's go-ahead of 2026-12-30 (`docs/creator-notes/notes-after-0.9.1.md`, Entry 1). Sections 1 to 6 above remain the proposal for what is not built. Where this section and a section above differ, this section is what the game does.
+
+### Listed prices
+
+One coin is a farthing. **Checked** means the price converts a source in `docs/historical-reference.md` section 3. **Estimate** means it is reasoned from checked prices. **Game** means the thing is invented, and its price is set against the labourer's 8 coins a day and the prices the creator has approved.
+
+| Item | Unit | Coins | Basis |
+|---|---|---|---|
+| Eggs | half dozen | 1 | Checked: 24 eggs for 1d |
+| Cheese | pound | 2 | Checked: 80 lb for 3s 4d |
+| Chicken | bird | 4 | Checked: a fowl for 1d; two chickens for 1d is also recorded |
+| Ale | gallon | 4 | Checked: 0.75d to 1.5d a gallon |
+| Pepper | ounce | 12 | Checked: 4s a pound in the mid-13th century; 1s to 3s a pound for spices in the 14th |
+| Honey | quart | 7 | Checked: about 7d a gallon around 1350 |
+| Butter | pound | 4 | Checked in part: a gallon of butter sold for about the same as a gallon of honey. The weight of a gallon of butter (about 8 lb) is the assistant's figure |
+| Flour | pound | 1 | Estimate from checked wheat at 4s 6d to 6s 6d a quarter. The weight of a quarter (about 480 lb) and the miller's toll are the assistant's figures |
+| Milk | gallon | 2 | Estimate; no source found |
+| Bacon | pound | 2 | Estimate from the checked pig at 2s |
+| Salt | pound | 1 | Estimate; no source found. Lowered from the proposal's 2 |
+| Dried peas | pound | 1 | Estimate; no source found |
+| Onions, leeks, turnips | bunch | 1 | Estimate; no source found |
+| Cabbage | head | 1 | Estimate; no source found |
+| Calming tea | one | 6 | Creator (0.4 review) |
+| Warming draught, growth tonic | one | 8, 10 | Game, unchanged from 0.4 |
+| Dust; silverleaf seed; emberroot seed | one | 6; 2; 3 | Game, unchanged from 0.4 |
+| Wild herbs; silverleaf leaves | handful | 1 | Game |
+| Emberroot root | one | 3 | Game: the seed costs 3 and gives one root |
+| Dried silverleaf; dried wild herbs | | 2 | Game: drying adds 1 |
+| Dried emberroot; ground emberroot | | 4; 5 | Game: each step adds 1 |
+| Wardbush leaves; dried; cutting | | 4; 5; 12 | Game: found on 1 search in 10 |
+| Rare mushroom; dried; ground | | 24; 26; 28 | Game: three days' wages, found on one night in 28 |
+| Sight, scent, taste, touch and hearing potions | one | 40 | Game: five days' wages |
+| Repelling potion | one | 16 | Game |
+| Bitter draught | one | 3 | Game: it has no known use |
+| Unnamed potions UP1 to UP11 | one | 8 to 56 | Game: the two ingredients plus 2, until each is named |
+| Love potion | | none | It does not exist |
+
+A named potion that customers order always lists for more than its two ingredients. Drying and grinding always raise the price. Tests check both.
+
+### Where goods are bought
+
+| Place | Seller | Goods | Season |
+|---|---|---|---|
+| Supplies shop | Petra | Seeds, Dust, pantry meals (from 0.4); salt, flour, dried peas | All year |
+| Asher and Fran's farm | Fran | Eggs, cheese | All year |
+| | Fran | Milk, butter | Spring to autumn |
+| | Asher | Chicken | All year |
+| | Asher | Honey | Summer, autumn |
+| | Asher | Bacon | Autumn, winter |
+| Market square | Ansel | Leeks | Autumn to spring |
+| | Ansel | Onions, cabbage | Summer to winter |
+| | Ansel | Turnips | Autumn, winter |
+| | Dell | Pepper | All year |
+| Tavern | Bram | Ale | All year |
+
+The seasons are from the assistant's general knowledge and are Unchecked (research tasks R-03 and R-09). Stock never runs out in a day; "fewer eggs in winter" from section 4 is not built.
+
+### Selling to Dell
+
+Dell pays half the listed price, rounded up, for the whole lot of an item sold in one day. He buys anything with a price. The coins and a receipt arrive the next morning. The half is a stand-in awaiting the creator. Buying a good and selling it to Dell never makes a profit; a test checks it.
+
+### Not built from sections 2 to 6
+
+`keeps` (spoiling), storage containers and the basket limit, tools and tackle, flowers, gems, animal parts, stock that changes with Dell's trips, and prices that move with supply and demand.

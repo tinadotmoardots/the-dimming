@@ -25,6 +25,7 @@
     if(kind==='exit')dispatch({type:'travel',to:arg});
     else if(kind==='room'){room=arg;render();}
     else if(kind==='activity')dispatch({type:'activity',id:arg});
+    else if(kind==='talk'&&arg===G.SELL.buyer){modal={kind:'dell'};renderModal();}
     else if(kind==='talk')dispatch({type:'talk',person:arg});
     else if(kind==='do')dispatch({type:arg});
     else if(kind==='pet')dispatch({type:'pet',animal:arg});
@@ -40,13 +41,13 @@
   let modal=null;
   function closeModal(){modal=null;renderModal();}
   function goToBed(){const why=G.available(state,{type:'sleep'});if(why){feedback(why,true);return;}if(G.tasksLeft(state).length){modal={kind:'bed'};renderModal();}else dispatch({type:'sleep'});}
-  // Each item is a small shape. The shape says what kind of thing it is and the colour tells the items of a kind apart; the name shows on hover.
+  // Each item is a small shape (creator, after 0.9). From 0.10 the shape and the colour come from the item's record; only the outlines live here.
   const ITEM_IDS=Object.keys(G.ITEMS);
-  function itemKind(id){return /Seed$/.test(id)?'seed':hasPotion(id)?'potion':id==='dust'?'dust':id==='bushCutting'?'cutting':/^ground/.test(id)?'ground':/ushroom/.test(id)?'mushroom':/[Rr]oot/.test(id)?'root':'leaf';}
-  const hasPotion=id=>Object.prototype.hasOwnProperty.call(G.POTIONS,id)||id==='lovePotion';
-  const SHAPES={seed:'M16 8 a8 8 0 1 0 0.01 0 z',leaf:'M16 29 C3 21 5 6 16 3 C27 6 29 21 16 29 Z',root:'M9 5 h14 l-7 24 z',mushroom:'M3 17 a13 11 0 0 1 26 0 z M13 17 h6 v11 h-6 z',potion:'M13 3 h6 v8 l7 12 a3 3 0 0 1 -3 5 h-14 a3 3 0 0 1 -3 -5 l7 -12 z',dust:'M16 4 l10 6 v12 l-10 6 l-10 -6 v-12 z',cutting:'M15 29 v-12 l-8 -10 M16 17 l9 -11 M15 22 l8 -4',ground:'M3 27 Q16 2 29 27 Z'};
-  function itemIcon(id){const kind=itemKind(id),hue=(ITEM_IDS.indexOf(id)*47)%360,colour=`hsl(${hue} 55% 64%)`,root=svg('svg',{viewBox:'0 0 32 32',class:'item-icon','aria-hidden':'true'});svg('path',{d:SHAPES[kind],fill:kind==='cutting'?'none':colour,stroke:kind==='cutting'?colour:'#1d2027','stroke-width':kind==='cutting'?3:1.5,'stroke-linecap':'round','stroke-dasharray':/^dried/.test(id)?'3 2':'none'},root);return root;}
-  function itemTile(id,usable,action){const name=G.ITEMS[id].name,b=element('button','item-tile'+(usable?' usable':''));b.type='button';b.title=name;b.setAttribute('aria-label',`${name}, ${state.inventory[id]} held${usable?', can be used here':''}`);b.append(itemIcon(id),element('span','item-count',String(state.inventory[id])));if(usable)b.addEventListener('click',()=>dispatch(action));else b.setAttribute('aria-disabled','true');return b;}
+  const SHAPES={seed:'M16 8 a8 8 0 1 0 0.01 0 z',leaf:'M16 29 C3 21 5 6 16 3 C27 6 29 21 16 29 Z',root:'M9 5 h14 l-7 24 z',mushroom:'M3 17 a13 11 0 0 1 26 0 z M13 17 h6 v11 h-6 z',potion:'M13 3 h6 v8 l7 12 a3 3 0 0 1 -3 5 h-14 a3 3 0 0 1 -3 -5 l7 -12 z',dust:'M16 4 l10 6 v12 l-10 6 l-10 -6 v-12 z',cutting:'M15 29 v-12 l-8 -10 M16 17 l9 -11 M15 22 l8 -4',ground:'M3 27 Q16 2 29 27 Z',
+    egg:'M16 3 C23 3 27 13 27 19 a11 10 0 0 1 -22 0 C5 13 9 3 16 3 Z',jug:'M8 5 h12 v5 q4 2 4 6 v10 a3 3 0 0 1 -3 3 h-12 a3 3 0 0 1 -3 -3 v-10 q0 -4 2 -6 z M24 14 h4 v9 h-4',wedge:'M3 25 L26 7 L29 25 Z',pot:'M10 5 h12 v5 q6 4 6 10 q0 8 -12 8 q-12 0 -12 -8 q0 -6 6 -10 z',
+    sack:'M11 3 h10 l-2 6 q9 5 8 13 q-1 7 -11 7 q-10 0 -11 -7 q-1 -8 8 -13 z',bulb:'M16 30 q-11 0 -11 -9 q0 -8 9 -11 q1 -4 -2 -7 h8 q-3 3 -2 7 q9 3 9 11 q0 9 -11 9 z',meat:'M4 13 q0 -9 12 -9 q12 0 12 9 q0 8 -8 10 l-4 7 l-4 -7 q-8 -2 -8 -10 z',spice:'M16 3 l11 13 l-11 13 l-11 -13 z'};
+  function itemIcon(id){const it=G.ITEMS[id],open=it.shape==='cutting',root=svg('svg',{viewBox:'0 0 32 32',class:'item-icon','aria-hidden':'true'});svg('path',{d:SHAPES[it.shape],fill:open?'none':it.color,stroke:open?it.color:'#1d2027','stroke-width':open?3:1.5,'stroke-linecap':'round','stroke-dasharray':it.tags.includes('dried')?'3 2':'none'},root);return root;}
+  function itemTile(id,usable,action,note){const name=G.ITEMS[id].name+(note?' · '+note:''),b=element('button','item-tile'+(usable?' usable':''));b.type='button';b.title=name;b.setAttribute('aria-label',`${name}, ${state.inventory[id]} held${usable?', can be used here':''}`);b.append(itemIcon(id),element('span','item-count',String(state.inventory[id])));if(usable)b.addEventListener('click',()=>dispatch(action));else b.setAttribute('aria-disabled','true');return b;}
   function orderCard(o){
     const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',G.isLove(o)?'Whatever it costs':coins(o.reward)));
     box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`));const note=G.orderNote(o);if(note)box.append(element('span','muted',note));box.append(element('span','muted',`${state.inventory[o.item]} held`));const gain=G.CUSTOMERS[o.customer].people?` · +${G.orderFriendship(o)} friendship`:'';
@@ -54,14 +55,29 @@
     else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}${gain}`));}
     box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));return box;
   }
+  // Selling to Dell (creator, after 0.9): what the player carries, as shapes; what he will buy is highlighted. His receipt and the coins come the next morning.
+  let sellAll=false;
+  function receiptCard(title,lines){const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',title),element('span','',coins(lines.reduce((sum,l)=>sum+l.coins,0))));box.append(line);for(const l of lines)box.append(element('span','muted',`${l.quantity} × ${lower(l.item)} · ${coins(l.coins)}`));return box;}
+  function dellBox(box){
+    const who=G.SELL.buyer,held=ITEM_IDS.filter(id=>state.inventory[id]>0);
+    box.append(element('p','muted',`Pays half the listed price · receipt and coins by post tomorrow`));
+    const mode=element('button','secondary',sellAll?'Selling all of a kind':'Selling one at a time');mode.type='button';mode.setAttribute('aria-pressed',String(sellAll));mode.addEventListener('click',()=>{sellAll=!sellAll;renderModal();});box.append(mode);
+    if(!held.length)box.append(element('p','muted','You are not carrying anything.'));
+    const grid=element('div','item-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Inventory');
+    for(const id of held){const quantity=sellAll?state.inventory[id]:1,action={type:'sell',item:id,quantity},sold=state.sales.find(l=>l.item===id),gain=G.ITEMS[id].value?G.dellPays(id,(sold?sold.quantity:0)+quantity)-(sold?sold.coins:0):0;grid.append(itemTile(id,!G.available(state,action),action,G.ITEMS[id].value?`${coins(gain)} for ${quantity}`:'not wanted'));}
+    box.append(grid);
+    if(state.sales.length)box.append(receiptCard('Sold today',state.sales));
+    const talk={type:'talk',person:who};box.append(checkedButton(`Talk with ${G.PEOPLE[who].name}`,talk,G.available(state,talk)||`Friendship ${state.relationships[who]}`));
+  }
   function renderModal(){
     const wrap=$('modal'),box=$('modal-box');
-    if(modal&&(state.party||state.location!==(modal.kind==='mailbox'?'town':'home')))modal=null;
+    if(modal&&(state.party||(modal.kind==='dell'?!G.dellHere(state):state.location!==(modal.kind==='mailbox'?'town':'home'))))modal=null;
     if(modal&&modal.kind==='order'&&!G.pendingOrders(state).some(o=>o.id===modal.id&&o.status==='accepted'))modal=null;
     wrap.hidden=!modal;box.replaceChildren();if(!modal)return;
-    const title={mailbox:'Mailbox',orders:'Order box',order:'Request on the hearth',rack:'Drying rack',mortar:'Mortar and pestle',bed:'Go to bed now?'}[modal.kind],heading=element('div','section-heading'),h=element('h2','',title),close=element('button','secondary',modal.kind==='bed'?'Stay up':'Close');h.id='modal-title';close.type='button';close.addEventListener('click',closeModal);heading.append(h,close);box.append(heading);
+    const title={dell:G.PEOPLE[G.SELL.buyer].name,mailbox:'Mailbox',orders:'Order box',order:'Request on the hearth',rack:'Drying rack',mortar:'Mortar and pestle',bed:'Go to bed now?'}[modal.kind],heading=element('div','section-heading'),h=element('h2','',title),close=element('button','secondary',modal.kind==='bed'?'Stay up':'Close');h.id='modal-title';close.type='button';close.addEventListener('click',closeModal);heading.append(h,close);box.append(heading);
     if(modal.kind==='mailbox')box.append(mailboxBox());
-    else if(modal.kind==='orders'){const open=G.pendingOrders(state).filter(o=>o.status==='open'),pinned=G.pendingOrders(state).length-open.length;box.append(element('p','muted',`${G.boxCount(state)} / ${G.ORDERS.capacity} requests · ${pinned} on the hearth`));if(!open.length)box.append(element('p','muted','The box is empty.'));const grid=element('div','workbench');for(const o of open)grid.append(orderCard(o));box.append(grid);}
+    else if(modal.kind==='dell')dellBox(box);
+    else if(modal.kind==='orders'){const open=G.pendingOrders(state).filter(o=>o.status==='open'),pinned=G.pendingOrders(state).length-open.length;box.append(element('p','muted',`${G.boxCount(state)} / ${G.ORDERS.capacity} requests · ${pinned} on the hearth`));if(!open.length)box.append(element('p','muted','The box is empty.'));const grid=element('div','workbench');for(const o of open)grid.append(orderCard(o));if(state.receipt)grid.append(receiptCard(`${G.PEOPLE[G.SELL.buyer].name}’s receipt · ${dayLabel(state.receipt.day)}`,state.receipt.lines));box.append(grid);}
     else if(modal.kind==='order')box.append(orderCard(G.pendingOrders(state).find(o=>o.id===modal.id)));
     else if(modal.kind==='bed'){box.append(element('p','','The rest of the day will be skipped. Still to do today:'));const list=element('ul','task-list');for(const t of G.tasksLeft(state))list.append(element('li','',t));box.append(list);const go=element('button','primary');go.type='button';go.append(element('span','','Go to bed'),element('span','cost','Next day'));go.addEventListener('click',()=>{modal=null;dispatch({type:'sleep'});});box.append(go);}
     else{
@@ -192,10 +208,11 @@
   // 0.9.1 (creator): every person has a figure in the scene, so the Talk with a neighbor text is gone. Clicking the figure talks.
   function renderTalk(){}
   function renderShop(){
-    const panel=$('shop-panel');panel.hidden=state.location!=='supplies';panel.replaceChildren();if(panel.hidden)return;
-    const heading=element('div','section-heading');heading.append(element('h2','','Supplies'),element('span','muted',coins(state.money)));panel.append(heading);
+    const here=state.location,stock=G.stockAt(here),panel=$('shop-panel');panel.hidden=here!=='supplies'&&!stock.length;panel.replaceChildren();if(panel.hidden)return;
+    const heading=element('div','section-heading');heading.append(element('h2','',here==='supplies'?'Supplies':'For sale'),element('span','muted',coins(state.money)));panel.append(heading);
     const list=element('div','activities');
-    for(const [id,g] of Object.entries(G.SHOP))list.append(checkedButton(`Buy ${g.name.toLowerCase()}`,{type:'buy',item:id},coins(g.price)));
+    if(here==='supplies')for(const [id,g] of Object.entries(G.SHOP))list.append(checkedButton(`Buy ${g.name.toLowerCase()}`,{type:'buy',item:id},coins(g.price)));
+    for(const g of stock){const action={type:'buy',item:g.item},why=G.available(state,action),b=checkedButton(`Buy ${G.unitName(g.item)}`,action,G.inStock(g,state.absoluteDay)?`${coins(G.ITEMS[g.item].value)} · ${G.PEOPLE[g.seller].name} · ${state.inventory[g.item]} held`:`${G.PEOPLE[g.seller].name} · ${g.seasons.join(', ')}`);b.prepend(itemIcon(g.item));list.append(b);}
     panel.append(list);
   }
   // Meals with company (0.8): the mailbox in the market square, planned meals, tavern reservations and the table itself.
@@ -277,7 +294,7 @@
     const moon=G.moonPhase(state.absoluteDay);$('weather').textContent=G.WEATHERS[state.weather].name;$('moon').textContent=`${moon.name} · day ${moon.day+1} of ${G.MOON.cycle}`;
     $('pantry').textContent=state.pantry;$('money').textContent=state.money;
     const inventory=$('inventory');inventory.replaceChildren();
-    for(const [id,item] of Object.entries(G.ITEMS)){if(!state.inventory[id])continue;const row=element('div','pantry');row.append(element('span','',item.name),element('strong','',state.inventory[id]));inventory.append(row);}
+    for(const [id,item] of Object.entries(G.ITEMS)){if(!state.inventory[id])continue;const row=element('div','pantry'),label=element('span','item-name');label.append(itemIcon(id),element('span','',item.name));row.title=`${G.ITEM_TYPES[item.type]} · ${item.value?coins(item.value):'no price'}`;row.append(label,element('strong','',state.inventory[id]));inventory.append(row);}
     const places=$('places');places.replaceChildren();
     {const here=element('div','pantry');here.append(element('span','','You are at'),element('strong','',G.locationInfo(state.location).name));const b=element('button','place','Map');b.type='button';b.id='map-toggle';b.setAttribute('aria-pressed',String(mapOpen));b.addEventListener('click',()=>{mapOpen=!mapOpen;if(mapOpen){bookOpen=false;selectedPlace=HERE[state.location];}render();});places.append(here,b);}
     const rhythm=$('rhythm');rhythm.replaceChildren();

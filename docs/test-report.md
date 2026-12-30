@@ -1,4 +1,12 @@
-# Test report — 0.9.1
+# Test report — 0.10
+
+- `node --test tests/game.test.cjs`: 145/145 passed. Nine tests are new: every item has a full record and the old ids are kept; tags agree with the processing rules; one price for each item across orders, shops and unnamed potions; every food good is stocked in one place by someone who is there, and farm goods come from the farm's animals; buying by place, season and coins; selling to Dell and the receipt the next morning; sales and receipts in a save; the schema 12 migration; Dell's figure and the farm's animals in the scenes. The migration helpers in older tests now also strip the food goods, `sales` and `receipt`, and four version checks moved from 12 to 13. No other test changed.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file, on the final build: a save written by 0.9.1 (schema 12) loaded; salt was bought from Petra; clicking Dell opened his pop up; a calming tea was sold for 3 coins due tomorrow; Talk with Dell in the pop up gave his line; pepper was bought from Dell's stall; onions were shown disabled in spring with the reason. No page errors.
+- Chrome, on a build made before the last wording and layout changes (the "×" in Dell's message, the buy buttons' alignment): selling one at a time and all of a kind, the Sold today list, the farm scene with the cow, pigs and skeps, the farm's For sale list with honey and bacon out of season, buying eggs, sleeping and the receipt line on waking, and the receipt in the order box pop up. No page errors other than the optional picture files, which are not there. These were not repeated on the final build.
+- Not verified in the browser: petting the cow and pigs (the hotspots are covered by a test), the tavern and market stalls in other seasons, giving a food good as a gift at a meal, and every scene at night.
+- Not verified: Safari, and browser storage behaviour on the creator's Mac. No painted picture has been tried.
+
+# Earlier report — 0.9.1
 
 - `node --test tests/game.test.cjs`: 136/136 passed. Nine tests are new: mess from processing, brewing and rain; mess and guests; the bed's task list; petting; the fish sentence; the schema 11 migration; the 0.9.1 scenes; one recipe for each potion; the bakehouse and the mailbox hotspot. Older herbalism, sleep and migration tests were updated to the new rules.
 - Chrome (headless, Playwright) on the standalone HTML opened as a local file, on the final build: the market square showed no Talk with a neighbor button and no meals section; the mailbox opened its pop up; clicking Ansel talked; the bakehouse opened with Nell in it. No page errors.

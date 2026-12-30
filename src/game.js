@@ -5,7 +5,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 12, MAX_ENERGY = 100;
+  const VERSION = 13, MAX_ENERGY = 100;
   // Creator (2026-12-30): the player has Energy and Health. Nothing lowers Health yet; what does is the creator's to decide with combat. The maximum is a stand-in.
   const MAX_HEALTH = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
@@ -54,12 +54,69 @@
     emberroot:{name:'Emberroot', seed:'emberrootSeed', seasons:['Spring','Autumn'], days:4, harvest:{part:'root',item:'emberrootRoot',quantity:1,regrow:0}}
   };
   const V3_ITEMS = ['wildHerb','dust','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot'];
-  const ITEMS = {wildHerb:{name:'Wild herbs'},dust:{name:'Dust'},silverleafSeed:{name:'Silverleaf seeds'},emberrootSeed:{name:'Emberroot seeds'},silverleafLeaf:{name:'Silverleaf leaves'},emberrootRoot:{name:'Emberroot roots'},
-    driedSilverleaf:{name:'Dried silverleaf'},driedWildHerb:{name:'Dried wild herbs'},groundEmberroot:{name:'Ground emberroot'},
-    driedEmberroot:{name:'Dried emberroot'},bushLeaf:{name:'Wardbush leaves'},driedBushLeaf:{name:'Dried wardbush leaves'},bushCutting:{name:'Wardbush cuttings'},repellingPotion:{name:'Repelling potion'},lovePotion:{name:'Love potion'},
-    rareMushroom:{name:'Rare mushrooms'},driedMushroom:{name:'Dried mushrooms'},groundMushroom:{name:'Ground mushrooms'},
-    sightPotion:{name:'Sight potion'},scentPotion:{name:'Scent potion'},tastePotion:{name:'Taste potion'},touchPotion:{name:'Touch potion'},hearingPotion:{name:'Hearing potion'},
-    calmingTea:{name:'Calming tea'},growthTonic:{name:'Growth tonic'},warmingDraught:{name:'Warming draught'},bitterDraught:{name:'Bitter draught'}};
+  // Item records (0.10, T-59). Every item has one record that shops, the inventory, selling, gifts and later cooking and likes all read.
+  //   type   what kind of thing it is (ITEM_TYPES)
+  //   value  its listed price in coins; 1 coin is a farthing (accepted default Q-07). 0 means it cannot be bought or sold
+  //   unit   what one of it is, for goods sold by measure
+  //   shape, color  how it is drawn in the inventory; the outlines themselves live in src/ui.js
+  //   tags   what it counts as: dryable, grindable and brewable follow PROCESSES and BREWABLE (a test checks it); food and its kinds are for cooking and likes
+  //   source where it comes from (ITEM_SOURCES); needs is the equipment that makes it
+  // Ids from before 0.10 are unchanged. Every value, shape, colour and tag is provisional; the basis of each price is in docs/items-and-economy.md.
+  const ITEM_TYPES = {seed:'Seed',ingredient:'Potion ingredient',potion:'Potion',material:'Material',food:'Food'};
+  const ITEM_SHAPES = ['seed','leaf','root','mushroom','ground','potion','dust','cutting','egg','jug','wedge','pot','sack','bulb','meat','spice'];
+  const ITEM_SOURCES = {forage:'Foraged on the woodland path',pan:'Panned from the stream',garden:'Grown in the garden',wilderness:'Cut from a wardbush in the wilderness',dry:'Dried on the drying rack',grind:'Ground in the mortar',brew:'Brewed in the kettle',
+    supplies:'Bought from Petra',farm:'Bought at Asher and Fran’s farm',market:'Bought at a market stall',tavern:'Bought at the tavern'};
+  const item=(name,type,value,shape,color,tags,source,more)=>({name,type,value,shape,color,tags,source,...more});
+  const rack={needs:'dryingRack'},mortar={needs:'mortar'},kettle={needs:'kettle'};
+  const ITEMS = {
+    wildHerb:item('Wild herbs','ingredient',1,'leaf','#8fb56a',['herb','raw','dryable'],['forage']),
+    dust:item('Dust','material',6,'dust','#c9b8e8',['dust'],['pan','supplies']),
+    silverleafSeed:item('Silverleaf seeds','seed',2,'seed','#b9d3cc',['seed'],['supplies']),
+    emberrootSeed:item('Emberroot seeds','seed',3,'seed','#d9703f',['seed'],['supplies']),
+    silverleafLeaf:item('Silverleaf leaves','ingredient',1,'leaf','#b9d3cc',['herb','raw','dryable'],['garden']),
+    emberrootRoot:item('Emberroot roots','ingredient',3,'root','#d9703f',['herb','raw','dryable'],['garden']),
+    driedSilverleaf:item('Dried silverleaf','ingredient',2,'leaf','#b9d3cc',['herb','dried','brewable'],['dry'],rack),
+    driedWildHerb:item('Dried wild herbs','ingredient',2,'leaf','#8fb56a',['herb','dried','brewable'],['dry'],rack),
+    groundEmberroot:item('Ground emberroot','ingredient',5,'ground','#d9703f',['herb','ground','brewable'],['grind'],mortar),
+    driedEmberroot:item('Dried emberroot','ingredient',4,'root','#d9703f',['herb','dried','brewable','grindable'],['dry'],rack),
+    bushLeaf:item('Wardbush leaves','ingredient',4,'leaf','#4f9a78',['herb','raw','dryable'],['wilderness']),
+    driedBushLeaf:item('Dried wardbush leaves','ingredient',5,'leaf','#4f9a78',['herb','dried','brewable'],['dry'],rack),
+    bushCutting:item('Wardbush cuttings','material',12,'cutting','#4f9a78',['cutting'],['wilderness']),
+    repellingPotion:item('Repelling potion','potion',16,'potion','#4f9a78',['potion'],['brew'],kettle),
+    // No such potion exists (creator rule, 0.8), so it has no price and no source.
+    lovePotion:item('Love potion','potion',0,'potion','#e58fb0',['potion'],[]),
+    rareMushroom:item('Rare mushrooms','ingredient',24,'mushroom','#b99ad9',['mushroom','raw','dryable'],['forage']),
+    driedMushroom:item('Dried mushrooms','ingredient',26,'mushroom','#b99ad9',['mushroom','dried','brewable','grindable'],['dry'],rack),
+    groundMushroom:item('Ground mushrooms','ingredient',28,'ground','#b99ad9',['mushroom','ground','brewable'],['grind'],mortar),
+    sightPotion:item('Sight potion','potion',40,'potion','#7fb8e6',['potion'],['brew'],kettle),
+    scentPotion:item('Scent potion','potion',40,'potion','#e6c07f',['potion'],['brew'],kettle),
+    tastePotion:item('Taste potion','potion',40,'potion','#e68f7f',['potion'],['brew'],kettle),
+    touchPotion:item('Touch potion','potion',40,'potion','#c9e67f',['potion'],['brew'],kettle),
+    hearingPotion:item('Hearing potion','potion',40,'potion','#a08fe6',['potion'],['brew'],kettle),
+    calmingTea:item('Calming tea','potion',6,'potion','#9fd9c4',['potion'],['brew'],kettle),
+    growthTonic:item('Growth tonic','potion',10,'potion','#7fd97f',['potion'],['brew'],kettle),
+    warmingDraught:item('Warming draught','potion',8,'potion','#e6a04f',['potion'],['brew'],kettle),
+    bitterDraught:item('Bitter draught','potion',3,'potion','#8f8a6a',['potion'],['brew'],kettle),
+    // Food goods (0.10, T-62 and T-63). They can be bought, carried, given and sold. Nothing cooks or eats them until cooking is built.
+    eggs:item('Eggs','food',1,'egg','#eadfc6',['food','egg'],['farm'],{unit:'half dozen'}),
+    milk:item('Milk','food',2,'jug','#f1eee6',['food','dairy','drink'],['farm'],{unit:'gallon'}),
+    butter:item('Butter','food',4,'wedge','#ecd67a',['food','dairy'],['farm'],{unit:'pound'}),
+    cheese:item('Cheese','food',2,'wedge','#d9a94f',['food','dairy'],['farm'],{unit:'pound'}),
+    honey:item('Honey','food',7,'pot','#d99a2b',['food','sweet'],['farm'],{unit:'quart'}),
+    bacon:item('Bacon','food',2,'meat','#c0626e',['food','meat'],['farm'],{unit:'pound'}),
+    chicken:item('Chicken','food',4,'meat','#dcb590',['food','meat'],['farm'],{unit:'bird'}),
+    salt:item('Salt','food',1,'sack','#e6e6ea',['food','seasoning'],['supplies'],{unit:'pound'}),
+    flour:item('Flour','food',1,'sack','#e8d9b4',['food','grain'],['supplies'],{unit:'pound'}),
+    peas:item('Dried peas','food',1,'sack','#9db56a',['food','vegetable'],['supplies'],{unit:'pound'}),
+    onion:item('Onions','food',1,'bulb','#c98f4a',['food','vegetable'],['market'],{unit:'bunch'}),
+    leek:item('Leeks','food',1,'bulb','#a9c98a',['food','vegetable'],['market'],{unit:'bunch'}),
+    cabbage:item('Cabbage','food',1,'bulb','#6fae7b',['food','vegetable'],['market'],{unit:'head'}),
+    turnip:item('Turnips','food',1,'bulb','#d8c7e0',['food','vegetable'],['market'],{unit:'bunch'}),
+    ale:item('Ale','food',4,'jug','#b9823f',['food','drink'],['tavern'],{unit:'gallon'}),
+    pepper:item('Pepper','food',12,'spice','#a89a8a',['food','spice'],['market'],{unit:'ounce'})
+  };
+  // The goods added in 0.10; a save from before then has none of them.
+  const GOODS_13 = ['eggs','milk','butter','cheese','honey','bacon','chicken','salt','flour','peas','onion','leek','cabbage','turnip','ale','pepper'];
   // Herbalism 0.3. All names, properties, recipes, effects and costs below are provisional test content.
   const EQUIPMENT = {dryingRack:{name:'Drying rack'},mortar:{name:'Mortar and pestle'},kettle:{name:'Kettle'}};
   // Creator (after 0.9): every potion has only one recipe, an item that has not been processed fails in a brew, and every other pair of
@@ -74,10 +131,12 @@
   const PROPERTIES = {soothing:{name:'Soothing',potion:'calmingTea'},quickening:{name:'Quickening',potion:'growthTonic'},warming:{name:'Warming',potion:'warmingDraught'},bitter:{name:'Bitter',potion:'bitterDraught'},
     sight:{name:'Sight',potion:'sightPotion'},scent:{name:'Scent',potion:'scentPotion'},taste:{name:'Taste',potion:'tastePotion'},touch:{name:'Touch',potion:'touchPotion'},hearing:{name:'Hearing',potion:'hearingPotion'},warding:{name:'Warding',potion:'repellingPotion'}};
   // Every pair of processed ingredients shares exactly one property, and each property belongs to one pair, so each potion has one recipe.
+  // An unnamed potion is listed at what its two ingredients cost plus this much, until it is named and priced (stand-in).
+  const UNNAMED_MARKUP = 2;
   const RECIPES = {}, UNNAMED = [], INGREDIENTS = Object.fromEntries([...RAW,...BREWABLE].map(id=>[id,[]]));
   for(let i=0;i<BREWABLE.length;i++)for(let j=i+1;j<BREWABLE.length;j++){
     const key=pairKey(BREWABLE[i],BREWABLE[j]);let property=Object.keys(PROPERTIES).find(id=>PROPERTIES[id].potion===NAMED_RECIPES[key]);
-    if(!property){const n=UNNAMED.length+1;property='unnamed'+n;PROPERTIES[property]={name:'Unnamed '+n,potion:'up'+n};ITEMS['up'+n]={name:'UP'+n};UNNAMED.push('up'+n);}
+    if(!property){const n=UNNAMED.length+1;property='unnamed'+n;PROPERTIES[property]={name:'Unnamed '+n,potion:'up'+n};ITEMS['up'+n]=item('UP'+n,'potion',ITEMS[BREWABLE[i]].value+ITEMS[BREWABLE[j]].value+UNNAMED_MARKUP,'potion',`hsl(${(n*47)%360} 45% 62%)`,['potion','unnamed'],['brew'],kettle);UNNAMED.push('up'+n);}
     RECIPES[key]=property;INGREDIENTS[BREWABLE[i]].push(property);INGREDIENTS[BREWABLE[j]].push(property);
   }
   const PROCESSES = {
@@ -121,6 +180,32 @@
   ];
   const SHOP = {silverleafSeed:{name:'Silverleaf seed',price:2},emberrootSeed:{name:'Emberroot seed',price:3},dust:{name:'Dust',price:6},pantryMeal:{name:'Pantry meal',price:4,pantry:true}};
   const coins=n=>`${n} coin${n===1?'':'s'}`;
+  // Shop stock (0.10, T-62 and T-63). Each place sells its own goods at the item's listed price, and only in the seasons given.
+  // Who sells what and the seasons are stand-ins (creator defaults of 2026-12-30). Petra's older goods stay in SHOP.
+  const ALL_YEAR = null;
+  const STOCK = {
+    supplies:[{item:'salt',seller:'petra',seasons:ALL_YEAR},{item:'flour',seller:'petra',seasons:ALL_YEAR},{item:'peas',seller:'petra',seasons:ALL_YEAR}],
+    farm:[{item:'eggs',seller:'fran',seasons:ALL_YEAR},{item:'milk',seller:'fran',seasons:['Spring','Summer','Autumn']},{item:'butter',seller:'fran',seasons:['Spring','Summer','Autumn']},{item:'cheese',seller:'fran',seasons:ALL_YEAR},
+      {item:'honey',seller:'asher',seasons:['Summer','Autumn']},{item:'bacon',seller:'asher',seasons:['Autumn','Winter']},{item:'chicken',seller:'asher',seasons:ALL_YEAR}],
+    town:[{item:'onion',seller:'ansel',seasons:['Summer','Autumn','Winter']},{item:'leek',seller:'ansel',seasons:['Autumn','Winter','Spring']},{item:'cabbage',seller:'ansel',seasons:['Summer','Autumn','Winter']},{item:'turnip',seller:'ansel',seasons:['Autumn','Winter']},
+      {item:'pepper',seller:'dell',seasons:ALL_YEAR}],
+    tavern:[{item:'ale',seller:'bram',seasons:ALL_YEAR}]
+  };
+  const stockOf=id=>{for(const [place,goods] of Object.entries(STOCK)){const g=goods.find(g=>g.item===id);if(g)return {...g,place};}return null;};
+  const stockAt=location=>hasOwn(STOCK,location)?STOCK[location]:[];
+  const inStock=(g,day)=>!g.seasons||g.seasons.includes(calendar(day).season);
+  const unitName=id=>ITEMS[id].unit?`${ITEMS[id].name.toLowerCase()} (${ITEMS[id].unit})`:ITEMS[id].name.toLowerCase();
+  // The animals on Asher and Fran's farm and what each gives (0.10, T-63). The farm's lines already had hens; the rest are stand-ins.
+  const LIVESTOCK = {hens:{name:'Hens',gives:['eggs','chicken']},cow:{name:'Milk cow',gives:['milk','butter','cheese']},pigs:{name:'Pigs',gives:['bacon']},bees:{name:'Bees',gives:['honey']}};
+  // Selling to Dell (creator, after 0.9): clicking Dell sells what the player carries, and he mails a receipt with the coins the next day.
+  // What he pays is a stand-in: half the listed price of the day's lot of each item, rounded up. Customers' orders still pay the full price.
+  const SELL = {buyer:'dell',share:0.5};
+  const dellPays=(id,quantity)=>Math.ceil(ITEMS[id].value*quantity*SELL.share);
+  const dellHere=s=>peopleAt(placeOf(s.location)).includes(SELL.buyer);
+  const initialSales=()=>({sales:[],receipt:null});
+  const validLines=lines=>Array.isArray(lines)&&new Set(lines.map(l=>l&&l.item)).size===lines.length&&lines.every(l=>l&&typeof l==='object'&&Object.keys(l).length===3&&typeof l.item==='string'&&hasOwn(ITEMS,l.item)&&ITEMS[l.item].value>0&&Number.isSafeInteger(l.quantity)&&l.quantity>=1&&l.coins===dellPays(l.item,l.quantity)&&Number.isSafeInteger(l.coins));
+  const linesTotal=lines=>lines.reduce((sum,l)=>sum+l.coins,0);
+  const validSales=s=>validLines(s.sales)&&Number.isSafeInteger(linesTotal(s.sales))&&(s.receipt===null||!!s.receipt&&typeof s.receipt==='object'&&Object.keys(s.receipt).length===3&&Number.isSafeInteger(s.receipt.day)&&s.receipt.day>=1&&s.receipt.day<=s.absoluteDay&&validLines(s.receipt.lines)&&s.receipt.lines.length>0&&s.receipt.total===linesTotal(s.receipt.lines));
   const customerName=o=>{const c=CUSTOMERS[o.customer];return c.people?c.name:c.name[0].toLowerCase()+c.name.slice(1);};
   const pendingOrders=s=>s.orders.filter(o=>o.status!=='fulfilled');
   // The love potion order does not take one of the box's three places.
@@ -138,8 +223,8 @@
   // 0.8: the roster was rolled on tabletop NPC tables and accepted by the creator as placeholders. `single` marks the single women and men.
   // `work` is where a person can be found besides home; for Sable that is the cemetery.
   const PEOPLE = {
-    asher:{name:'Asher',role:'Farmer',home:'farm',work:'farm',lines:['Asher tells you about the farm. He and Fran sell what they can spare to businesses around town.','Asher is mending a fence. He says the hens have been laying well.']},
-    fran:{name:'Fran',role:'Farmer',home:'farm',work:'farm',lines:['Fran is sorting vegetables for the market. She saves the best ones for Mitzie.','Fran says the kitchen garden is her favorite part of the farm.']},
+    asher:{name:'Asher',role:'Farmer',home:'farm',work:'farm',lines:['Asher tells you about the farm. He and Fran sell what they can spare to businesses around town.','Asher is mending a fence. He says the hens have been laying well.','Asher is carrying two pails across the yard. He says the cow gives her best on spring grass, and the bees are busy in their skeps.']},
+    fran:{name:'Fran',role:'Farmer',home:'farm',work:'farm',lines:['Fran is sorting vegetables for the market. She saves the best ones for Mitzie.','Fran says the kitchen garden is her favorite part of the farm.','Fran is turning a cheese in the dairy. She says the pigs will be bacon by the first frost.']},
     mitzie:{name:'Mitzie',role:'Asher and Fran’s daughter',home:'farm',lines:['Mitzie shows you a drawing of the farm cat.','Mitzie is counting eggs out loud and loses her place when she sees you.']},
     hale:{name:'Hale',role:'Innkeeper',home:'house1',work:'inn',lines:['Hale makes three jokes about the last guest, then goes red in the face remembering the bill.','Hale is singing while he polishes the inn’s sign. He says the right sort of guest will notice.']},
     odette:{name:'Odette',role:'Innkeeper',home:'house1',work:'inn',lines:['Odette, chewing a sprig of mint, recites who stayed at the inn this month and who still owes.','Odette says the inn would run itself if Hale let her run it.']},
@@ -224,7 +309,8 @@
   const messWord=s=>s.mess===0?'Tidy':s.mess<=3?'A little untidy':s.mess<=6?'Untidy':'Messy';
   const guestPenalty=s=>Math.ceil(s.mess/MESS.guest);
   // Animals in view that can be petted (creator, after 0.9). The cat's line is the creator's; the others are stand-ins.
-  const PETS={cat:{name:'the farm cat',place:'farm',line:'The cat gently nuzzles your hand, purring happily.'},hens:{name:'the hens',place:'farm',line:'The hens crowd round your feet. One lets you stroke her back.'},crows:{name:'the crows',place:'cemetery',line:'A crow hops along the wall toward you and lets you scratch its neck.'}};
+  const PETS={cat:{name:'the farm cat',place:'farm',line:'The cat gently nuzzles your hand, purring happily.'},hens:{name:'the hens',place:'farm',line:'The hens crowd round your feet. One lets you stroke her back.'},crows:{name:'the crows',place:'cemetery',line:'A crow hops along the wall toward you and lets you scratch its neck.'},
+    cow:{name:'the cow',place:'farm',line:'The cow leans into your hand while you scratch behind her ear.'},pigs:{name:'the pigs',place:'farm',line:'A pig trots over and grunts until you scratch its back.'}};
   const FISH={chance:0.6,salt:7000,rising:'Fish are rising in the pools today.',quiet:'No fish are showing in the pools today.'};
   const fishRising=s=>roll(s.seed,s.absoluteDay,FISH.salt)<FISH.chance;
   // What is still undone today; the bed asks before skipping any of it (creator, after 0.9). Which things count is a stand-in.
@@ -312,7 +398,7 @@
     inn:{name:'Inn',kind:'Business',detail:'Rooms for travelers passing through.'},
     tavern:{name:'Tavern',kind:'Business',detail:'Meals, drinks and town gossip.'},
     market:{name:'Market square',kind:'Public place',detail:'Stalls around the inn and tavern, where food sellers and traders set up. The town mailbox stands here.'},
-    supplies:{name:'Supplies seller',kind:'Business',detail:'Seeds, Dust and pantry meals.'},
+    supplies:{name:'Supplies seller',kind:'Business',detail:'Seeds, Dust, pantry meals, salt, flour and dried peas.'},
     eatery:{name:'Bakehouse',kind:'Business',detail:'The town’s shared oven. Nothing is sold here yet.'},
     workshop:{name:'Carpenter’s workshop',kind:'Business',detail:'Timber, tools and repairs.'},
     storefront:{name:'Empty storefront',kind:'Business',detail:'A shop front that could be bought one day.'},
@@ -327,7 +413,7 @@
     houseD:{name:'Tobias and Tam’s house',kind:'Home',detail:'A family home.'},
     cottage:{name:'Herbalist’s cottage',kind:'Home',detail:'Your home, workbench and order box.'},
     gardenPlot:{name:'Your garden',kind:'Garden',detail:'Six beds behind the cottage.'},
-    farm:{name:'Asher and Fran’s farm',kind:'Farm',detail:'A small farm. Asher, Fran and Mitzie live here and sell what they can spare in town.'},
+    farm:{name:'Asher and Fran’s farm',kind:'Farm',detail:'A small farm with hens, a milk cow, pigs and bees. Asher, Fran and Mitzie live here and sell what they can spare.'},
     woods:{name:'Woods',kind:'Wild place',detail:'A woodland path, safe by day. Wild herbs grow here, and rare mushrooms under a full moon.'},
     mountains:{name:'Mountains',kind:'Wild place',detail:'High ground above the town. The stream begins here. Wild animals roam at any hour.'},
     mine:{name:'Mining area',kind:'Work site',detail:'A cave mouth in the mountainside leads into the diggings.'},
@@ -376,7 +462,7 @@
     n.garden.tonic=false;n.garden.dust=Math.max(0,n.garden.dust-1);return deaths;
   }
   const LOG_LIMIT = 40;
-  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), ...initialParties(), ...initialScenes(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
+  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), ...initialParties(), ...initialScenes(), ...initialSales(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
   const calendar = (day) => ({year:Math.floor(day/120)+1, season:SEASONS[Math.floor((day%120)/30)], day:day%30+1, weekday:WEEKDAYS[day%7]});
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const clone = s => JSON.parse(JSON.stringify(s));
@@ -447,14 +533,14 @@
   const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
   const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
   // The items and rack hooks a save had up to 0.9 (schema 11).
-  const V11_ITEMS=Object.keys(ITEMS).filter(id=>id!=='driedBushLeaf'&&!UNNAMED.includes(id)),V11_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot'],oldRack=()=>Object.fromEntries(V11_RACK.map(id=>[id,0]));
+  const V12_ITEMS=Object.keys(ITEMS).filter(id=>!GOODS_13.includes(id)),V11_ITEMS=V12_ITEMS.filter(id=>id!=='driedBushLeaf'&&!UNNAMED.includes(id)),V11_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot'],oldRack=()=>Object.fromEntries(V11_RACK.map(id=>[id,0]));
   const V9_ITEMS=V11_ITEMS.filter(id=>id!=='lovePotion'),V9_PEOPLE=['asher','fran','mitzie','hale','odette','bram','petra','corin','garrick','lise','nell','ansel','tobias'];
-  const validFull=(s,version,scenes=true)=>{const now=version===VERSION;return validCore(s,version)&&validInventory(s.inventory,now?Object.keys(ITEMS):V11_ITEMS)&&validGarden(s.garden)&&(now?validHerbalism(s):validHerbalism(s,V11_RACK,false))&&validTrade(s)&&validWorld(s)&&validStory(s,false,!now)&&validWild(s)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'))&&(now?validMess(s):!hasOwn(s,'mess'));};
+  const validFull=(s,version,scenes=true)=>{const now=version===VERSION,v12=version>=12;return validCore(s,version)&&validInventory(s.inventory,now?Object.keys(ITEMS):v12?V12_ITEMS:V11_ITEMS)&&validGarden(s.garden)&&(v12?validHerbalism(s):validHerbalism(s,V11_RACK,false))&&validTrade(s)&&validWorld(s)&&validStory(s,false,!v12)&&validWild(s)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'))&&(v12?validMess(s):!hasOwn(s,'mess'))&&(now?validSales(s):!hasOwn(s,'sales')&&!hasOwn(s,'receipt'));};
   // 9 → 10 (0.8): new townspeople, the love potion order, furniture and planned meals. Everything new starts empty; a love letter already received becomes the order.
   function to10(n){
     // Only what a save of that time could hold is carried here; the steps before this one add today's empty items and hooks, and 11 → 12 adds them back.
     n.inventory=Object.fromEntries(V11_ITEMS.map(id=>[id,n.inventory[id]||0]));n.rack=Object.fromEntries(V11_RACK.map(id=>[id,n.rack[id]||0]));n.relationships={...initialWorld(0).relationships,...n.relationships};n.quests={...n.quests,dinner:0};
-    n={...n,...initialParties(),version:10};delete n.visited;delete n.health;delete n.mess;if(n.quests.love>=1&&!n.orders.some(isLove))addLoveOrder(n);
+    n={...n,...initialParties(),version:10};delete n.visited;delete n.health;delete n.mess;delete n.sales;delete n.receipt;if(n.quests.love>=1&&!n.orders.some(isLove))addLoveOrder(n);
     return to11(n);
   }
   // 10 → 11 (0.9): scenes, exits and the road to town. An older save could go anywhere by map, so every place it could reach counts as visited.
@@ -466,15 +552,22 @@
   // still brews the same way is kept; one that no longer brews, and any note that no longer fits, is dropped from the book.
   function to12(n){
     if(!validFull(n,11))return null;
-    n={...n,version:VERSION,mess:0,inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory},rack:{...initialRack(),...n.rack}};
+    n={...n,version:12,mess:0,inventory:{...Object.fromEntries(V12_ITEMS.map(id=>[id,0])),...n.inventory},rack:{...initialRack(),...n.rack}};
     n.recipes=n.recipes.filter(key=>!!brewResult(...key.split('+')));n.failures=n.failures.filter(key=>!brewResult(...key.split('+')));
     n.hints=n.hints.filter(h=>{const [id,prop]=h.split(':');return INGREDIENTS[id].includes(prop);});
+    return to13(n);
+  }
+  // 12 → 13 (0.10): item records, food goods and selling to Dell. Every item held is kept; the new goods start at zero, with nothing sold and no receipt.
+  function to13(n){
+    if(!validFull(n,12))return null;
+    n={...n,version:VERSION,inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory},...initialSales()};
     return validState(n)?n:null;
   }
   function validState(s) {return validFull(s,VERSION);}
   // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations), 8 → 9 (wilderness and dried emberroot). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
+    if(validFull(s,12))return to13(clone(s));
     if(validFull(s,11))return to12(clone(s));
     if(validFull(s,10,false))return to11(clone(s));
     if(validCore(s,9)&&validInventory(s.inventory,V9_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,V11_RACK,false)&&validTrade(s)&&validWorld(s,V9_PEOPLE)&&validStory(s,true)&&validWild(s)&&!hasOwn(s,'parties')&&!hasOwn(s,'table'))return to10(clone(s));
@@ -620,11 +713,27 @@
         return s.money>Number.MAX_SAFE_INTEGER-o.reward?'Your purse is full.':null;
       }
       case 'buy': {
-        const g=typeof action.item==='string'&&hasOwn(SHOP,action.item)?SHOP[action.item]:null;
+        const g=typeof action.item==='string'&&hasOwn(SHOP,action.item)?SHOP[action.item]:null,stock=g||typeof action.item!=='string'?null:stockOf(action.item);
+        if(stock){
+          const seller=PEOPLE[stock.seller].name,good=ITEMS[stock.item];
+          if(s.location!==stock.place)return `${good.name} ${/s$/.test(good.name)?'are':'is'} sold by ${seller} at ${stock.place==='town'?'the market square':VISITABLE[stock.place]}.`;
+          if(!inStock(stock,s.absoluteDay))return `${seller} has no ${good.name.toLowerCase()} in ${calendar(s.absoluteDay).season.toLowerCase()}.`;
+          if(s.money<good.value)return 'Not enough coins.';
+          return s.inventory[stock.item]>=Number.MAX_SAFE_INTEGER?'Inventory is full.':null;
+        }
         if(!g)return 'That is not for sale.';
         if(s.location!=='supplies')return 'Supplies are sold at the supplies seller’s shop.';
         if(s.money<g.price)return 'Not enough coins.';
         return (g.pantry?s.pantry:s.inventory[action.item])>=Number.MAX_SAFE_INTEGER?'Inventory is full.':null;
+      }
+      case 'sell': {
+        if(typeof action.item!=='string'||!hasOwn(ITEMS,action.item))return 'You are not carrying that.';
+        if(!dellHere(s))return `${PEOPLE[SELL.buyer].name} is at his stall in the market square.`;
+        if(!Number.isSafeInteger(action.quantity)||action.quantity<1)return 'Choose how many to sell.';
+        if(s.inventory[action.item]<action.quantity)return `You are not carrying that many ${ITEMS[action.item].name.toLowerCase()}.`;
+        if(!ITEMS[action.item].value)return `${PEOPLE[SELL.buyer].name} has no use for that.`;
+        const line=s.sales.find(l=>l.item===action.item),after=s.sales.filter(l=>l!==line).reduce((sum,l)=>sum+l.coins,0)+dellPays(action.item,(line?line.quantity:0)+action.quantity);
+        return !Number.isSafeInteger(after)||after>Number.MAX_SAFE_INTEGER-s.money?'Your purse is full.':null;
       }
       case 'buyFurniture': {
         if(action.item!=='table'&&action.item!=='chair')return 'The carpenter does not make that.';
@@ -766,13 +875,17 @@
       case 'fulfillOrder': {const o=n.orders.find(o=>o.id===action.id);n.inventory[o.item]-=o.quantity;n.money+=o.reward;o.status='fulfilled';if(o.customer==='farmFamily'&&o.item==='calmingTea'&&n.quests.mitzie===0)n.quests.mitzie=1;for(const id of CUSTOMERS[o.customer].people||[])n.relationships[id]+=orderFriendship(o);
         const done=n.orders.filter(x=>x.status==='fulfilled');if(done.length>ORDERS.history)n.orders=n.orders.filter(x=>x!==done[0]);
         message=`You set out ${o.quantity} ${ITEMS[o.item].name.toLowerCase()} for ${customerName(o)} and collect ${coins(o.reward)}.`;break;}
-      case 'buy': {const g=SHOP[action.item];n.money-=g.price;if(g.pantry)n.pantry++;else n.inventory[action.item]++;message=`You buy ${g.pantry?'a pantry meal':g.name.toLowerCase()} for ${coins(g.price)}.`;break;}
+      case 'buy': {if(!hasOwn(SHOP,action.item)){const stock=stockOf(action.item);n.money-=ITEMS[action.item].value;n.inventory[action.item]++;message=`You buy ${unitName(action.item)} from ${PEOPLE[stock.seller].name} for ${coins(ITEMS[action.item].value)}.`;break;}
+        const g=SHOP[action.item];n.money-=g.price;if(g.pantry)n.pantry++;else n.inventory[action.item]++;message=`You buy ${g.pantry?'a pantry meal':g.name.toLowerCase()} for ${coins(g.price)}.`;break;}
       case 'meal': { const meal=PHASES[n.phase].meal; if(action.source==='pantry')n.pantry--; n.phase++; n.energy=MAX_ENERGY; message=action.source==='parents'?`You share ${meal.toLowerCase()} with your parents. There is always room for you at their table. Energy restored.`:`You eat ${meal.toLowerCase()} at home. Energy restored.`; break; }
+      case 'sell': {const who=PEOPLE[SELL.buyer].name;let line=n.sales.find(l=>l.item===action.item);if(!line){line={item:action.item,quantity:0,coins:0};n.sales.push(line);}
+        n.inventory[action.item]-=action.quantity;line.quantity+=action.quantity;line.coins=dellPays(action.item,line.quantity);
+        message=`${who} takes ${action.quantity} × ${ITEMS[action.item].name.toLowerCase()}. He will post his receipt tomorrow, with ${coins(linesTotal(n.sales))} for today’s lot.`;break;}
       case 'pet': message=PETS[action.animal].line; break;
       case 'nightfall': n.phase=4; message='You settle into the rocking chair. The last trace of twilight fades and the stars come into view.'; break;
       case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} let wrecked=0; if(n.weather==='storm'&&n.greenhouse!=='built')n.garden.plots.forEach((plot,i)=>{if(plot&&!plot.dead&&roll(n.seed,n.absoluteDay,100+i)<WEATHER.stormDamage){n.garden.plots[i]=null;wrecked++;}});
         let missed=0;for(const p of n.parties.filter(p=>p.day<=n.absoluteDay)){missed++;for(const id of p.guests)n.relationships[id]=Math.max(0,n.relationships[id]-PARTY.missed);if(p.host!=='player'&&n.quests.dinner===1)n.quests.dinner=2;}n.parties=n.parties.filter(p=>p.day>n.absoluteDay);n.roamed=0;
-        n.draughtTaken=false; n.absoluteDay++; let arrived=boxCount(n)<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; const early=s.phase<4; if(weatherFor(n.seed,n.absoluteDay)==='rain'||weatherFor(n.seed,n.absoluteDay)==='storm')n.mess=Math.min(MESS.max,n.mess+MESS.rain); n.energy=MAX_ENERGY-n.mess*MESS.wakeEnergy; for(const id of Object.keys(PEOPLE))if(!n.talked.includes(id))n.relationships[id]=Math.max(0,n.relationships[id]-FRIENDSHIP.decay); n.talked=[]; n.foraged=0; n.senses=[];
+        n.draughtTaken=false; n.absoluteDay++; let paid=0; if(n.sales.length){paid=linesTotal(n.sales);n.money+=paid;n.receipt={day:n.absoluteDay,lines:n.sales,total:paid};n.sales=[];} let arrived=boxCount(n)<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; const early=s.phase<4; if(weatherFor(n.seed,n.absoluteDay)==='rain'||weatherFor(n.seed,n.absoluteDay)==='storm')n.mess=Math.min(MESS.max,n.mess+MESS.rain); n.energy=MAX_ENERGY-n.mess*MESS.wakeEnergy; for(const id of Object.keys(PEOPLE))if(!n.talked.includes(id))n.relationships[id]=Math.max(0,n.relationships[id]-FRIENDSHIP.decay); n.talked=[]; n.foraged=0; n.senses=[];
         const offer=wrecked>0&&n.greenhouse==='none'; if(offer)n.greenhouse='offered';
         if(n.quests.mitzie>=1&&n.quests.love===0){n.quests.love=1;addLoveOrder(n);arrived=true;}
         // Creator rule (0.8): once the bush is planted the player is invited to a meal. The hosts, the day and the meal are stand-ins.
@@ -781,10 +894,10 @@
         // Today's weather is settled on waking. Rain counts as the day's watering; rain and mist top up the garden's Dust reserve.
         n.weather=weatherFor(n.seed,n.absoluteDay); n.completed=n.weather==='rain'?['water']:[];
         if(n.weather==='rain'||n.weather==='mist')n.garden.dust=Math.min(GARDEN.dustDays,n.garden.dust+WEATHER.dustGain);
-        const sky={clear:'',rain:' Rain is falling. It waters the beds and adds to the garden’s Dust reserve.',mist:' Mist hangs over the garden and adds to its Dust reserve.',storm:' A storm is blowing in. Unprotected plants may not survive the night.'}[n.weather]+(moonPhase(n.absoluteDay).full?' The moon will be full tonight.':''); message=(early?'You go to bed early and let the rest of the day go. You wake to a new day.':'You sleep soundly and wake to a new day.')+(n.mess>0?` The cottage is ${messWord(n).toLowerCase()}, and you wake a little less rested.`:'')+(dried?' The herbs on the drying rack are ready.':'')+(arrived?' There is a new request in the order box.':'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:'')+(wrecked?` The storm destroyed ${wrecked} garden plant${wrecked===1?'':'s'}.`:'')+(offer?` ${PEOPLE[GREENHOUSE.builder].name} the carpenter sends word that he could build you a greenhouse for ${coins(GREENHOUSE.price)}.`:'')+(missed?` You missed ${missed===1?'a meal you had planned':missed+' meals you had planned'}, and the others at the table think less of you for it.`:'')+asked+sky.replace('Unprotected plants may not survive the night.',n.greenhouse==='built'?'The greenhouse will keep your plants safe.':'Unprotected plants may not survive the night.'); break;}
+        const sky={clear:'',rain:' Rain is falling. It waters the beds and adds to the garden’s Dust reserve.',mist:' Mist hangs over the garden and adds to its Dust reserve.',storm:' A storm is blowing in. Unprotected plants may not survive the night.'}[n.weather]+(moonPhase(n.absoluteDay).full?' The moon will be full tonight.':''); message=(early?'You go to bed early and let the rest of the day go. You wake to a new day.':'You sleep soundly and wake to a new day.')+(n.mess>0?` The cottage is ${messWord(n).toLowerCase()}, and you wake a little less rested.`:'')+(dried?' The herbs on the drying rack are ready.':'')+(arrived?' There is a new request in the order box.':'')+(paid?` ${PEOPLE[SELL.buyer].name}’s receipt has come by post with ${coins(paid)}.`:'')+(deaths?` ${deaths} garden plant${deaths===1?' has':'s have'} died from neglect.`:'')+(wrecked?` The storm destroyed ${wrecked} garden plant${wrecked===1?'':'s'}.`:'')+(offer?` ${PEOPLE[GREENHOUSE.builder].name} the carpenter sends word that he could build you a greenhouse for ${coins(GREENHOUSE.price)}.`:'')+(missed?` You missed ${missed===1?'a meal you had planned':missed+' meals you had planned'}, and the others at the table think less of you for it.`:'')+asked+sky.replace('Unprotected plants may not survive the night.',n.greenhouse==='built'?'The greenhouse will keep your plants safe.':'Unprotected plants may not survive the night.'); break;}
     }
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {RAW,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,RAW,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });

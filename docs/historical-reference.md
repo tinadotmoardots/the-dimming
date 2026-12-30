@@ -37,6 +37,8 @@ Proposed anchor: an upland market village in temperate Europe, about 1300 to 135
 | Thing | Price | Date |
 |---|---|---|
 | Cow | 6s; 9s 5d | 1285-90; mid-14th c. |
+| Wheat | 4s 6d to 6s 6d a quarter in ordinary years; average 5s 11.25d over 1261 to 1540; 16s in the famine year 1316 (Rogers, Six Centuries of Work and Wages, chapter 8; added 0.10) | 1261-1540 |
+| Honey | about 7d a gallon; a gallon of butter fetched a similar price; refined sugar cost about thirty times as much by weight (Allsop and Miller 1996, citing Rogers 1866; added 0.10) | c. 1350 |
 | Ox | 13s 1.25d | mid-14th c. |
 | Sheep | 1s 5d | mid-14th c. |
 | Pig | 2s country, 3s London | 1338 |
@@ -73,6 +75,10 @@ Proposed anchor: an upland market village in temperate Europe, about 1300 to 135
 | A day at an inn for 3 men and 4 servants | bread 4d, beer 2d, wine 1.25d, meat 5.5d, pottage 0.25d, candles 0.25d, fuel 2d, beds 2d | 1331 |
 
 **Not found this turn:** prices for raw hides, tanned leather, tallow in bulk, beef by the pound, horn, bone, furs by the pelt, fishhooks, knives, salt, flour, honey, wool by the pound. These need research task R-02 before their game prices are treated as realistic.
+
+**R-02, second pass (0.10, 2026-12-30):** wheat and honey were found and are in the table above; butter is tied to honey by the same source. Rogers also records that after the plague salt nearly doubled and iron more than doubled in price, while butter, cheese, eggs, pigs, sheep, poultry and candles did not change appreciably; he gives no figures there. Still not found: salt, milk, peas, bacon and vegetables by measure, raw hides, tanned leather, tallow in bulk, beef by the pound, horn, bone, furs, fishhooks, knives, wool by the pound. Their game prices stay estimates.
+
+**Unchecked** (used for 0.10 shop seasons): a quarter of wheat is 8 bushels, about 480 lb; a gallon of butter weighs about 8 lb and a gallon of honey about 12 lb; hens lay less in winter; cows give milk from spring calving to autumn; honey is taken in late summer; pigs are killed in late autumn and eaten as bacon through winter; leeks stand through winter, onions and cabbages keep into winter, turnips are an autumn and winter crop.
 
 ## 4. Houses and kitchens
 
@@ -192,3 +198,6 @@ What this means for the game: a helpful house spirit fits the period. The name "
 - Project Gutenberg, A Treatyse of Fysshynge wyth an Angle (named by the fishing article; the text itself was not read this turn and is the best source for baits and tackle in R-07): https://www.gutenberg.org/ebooks/57943
 - Wikipedia, Brownie (folklore): https://en.wikipedia.org/wiki/Brownie_(folklore)
 - Wikipedia, Portunes: https://en.wikipedia.org/wiki/Portunes
+- J. E. Thorold Rogers, Six Centuries of Work and Wages, chapter 8, The Famine and the Plague (wheat prices; what did and did not change in price after 1349): https://medieval.pubpub.org/pub/6cent-chap8/release/1
+- K. A. Allsop and J. B. Miller, Honey revisited: a reappraisal of honey in pre-industrial diets, British Journal of Nutrition 75 (1996), 513-520 (honey, butter and sugar prices around 1350, from Rogers 1866): https://www.naturaleater.com/science-articles/158-Reappraisal-honey-intake-pre-industrial-diets.pdf
+- Goucher College, 14th-century price list (compiled from Dyer, Myers and Jusserand; agrees with the UC Davis list on eggs, cheese, fowl, pigs, ale and spices): http://faculty.goucher.edu/eng211/c14_price_list.htm
