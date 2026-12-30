@@ -1,4 +1,11 @@
-# Test report — 0.10
+# Test report — 0.10.1
+
+- `node --test tests/game.test.cjs`: 148/148 passed. Two tests are new: tools and tackle on sale at the right place, with metal goods at Dell's and wooden goods at Corin's; and the schema 13 migration keeping every item, Dell's unpaid sales and his last receipt. The record test now allows a unit on things that are not food, and five version checks moved from 13 to 14.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file: a save written by 0.10 (schema 13) loaded; a rod, barrel and churn were bought from Corin, a knife, hooks, axe, brass pot and spit from Dell, and a pot, candles and quern from Petra; Dell's pop up drew the new shapes. No page errors.
+- Not verified in the browser: every scene at night; the 0.10 checks listed below were not repeated.
+- Not verified: Safari, and browser storage behaviour on the creator's Mac.
+
+# Earlier report — 0.10
 
 - `node --test tests/game.test.cjs`: 146/146 passed after the creator's second note (stock by building, Dell's imports, the sixteen herbs): the stock test was rewritten for goods sold in more than one place and for Dell's imports, and one test was added for buying herb seed, planting in season, harvesting, and herbs refusing to dry or brew. Chrome on that build: poppy seed bought and planted in summer with the seed row showing only carried seeds, mandrake root bought from Dell, bread from Nell, cabbage from Fran. No page errors. The browser checks listed below were made before that note and not repeated.
 - Before that note: 145/145 passed. Nine tests are new: every item has a full record and the old ids are kept; tags agree with the processing rules; one price for each item across orders, shops and unnamed potions; every food good is stocked in one place by someone who is there, and farm goods come from the farm's animals; buying by place, season and coins; selling to Dell and the receipt the next morning; sales and receipts in a save; the schema 12 migration; Dell's figure and the farm's animals in the scenes. The migration helpers in older tests now also strip the food goods, `sales` and `receipt`, and four version checks moved from 12 to 13. No other test changed.

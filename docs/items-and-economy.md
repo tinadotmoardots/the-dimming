@@ -273,6 +273,35 @@ One coin is a farthing. **Checked** means the price converts a source in `docs/h
 
 A named potion that customers order always lists for more than its two ingredients. Drying and grinding always raise the price. Tests check both.
 
+### Tools and tackle (0.10.1)
+
+| Item | Coins | Basis | Seller |
+|---|---|---|---|
+| Cooking pot, earthenware | 2 | Checked: 0.5d | Petra |
+| Bakestone | 4 | Estimate | Petra |
+| Hand quern | 24 | Estimate | Petra |
+| Tallow candles, pound | 6 | Checked: 1.5d a pound | Petra |
+| Cutting board | 2 | Estimate | Corin |
+| Pail | 24 | Checked: two buckets for 1s | Corin |
+| Butter churn | 12 | Estimate | Corin |
+| Cheese press | 16 | Estimate | Corin |
+| Barrel | 12 | Checked: 3d | Corin |
+| Fishing rod and line | 8 | Estimate | Corin |
+| Handcart | 60 | Estimate; an iron-bound cart was 4s | Corin |
+| Knife | 6 | Estimate | Dell |
+| Skinning knife | 8 | Estimate | Dell |
+| Frying pan | 16 | Estimate | Dell |
+| Spit; gridiron | 12 | Estimate | Dell |
+| Brass pot | 96 | Checked: 2s | Dell |
+| Fish hooks, five | 2 | Estimate | Dell |
+| Snares | 2 | Estimate | Dell |
+| Axe | 20 | Checked: 5d | Dell |
+| Spade | 12 | Checked: 3d | Dell |
+| Pick | 20 | Estimate, level with the axe | Dell |
+| Hammer and chisel | 16 | Estimate | Dell |
+
+Dell sells the metal goods because the town has no smith yet. They move to the forge when it is built (T-65). Not added: the bread oven, smoking rack and cold cellar, which are housing upgrades (T-88), and bait, which is dug or made.
+
 ### Where goods are bought
 
 | Place | Seller | Goods | Season |

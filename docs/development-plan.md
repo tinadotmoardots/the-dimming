@@ -1,6 +1,14 @@
 # Development plan
 
-## Current milestone: 0.10 — Item records, prices, shop stock, farm goods and selling to Dell
+## Current milestone: 0.10.1 — Tools and tackle
+
+Built: 23 tools and tackle items with prices, on sale at Petra's, Corin's workshop and Dell's stall (metal goods come with Dell until there is a smith). Nothing uses them yet, which the creator said is fine. Save schema 14. Details are in GDD section 27.
+
+Decided by the creator (`docs/creator-notes/notes-after-0.9.1.md`, Entry 3): Dell pays half price, his coins arrive at the cottage on waking, he buys anything with a price, and storage with a carry limit gets its own patch.
+
+Next, in the order she agreed: the flowers pass, then gems, then animal parts. Storage (T-60) is its own patch. Fishing (T-67) and cooking (T-70 to T-72) can now use the rod, hooks, pot, knife and board that are on sale.
+
+## Previous milestone: 0.10 — Item records, prices, shop stock, farm goods and selling to Dell
 
 Built: an item record for every item (type, listed price, unit, inventory shape and colour, tags, source), one listed price for each item on the farthing yardstick, food goods at Petra's, the market stalls, the tavern and the farm by season, livestock on the farm, and selling to Dell with his receipt and the coins the next morning (T-59, T-61, T-62 for food, T-63, T-99). Save schema 13. Details and stand-ins are in GDD section 26; prices and their basis are in `docs/items-and-economy.md` section 7.
 
