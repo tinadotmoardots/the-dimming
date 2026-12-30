@@ -1,6 +1,6 @@
-# The Dimming — Dinner parties and creatures prototype 0.8
+# The Dimming — Scenes and cottage rooms prototype 0.9
 
-A text-first, single-player cozy fantasy life simulation. This build adds townspeople for every house and shop, five senses potions, the start of two quests, a greenhouse and travel by map.
+A text-first, single-player cozy fantasy life simulation. This build draws every place as a scene with things to click and ways out, splits the cottage into rooms, and adds Health beside Energy.
 
 ## Play on your Mac
 
@@ -12,7 +12,7 @@ No dependencies, installation or accounts are required to play. The desktop layo
 
 ## Develop with VS Code and Git
 
-Open the `the-dimming` folder in VS Code. Edit `src/game.js` (rules), `src/ui.js` (UI), `styles.css` or `index.html`; refresh the browser to see changes. If the browser blocks local storage, use a local static server, e.g. `python3 -m http.server 8000` from the project folder if Python 3 is installed, and open `http://localhost:8000`. Local file and HTTP storage are separate, so use export/import to transfer saves.
+Open the `the-dimming` folder in VS Code. Edit `src/game.js` (rules), `src/scenes.js` (scene drawings), `src/ui.js` (UI), `styles.css` or `index.html`; refresh the browser to see changes. If the browser blocks local storage, use a local static server, e.g. `python3 -m http.server 8000` from the project folder if Python 3 is installed, and open `http://localhost:8000`. Local file and HTTP storage are separate, so use export/import to transfer saves.
 
 Optional automated rule tests: install Node.js 18+ if not already present and run `node --test tests/game.test.cjs` in the project folder. Node is not needed to play.
 
@@ -37,7 +37,7 @@ The adult start, locations and flavor text, 100 energy, action costs, three star
 
 - `docs/game-design.md`: full living GDD, including all creator decisions and open questions.
 - `docs/development-plan.md`: current implementation scope and next tasks.
-- Planning documents added 2026-12-30 (the game itself is unchanged at 0.8): `docs/task-breakdown.md` (questions, research and build tasks), `docs/dependency-chart.md` with pictures in `docs/charts/`, `docs/world-and-scenes.md`, `docs/items-and-economy.md`, `docs/systems-plan.md`, `docs/historical-reference.md`, `docs/image-prompts.md`.
+- Planning documents added 2026-12-30: `docs/task-breakdown.md` (questions, research and build tasks), `docs/dependency-chart.md` with pictures in `docs/charts/`, `docs/world-and-scenes.md`, `docs/items-and-economy.md`, `docs/systems-plan.md`, `docs/historical-reference.md`, `docs/image-prompts.md`.
 - `AGENTS.md` / `CLAUDE.md`: common rules for the coding assistants.
 
 See `docs/test-report.md` for verification performed in the build environment.
@@ -139,3 +139,14 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.9 — Scenes, exits and cottage rooms
+
+- **Scenes:** every place is drawn as a simple diagram in the town map's style, above the activities. Things in the drawing can be clicked: the broom tidies, the washstand washes, the bed sleeps, the rocking chair begins the night, a person talks, a garden space plants or harvests. Other things (hearth, drying rack, order box, mailbox, shop shelves) jump to their panel below. Everything that could be done before can still be done from the lists under the scene.
+- **Ways out:** the cottage leads to the garden. The garden leads to the cottage, Asher and Fran's farm and the road to town. The road leads to the woods, the market square and the south road to the wilderness. The woods lead to the mountains. Every building opens off the market square.
+- **Map:** the map still travels, to places you have already been. A new game knows the cottage, the garden and your parents' home; walk to a place once to add it.
+- **Cottage rooms:** main room (hearth and kettle, table and chairs, rocking chair, broom, order box, door to the garden), workroom (drying rack, mortar, recipe book) and sleeping corner (bed, washstand). Each room shows only what is in it. The big table, extra chairs and hanging herbs appear when the save has them.
+- **Health:** the status bar shows Energy and Health as two bars. Nothing lowers Health yet.
+- **Pictures:** `docs/scene-bases/` holds a base picture of every scene to attach in ChatGPT with its prompt from `docs/image-prompts.md`. Save scene picture at the bottom of the page saves the base for the scene on screen. Put a finished picture in a `pictures` folder beside the game, named as the prompts file says, and the game shows it in place of the diagram. `node tools/export-scene-bases.cjs` rewrites the bases.
+
+Schema 10 saves from 0.8 load as schema 11 with nothing lost. Every place the old save could reach counts as visited, and Health starts full.

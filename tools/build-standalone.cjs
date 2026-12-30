@@ -5,7 +5,8 @@ const swap=(html,tag,replacement)=>{if(!html.includes(tag))throw new Error('Miss
 let html=read('index.html');
 html=swap(html,'<link rel="stylesheet" href="styles.css">','<style>\n'+read('styles.css')+'\n</style>');
 html=swap(html,'<script defer src="src/game.js"></script>','');
+html=swap(html,'<script defer src="src/scenes.js"></script>','');
 html=swap(html,'<script defer src="src/ui.js"></script>','');
-html=swap(html,'</body>','<script>\n'+read('src/game.js')+'\n</script>\n<script>\n'+read('src/ui.js')+'\n</script>\n</body>');
+html=swap(html,'</body>','<script>\n'+read('src/game.js')+'\n</script>\n<script>\n'+read('src/scenes.js')+'\n</script>\n<script>\n'+read('src/ui.js')+'\n</script>\n</body>');
 const out=process.argv[2]||path.join(root,'the-dimming-play.html');
 fs.writeFileSync(out,html);console.log('Wrote '+out);

@@ -1,6 +1,6 @@
 # Task breakdown
 
-**Status:** plan, 2026-12-30, made from the creator's message of that day (D-101 to D-119). Nothing here is built. The dependency picture is `docs/dependency-chart.md`.
+**Status:** plan, 2026-12-30, made from the creator's message of that day (D-101 to D-119). T-53 to T-56 were built in 0.9; nothing else here is built. The dependency picture is `docs/dependency-chart.md`.
 
 Each task is sized to be one bounded piece of work, as `AGENTS.md` requires. Sizes: S is under an hour of assistant work, M is one sitting, L should be split again before it starts. "Needs" lists what must be finished or answered first.
 
@@ -16,7 +16,7 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-02 | Does the town have a chapel or shrine, a headman, or a lord who owns the hunting? | None of them yet | Nothing in the first nine milestones |
 | Q-03 | With scenes and exits in, does clicking the map still travel? | Yes, to places already visited | T-54 |
 | Q-04 | Is upland Europe around 1300 to 1350, with English prices, the right anchor? Should "mountain lion" become lynx and "mountain goat" become chamois to fit it? | Yes to both | T-81 |
-| Q-05 | Does the player get a Health number, or does damage come off Energy? | Energy | T-73, T-79 |
+| Q-05 | Does the player get a Health number, or does damage come off Energy? | Answered: the player has Energy and Health | T-73, T-79 |
 | Q-06 | Combat with two moves (attack, dodge) or three (strike, dodge, guard)? | Three | T-79 |
 | Q-07 | Is 1 coin = 1 farthing the price yardstick? It keeps every price in the build | Yes | T-61 |
 | Q-08 | Can calm animals (deer, rabbit, grouse) be hunted, and how (snares, bow)? | Later; only hostile animals fight for now | Nothing yet |
@@ -29,7 +29,7 @@ A task that needs an answer is blocked until it has one. Each question has a def
 
 The creator replied that the only change needed is question 5 (GDD D-120 to D-122).
 
-- Q-05: "Player gets an energy bar." Energy is shown as a bar, there is no separate Health number, and damage in a fight comes off Energy.
+- Q-05: "Player gets an energy bar." This was first read as Energy only. She corrected it the same day: "player should have energy and health" (D-123). The player has both, each shown as a bar since 0.9. What lowers Health is still to be decided with combat (T-79).
 - Every other question takes its default. Q-11 stays open until she has seen test pictures.
 - Scenes: "let's just model the scenes the same way you did for the map. I think using these as bases for chatgpt will result in better outcomes." Each scene is drawn as a simple diagram in the map's style. The drawing is what the game shows, and it is also the base picture she gives ChatGPT with the prompt.
 
@@ -57,11 +57,11 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
-| T-53 | Scene data and renderer: each scene drawn as a diagram in the town map's style (D-122), with hotspots and exits | M | | Every current location renders as a scene and every current action is reachable from it; tests unchanged |
-| T-54 | Exits and the lane: the location graph from `docs/world-and-scenes.md`, map behaviour per Q-03 | M | T-53, Q-03 | Each exit leads to the scene the graph says; creature rolls still happen in dangerous places |
-| T-55 | Cottage rooms: main room, workroom, sleeping corner, with furniture and equipment drawn from the save | M | T-53 | The table, chairs, rack, mortar, kettle and rocking chair show in the room they are in, and only there |
-| T-56 | Export each scene diagram as a picture file to use as a ChatGPT base; optional painted image per scene, with the diagram as fallback | S | T-53 | A base file exists for every scene; dropping a painted file in the pictures folder shows it; removing it falls back to the diagram |
-| T-57 | Three test pictures with the creator: cottage inside, garden, market square, each made from its base diagram plus its prompt | S | T-56 | She has generated them, hotspots line up, style is accepted (Q-11) |
+| T-53 | Built 0.9. Scene data and renderer: each scene drawn as a diagram in the town map's style (D-122), with hotspots and exits | M | | Every current location renders as a scene and every current action is reachable from it; tests unchanged |
+| T-54 | Built 0.9. Exits and the lane: the location graph from `docs/world-and-scenes.md`, map behaviour per Q-03 | M | T-53, Q-03 | Each exit leads to the scene the graph says; creature rolls still happen in dangerous places |
+| T-55 | Built 0.9. Cottage rooms: main room, workroom, sleeping corner, with furniture and equipment drawn from the save | M | T-53 | The table, chairs, rack, mortar, kettle and rocking chair show in the room they are in, and only there |
+| T-56 | Built 0.9. Export each scene diagram as a picture file to use as a ChatGPT base; optional painted image per scene, with the diagram as fallback | S | T-53 | A base file exists for every scene; dropping a painted file in the pictures folder shows it; removing it falls back to the diagram |
+| T-57 | Ready for the creator. Three test pictures with the creator: cottage inside, garden, market square, each made from its base diagram plus its prompt | S | T-56 | She has generated them, hotspots line up, style is accepted (Q-11) |
 | T-58 | Prompts and hotspot alignment for the remaining scenes | M | T-57, R-10 | Every built scene has an accepted picture or a recorded reason it has none |
 
 ### B. Items and prices
@@ -111,7 +111,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
-| T-73 | Stats and skills: record, growth by practice, shown on screen; Energy shown as a bar (D-121) | M | | A stat rises from its action and is saved |
+| T-73 | Stats and skills: record, growth by practice, shown on screen; Energy and Health bars were added in 0.9 (D-123) | M | | A stat rises from its action and is saved |
 | T-78 | Encounter screen with the creature's picture | S | T-53 | Meeting an animal opens the screen in place of the journal line |
 | T-79 | Combat, first version | M | T-73, T-78, Q-06 | A full fight can be won; the player cannot die; odds favour the player in a seeded test |
 | T-80 | Rescue when the player runs out in a fight (old task T-47) | S | T-79 | The player wakes at home, with no loss the creator has not approved |

@@ -4,7 +4,8 @@
   const warning=document.getElementById('startup-warning');
   try {
   const G=window.Dimming, KEY='the-dimming.save.v1', $=id=>document.getElementById(id);
-  if(!G)throw new Error('Game rules did not load. Keep the project files together.');
+  const S=window.DimmingScenes;
+  if(!G||!S)throw new Error('Game rules did not load. Keep the project files together.');
   const newSeed=()=>Math.floor(Math.random()*4294967296);
   let state=G.initialState(newSeed()), storageWarning='';
   function showSave(message, error=false){$('save-status').textContent=message;$('save-status').classList.toggle('error',error);}
@@ -15,6 +16,35 @@
   function button(text,cls,action,detail){const b=element('button',cls);b.type='button';b.append(element('span','',text));if(detail)b.append(element('span','cost',detail));b.addEventListener('click',()=>dispatch(action));return b;}
   function travelButton(to,label,cls='secondary'){const b=button(label,cls,{type:'travel',to});b.addEventListener('click',()=>{if(bookOpen||mapOpen){bookOpen=false;mapOpen=false;render();}});return b;}
   let selectedPlot=0, selectedPlant=Object.keys(G.PLANTS)[0];
+  // Scenes (0.9). The room being looked at is a view, not a rule: it decides which of the cottage's things are on screen.
+  let room='main';const pictures={};
+  // A painted picture is optional. If pictures/<scene>-day.png (or -night.png) sits beside the game it is shown; otherwise the diagram is.
+  function pictureFor(scene,night){const base='pictures/'+S.fileOf(scene);for(const name of night?[base+'-night.png',base+'-day.png']:[base+'-day.png']){if(pictures[name]===undefined){pictures[name]=false;const img=new Image();img.onload=()=>{pictures[name]=true;renderScene();};img.onerror=()=>{};img.src=name;}if(pictures[name])return name;}return '';}
+  function plotClick(index){const plot=state.garden.plots[index],status=G.plotStatus(state,plot);selectedPlot=index;if(!plot)dispatch({type:'plant',plot:index,plant:selectedPlant});else if(status==='Ready')dispatch({type:'harvest',plot:index});else{renderGarden();$('garden-panel').scrollIntoView({block:'nearest',behavior:'smooth'});}}
+  function hotspot(kind,arg){
+    if(kind==='exit')dispatch({type:'travel',to:arg});
+    else if(kind==='room'){room=arg;render();}
+    else if(kind==='activity')dispatch({type:'activity',id:arg});
+    else if(kind==='talk')dispatch({type:'talk',person:arg});
+    else if(kind==='do')dispatch({type:arg});
+    else if(kind==='plot')plotClick(Number(arg));
+    else if(kind==='book'){bookOpen=true;mapOpen=false;render();}
+    else if(kind==='panel'){const p=$(arg);if(p&&!p.hidden){p.scrollIntoView({block:'nearest',behavior:'smooth'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');}}
+  }
+  function renderScene(){
+    if(state.party&&state.location==='home')room='main';
+    const scene=S.sceneOf(state,room),night=state.phase===4,art=$('scene-art'),loc=G.locationInfo(state.location);
+    art.innerHTML=S.svg(G,state,scene,{night,picture:pictureFor(scene,night)});art.classList.toggle('locked',!!state.party);
+    for(const node of art.querySelectorAll('.hot')){const at=node.dataset.hot.indexOf(':'),kind=at<0?node.dataset.hot:node.dataset.hot.slice(0,at),arg=at<0?'':node.dataset.hot.slice(at+1),go=()=>hotspot(kind,arg);node.addEventListener('click',go);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});}
+    $('scene-title').textContent=S.title(G,scene);$('scene-description').textContent=night?loc.night:loc.day;
+  }
+  function saveSceneBase(){
+    const scene=S.sceneOf(state,room),name=S.fileOf(scene)+'-day-base',source=S.svg(G,state,scene,{mode:'base'});
+    const save=(blob,ext)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback(`Saved ${name}${ext}.`);};
+    const asSvg=()=>save(new Blob([source],{type:'image/svg+xml'}),'.svg'),img=new Image(),url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}));
+    img.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=1024;canvas.getContext('2d').drawImage(img,0,0,1536,1024);canvas.toBlob(blob=>blob?save(blob,'.png'):asSvg(),'image/png');}catch(e){asSvg();}URL.revokeObjectURL(url);};
+    img.onerror=()=>{URL.revokeObjectURL(url);asSvg();};img.src=url;
+  }
   function checkedButton(text,action,detail){const b=button(text,'activity',action,detail),why=G.available(state,action);b.disabled=!!why;if(why)b.title=why;return b;}
   function renderGarden(){
     const panel=$('garden-panel');panel.hidden=state.location!=='garden';panel.replaceChildren();if(panel.hidden)return;
@@ -38,9 +68,11 @@
   function pairNote(a,b){const key=G.pairKey(a,b);if(state.recipes.includes(key))return `Makes ${lower(G.brewResult(a,b).potion)}`;if(state.failures.includes(key))return 'Known to fail';return 'Untried';}
   function renderWorkbench(){
     const panel=$('workbench-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
-    const heading=element('div','section-heading');heading.append(element('h2','','Workbench'));panel.append(heading);
+    const heading=element('div','section-heading');heading.append(element('h2','',room==='main'?'Hearth':'Workbench'));panel.append(heading);
     const grid=element('div','workbench');
+    // Only the equipment in the room being looked at is offered.
     for(const [pid,p] of Object.entries(G.PROCESSES)){
+      if(G.roomOf(p.equipment)!==room)continue;
       const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.EQUIPMENT[p.equipment].name));
       if(p.overnight){const hung=Object.values(state.rack).reduce((a,b)=>a+b,0);line.append(element('span','',`${hung} / ${p.capacity} drying`));}
       box.append(line);
@@ -49,6 +81,7 @@
       if(p.overnight)box.append(element('span','muted','Ready after a night'));
       grid.append(box);
     }
+    if(G.roomOf(G.BREW.equipment)!==room){panel.append(grid);panel.hidden=!grid.children.length;return;}
     const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.EQUIPMENT[G.BREW.equipment].name));box.append(line);
     const held=Object.keys(G.INGREDIENTS).filter(id=>state.inventory[id]>0);
     if(!state.equipment.includes(G.BREW.equipment))box.append(element('p','muted','Not owned'));
@@ -63,7 +96,7 @@
   }
   const coins=n=>`${n} coin${n===1?'':'s'}`;
   function renderOrders(){
-    const panel=$('orders-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
+    const panel=$('orders-panel');panel.hidden=state.location!=='home'||room!=='main';panel.replaceChildren();if(panel.hidden)return;
     const pending=G.pendingOrders(state),heading=element('div','section-heading');heading.append(element('h2','','Order box'),element('span','muted',`${G.boxCount(state)} / ${G.ORDERS.capacity} requests`));panel.append(heading);
     if(!pending.length)panel.append(element('p','muted','The box is empty.'));
     const grid=element('div','workbench');
@@ -122,7 +155,7 @@
     panel.append(root);
     const p=G.PLACES[selectedPlace],detail=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',p.kind));detail.append(line,element('span','muted',p.detail));
     const who=G.peopleAt(selectedPlace).map(id=>{const person=G.PEOPLE[id];return `${person.name} (${person.role.toLowerCase()}, ${person.home===selectedPlace?(person.work===selectedPlace?'lives and works here':'lives here'):'works here'})`;});if(selectedPlace==='parents')who.push('Your parents');if(who.length)detail.append(element('span','',who.join(' · ')));
-    const route=G.placeRoute(selectedPlace);detail.append(element('span','muted',!route?'Cannot be reached yet.':route===state.location?'You are here.':`Click to go to ${G.locationInfo(route).name}.`));panel.append(detail);
+    const route=G.placeRoute(selectedPlace);detail.append(element('span','muted',!route?'Cannot be reached yet.':route===state.location?'You are here.':G.available(state,{type:'travel',to:route})||`Click to go to ${G.locationInfo(route).name}.`));panel.append(detail);
   }
   let talkOpen=false;
   function renderTalk(activities){
@@ -156,7 +189,7 @@
         grid.append(box);}
       const end=checkedButton('End the meal',{type:'endParty'},'Energy restored');end.style.marginTop='12px';panel.append(grid,end);return;
     }
-    const here=state.location,plans=state.parties;panel.hidden=!(here==='home'||here==='town'||here==='tavern'||plans.some(p=>p.place===here));if(panel.hidden)return;
+    const here=state.location,plans=state.parties;panel.hidden=!(here==='home'&&room==='main'||here==='town'||here==='tavern'||plans.some(p=>p.place===here));if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Meals with company'),element('span','muted',`Your table seats ${G.homeSeats(state)}, counting you`));panel.append(heading);
     if(!plans.length)panel.append(element('p','muted','Nothing planned.'));
     const grid=element('div','workbench');
@@ -214,6 +247,7 @@
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.locationInfo(state.location);
     $('date').textContent=`${c.season} ${c.day}, Year ${c.year}`;$('weekday').textContent=c.weekday;$('time').textContent=p.time;$('phase').textContent=p.name;
     $('energy').textContent=`${state.energy} / ${G.MAX_ENERGY}`;$('energy-meter').value=state.energy;$('energy-meter').classList.toggle('low',state.energy<=25);
+    $('health').textContent=`${state.health} / ${G.MAX_HEALTH}`;$('health-meter').max=G.MAX_HEALTH;$('health-meter').value=state.health;
     const moon=G.moonPhase(state.absoluteDay);$('weather').textContent=G.WEATHERS[state.weather].name;$('moon').textContent=`${moon.name} · day ${moon.day+1} of ${G.MOON.cycle}`;
     $('pantry').textContent=state.pantry;$('money').textContent=state.money;
     const inventory=$('inventory');inventory.replaceChildren();
@@ -222,9 +256,9 @@
     {const here=element('div','pantry');here.append(element('span','','You are at'),element('strong','',G.locationInfo(state.location).name));const b=element('button','place','Map');b.type='button';b.id='map-toggle';b.setAttribute('aria-pressed',String(mapOpen));b.addEventListener('click',()=>{mapOpen=!mapOpen;if(mapOpen){bookOpen=false;selectedPlace=HERE[state.location];}render();});places.append(here,b);}
     const rhythm=$('rhythm');rhythm.replaceChildren();
     for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
-    $('scene').classList.toggle('night',state.phase===4);$('scene-title').textContent=loc.name;$('scene-description').textContent=state.phase===4?loc.night:loc.day;
+    $('scene').classList.toggle('night',state.phase===4);renderScene();
     const activities=$('activities');activities.replaceChildren();
-    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='venture'?` · ${Math.round(G.WILD.chance*100)}% chance of a bush`:'')+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired||a.room&&a.room!==room)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='venture'?` · ${Math.round(G.WILD.chance*100)}% chance of a bush`:'')+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     for(const [id,potion] of Object.entries(G.POTIONS)){if(!state.inventory[id]||!['energy','sense','hint','scout'].includes(potion.use))continue;const action={type:'usePotion',item:id},why=G.available(state,action);const b=button(`Drink ${lower(id)}`,'activity',action,why||(potion.use==='energy'?`+${potion.energy} energy`:potion.use==='sense'?'Lasts until you sleep':potion.use==='scout'?'Listen for animals':'Reveals a property'));b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.location==='wilderness'&&state.bush){
       const plain={type:'harvestBush'},careful={type:'harvestBush',care:true};
@@ -249,13 +283,14 @@
   try{const raw=localStorage.getItem(KEY);if(raw){const parsed=G.loadState(JSON.parse(raw));if(!parsed)throw new Error('Invalid save');state=parsed;showSave('Save loaded');}else persist();}catch(e){storageWarning='Save could not be loaded — new session';showSave(storageWarning,true);}
   $('export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='the-dimming-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback('Save exported. Keep this file to restore your progress.');});
   $('import').addEventListener('click',()=>$('import-file').click());
+  $('scene-base').addEventListener('click',saveSceneBase);
   $('import-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1000000)throw new Error('File too large');const data=G.loadState(JSON.parse(await f.text()));if(!data)throw new Error('Invalid or unsupported save');if(!confirm('Replace your current game with this save?'))return;state=data;persist();render();feedback('Imported your saved game.');}catch(err){feedback('Could not import this save. Your current progress is unchanged.',true);}});
   let resetPending=false;
   $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState(newSeed());persist();render();feedback('A new chapter begins.');});
   document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
   $('book-toggle').addEventListener('click',()=>{bookOpen=!bookOpen;if(bookOpen)mapOpen=false;render();if(bookOpen)$('book-page').scrollIntoView({block:'nearest'});});
   render();if(storageWarning)feedback(storageWarning,true);
-  for(const id of ['export','import','reset'])$(id).disabled=false;
+  for(const id of ['export','import','scene-base','reset'])$(id).disabled=false;
   warning.hidden=true;
   } catch(e) {
     warning.hidden=false;warning.textContent='Game startup failed: '+e.message+' — open this file in a desktop browser and make sure all project files are present.';

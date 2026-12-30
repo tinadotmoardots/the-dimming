@@ -43,7 +43,18 @@
 .talk-prompt{max-height:none}
 .book-page .book-recipe{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.book-page .book-recipe button{min-height:44px}
 
+/* 0.9 scenes: a diagram of the place with things to click, drawn in the town map's style. */
+.scene{display:block;min-height:0;background:#1d2027}.scene::after{display:none}
+.scene-art{line-height:0;border-bottom:1px solid var(--line)}.scene-svg{width:100%;height:auto;display:block}
+.scene-svg .hot{cursor:pointer;outline:none}.scene-svg .hot .hit{stroke:transparent;stroke-width:2}.scene-svg .hot:hover .hit,.scene-svg .hot:focus-visible .hit{stroke:var(--focus);fill:rgba(233,200,139,.09)}
+.scene-svg .hot:hover .hot-label,.scene-svg .hot:focus-visible .hot-label{fill:var(--focus)}.scene-svg .hot-label{pointer-events:none}
+.scene-art.locked .hot{pointer-events:none;opacity:.55}
+.scene-copy{padding:16px 24px 18px;max-width:none}.scene h2{font-size:26px;margin:0 0 6px}
+.garden-panel.flash,.activities.flash{animation:flash 1.1s ease-out}@keyframes flash{from{box-shadow:0 0 0 2px var(--focus)}to{box-shadow:0 0 0 2px transparent}}
+.status-bar progress{height:14px}progress.health::-webkit-progress-value{background:#c9837c}progress.health::-moz-progress-bar{background:#c9837c}
+
 </style>
+  
   
   
 </head>
@@ -59,6 +70,7 @@
       <div><span class="label">Time of day</span><strong id="time">—</strong><span id="phase" class="muted">—</span></div>
       <div><span class="label">Weather</span><strong id="weather">—</strong><span id="moon" class="muted">—</span></div>
       <div class="energy-block"><div class="energy-label"><span class="label">Energy</span><strong id="energy">—</strong></div><progress id="energy-meter" max="100" value="100" aria-label="Energy"></progress></div>
+      <div class="energy-block"><div class="energy-label"><span class="label">Health</span><strong id="health">—</strong></div><progress id="health-meter" class="health" max="100" value="100" aria-label="Health"></progress></div>
     </section>
     <div class="layout">
       <aside class="side-panel panel" aria-label="Navigation and daily routine">
@@ -68,7 +80,7 @@
         <div class="side-divider"></div><button id="book-toggle" type="button" class="place" aria-pressed="false">Family recipe book</button>
       </aside>
       <main class="main-panel panel" id="main">
-        <div class="scene" id="scene"><div class="sky" aria-hidden="true"><span class="orb"></span><span class="hills back"></span><span class="hills front"></span></div><div class="scene-copy"><h2 id="scene-title">—</h2><p id="scene-description">—</p></div></div>
+        <div class="scene" id="scene"><div id="scene-art" class="scene-art"></div><div class="scene-copy"><h2 id="scene-title">—</h2><p id="scene-description">—</p></div></div>
         <div class="main-content"><section id="map-page" class="book-page" hidden aria-label="Map"></section><section id="book-page" class="book-page recipe-book" hidden aria-label="Family recipe book"></section><div class="section-heading"><h2>Activities</h2></div><div id="activities" class="activities"></div><section id="party-panel" class="garden-panel" hidden aria-label="Meals with company"></section><section id="garden-panel" class="garden-panel" hidden aria-label="Garden"></section><section id="orders-panel" class="garden-panel" hidden aria-label="Order box"></section><section id="shop-panel" class="garden-panel" hidden aria-label="Supplies"></section><section id="workbench-panel" class="garden-panel" hidden aria-label="Workbench"></section>
           <section class="transition" aria-label="Advance time"><div id="next-actions" class="next-actions"></div></section>
           <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
@@ -76,7 +88,7 @@
       </main>
       <aside class="journal panel" aria-label="Activity journal"><div class="section-heading"><h2>Journal</h2><span class="dot" aria-hidden="true"></span></div><ol id="journal" class="journal-list"></ol></aside>
     </div>
-    <footer class="footer"><div class="save-tools"><button id="export" disabled class="quiet">Export save</button><button id="import" disabled class="quiet">Import save</button><input type="file" id="import-file" accept=".json,application/json" hidden><button id="reset" disabled class="quiet danger">New game</button></div></footer>
+    <footer class="footer"><div class="save-tools"><button id="export" disabled class="quiet">Export save</button><button id="import" disabled class="quiet">Import save</button><input type="file" id="import-file" accept=".json,application/json" hidden><button id="scene-base" disabled class="quiet">Save scene picture</button><button id="reset" disabled class="quiet danger">New game</button></div></footer>
     <noscript>JavaScript is required to play.</noscript>
   </div>
 <script>
@@ -87,7 +99,9 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 10, MAX_ENERGY = 100;
+  const VERSION = 11, MAX_ENERGY = 100;
+  // Creator (2026-12-30): the player has Energy and Health. Nothing lowers Health yet; what does is the creator's to decide with combat. The maximum is a stand-in.
+  const MAX_HEALTH = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
   // Creator rule (0.6.1): the week runs Sunday to Saturday.
   const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -104,6 +118,8 @@
     town: {name:'Market square', subtitle:'The village lane', day:'Familiar faces pass along the lane. A few lamps burn even in the day, and someone calls a greeting from a doorway.', night:'Lamplight spills from shuttered windows. The lane is quieter now, but you still feel at home.'},
     wilderness: {name:'Wilderness', subtitle:'Beyond the south road', day:'The road gives out and the country turns rough. Thickets close in and nothing here has been tended.', night:'The wilderness is very dark. Every sound seems closer than it is.'},
     woods: {name:'Woodland path', subtitle:'A safe path near town', day:'Tall trees rise above the path. Their leaves are unusually lush near the stream. You can wander here without worrying about danger.', night:'The trees frame a clear, star-filled sky. You follow the familiar path. The woods are not safe after dark.'},
+    // 0.9: the road between the garden gate and the market square (creator: "set out on the road to town"). The wording is a stand-in.
+    lane: {name:'Road to town', subtitle:'From the garden gate', day:'The lane runs from your garden gate toward the market square. A path turns off toward the woods, and the south road leaves the other way.', night:'The lane is dark between the hedges. Lamplight shows ahead in the market square.'},
     mountains: {name:'Mountains', subtitle:'Above the town', day:'The trail climbs out of the trees onto bare rock. The stream starts somewhere above you.', night:'The mountains are black against the stars. Loose stones shift somewhere above the trail.'}
   };
   const ACTIVITIES = {
@@ -111,8 +127,8 @@
     venture:{label:'Search the wilderness', location:'wilderness', cost:20, result:'You push through the thickets and find nothing of use.'},
     // 0.8: the mountains can be visited. The activity and its cost are stand-ins.
     trail:{label:'Walk the mountain trail', location:'mountains', cost:20, result:'You climb the trail above the town and look down on the stream and the mill.'},
-    wash:{label:'Wash and brush your teeth', location:'home', cost:0, once:true, result:'You wash up and feel ready for the day.'},
-    tidy:{label:'Tidy the cottage', location:'home', cost:10, once:true, result:'You sweep the floor and put the cottage in order.'},
+    wash:{label:'Wash and brush your teeth', location:'home', room:'sleep', cost:0, once:true, result:'You wash up and feel ready for the day.'},
+    tidy:{label:'Tidy the cottage', location:'home', room:'main', cost:10, once:true, result:'You sweep the floor and put the cottage in order.'},
     water:{label:'Water the garden', location:'garden', cost:10, once:true, result:'You water the beds carefully.'},
     weed:{label:'Clear the garden beds', location:'garden', cost:20, once:true, result:'You pull weeds and clear the beds.'},
     // Retired in 0.5.2: talking is now the talk action, which asks which neighbor. The id stays so older saves that completed it still load.
@@ -260,9 +276,29 @@
   const VISITABLE={inn:'the inn',tavern:'the tavern',supplies:'the supplies seller’s shop',eatery:'the eatery',workshop:'the carpenter’s workshop',storefront:'the empty storefront',parents:'your parents’ home',
     house1:'Hale and Odette’s house',house2:'Bram and Jory’s house',house3:'Petra and Maren’s house',house4:'Corin and Dell’s house',houseA:'Garrick and Lise’s house',houseB:'Nell and Wren’s house',houseC:'Ansel and Edda’s house',houseD:'Tobias and Tam’s house',
     farm:'Asher and Fran’s farm',mill:'the Dust mill',cemetery:'the cemetery'};
+  // Scenes and exits (0.9, creator D-116): cottage to garden; garden to the neighbours, the cottage and the road; road to the woods and the wilderness; woods to the mountains.
+  // Every building opens off the market square for now; that part is a stand-in. Walking stays free and safe.
+  const TOWN_DOORS=Object.keys(VISITABLE).filter(id=>id!=='farm');
+  const EXITS={home:['garden'],garden:['home','farm','lane'],farm:['garden'],lane:['garden','woods','town','wilderness'],woods:['lane','mountains'],mountains:['woods'],wilderness:['lane'],town:['lane',...TOWN_DOORS]};
+  const exitsFrom=location=>hasOwn(EXITS,location)?EXITS[location]:TOWN_DOORS.includes(location)?['town']:[];
+  // The map still travels, to places already visited (accepted default Q-03). A new game knows the cottage, the garden and the parents' home.
+  const initialScenes=()=>({visited:['home','garden','parents'],health:MAX_HEALTH});
+  const allVisited=s=>[...Object.keys(LOCATIONS),...Object.keys(VISITABLE)].filter(id=>id!=='wilderness'||s.quests.mitzie>=3||s.location==='wilderness');
+  const validScenes=s=>uniqueList(s.visited,isLocation)&&Number.isInteger(s.health)&&s.health>=0&&s.health<=MAX_HEALTH;
+  // Cottage rooms (0.9, creator D-115: "clear view of the items in the room you're in"). Which room holds what is a stand-in.
+  const ROOMS={main:{name:'Main room',holds:['hearth','kettle','table','chairs','rockingChair','broom','orderBox']},work:{name:'Workroom',holds:['dryingRack','mortar','recipeBook']},sleep:{name:'Sleeping corner',holds:['bed','washstand']}};
+  const FURNISHINGS={hearth:{name:'Hearth'},kettle:{name:'Kettle',equipment:'kettle'},table:{name:'Table'},chairs:{name:'Chairs'},rockingChair:{name:'Rocking chair'},broom:{name:'Broom'},orderBox:{name:'Order box'},
+    dryingRack:{name:'Drying rack',equipment:'dryingRack'},mortar:{name:'Mortar and pestle',equipment:'mortar'},recipeBook:{name:'Family recipe book'},bed:{name:'Bed'},washstand:{name:'Washstand'}};
+  const roomOf=id=>Object.keys(ROOMS).find(room=>ROOMS[room].holds.includes(id))||null;
+  // What the save says is in a room: owned equipment only, the table the player has, and a count for chairs and drying herbs.
+  function roomItems(s,room){
+    if(!hasOwn(ROOMS,room))return [];
+    return ROOMS[room].holds.filter(id=>!FURNISHINGS[id].equipment||s.equipment.includes(FURNISHINGS[id].equipment)).map(id=>({id,name:id==='table'?(s.table==='big'?'Big table':'Small table'):FURNISHINGS[id].name,
+      count:id==='chairs'?s.chairs:id==='dryingRack'?rackCount(s):1}));
+  }
   function isLocation(id){return typeof id==='string'&&(hasOwn(LOCATIONS,id)||hasOwn(VISITABLE,id));}
   function locationInfo(id){return hasOwn(LOCATIONS,id)?LOCATIONS[id]:{name:PLACES[id].name,day:PLACES[id].detail,night:PLACES[id].detail};}
-  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'||id==='bridge'?'town':id==='wilderness'?'wilderness':id==='mountains'?'mountains':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
+  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'||id==='bridge'?'town':id==='wilderness'?'wilderness':id==='mountains'?'mountains':id==='lane'?'lane':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
   const placeOf=location=>location==='home'?'cottage':location==='garden'?'gardenPlot':location==='town'?'market':location;
   const peopleAt=id=>Object.keys(PEOPLE).filter(person=>PEOPLE[person].home===id||PEOPLE[person].work===id);
   const MITZIE_FACTS=4;
@@ -360,6 +396,7 @@
     river:{name:'River',kind:'Water',detail:'Below the mill the stream widens and flows on through the town.'},
     bridge:{name:'Bridge',kind:'Public place',detail:'Carries the main road over the river.'},
     cemetery:{name:'Cemetery',kind:'Public place',detail:'A quiet burial ground at the edge of town.'},
+    lane:{name:'Road to town',kind:'Road',detail:'The lane from your garden gate to the market square, with turnings to the woods and the south road.'},
     roadWest:{name:'West road',kind:'Road',detail:'Leads to a smaller settlement.'},
     roadEast:{name:'East road',kind:'Road',detail:'Leads to a larger settlement. Traveling merchants come this way.'},
     roadSouth:{name:'South road',kind:'Road',detail:'Leads out toward the wilderness.'},
@@ -399,7 +436,7 @@
     n.garden.tonic=false;n.garden.dust=Math.max(0,n.garden.dust-1);return deaths;
   }
   const LOG_LIMIT = 40;
-  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), ...initialParties(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
+  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), ...initialParties(), ...initialScenes(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
   const calendar = (day) => ({year:Math.floor(day/120)+1, season:SEASONS[Math.floor((day%120)/30)], day:day%30+1, weekday:WEEKDAYS[day%7]});
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const clone = s => JSON.parse(JSON.stringify(s));
@@ -469,17 +506,24 @@
   const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
   const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
   const V9_ITEMS=Object.keys(ITEMS).filter(id=>id!=='lovePotion'),V9_PEOPLE=['asher','fran','mitzie','hale','odette','bram','petra','corin','garrick','lise','nell','ansel','tobias'];
-  const validFull=(s,version)=>validCore(s,version)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s)&&validWild(s)&&validParties(s);
+  const validFull=(s,version,scenes=true)=>validCore(s,version)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s)&&validWild(s)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'));
   // 9 → 10 (0.8): new townspeople, the love potion order, furniture and planned meals. Everything new starts empty; a love letter already received becomes the order.
   function to10(n){
     n.inventory={...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory};n.relationships={...initialWorld(0).relationships,...n.relationships};n.quests={...n.quests,dinner:0};
-    n={...n,...initialParties(),version:VERSION};if(n.quests.love>=1&&!n.orders.some(isLove))addLoveOrder(n);
+    n={...n,...initialParties(),version:10};delete n.visited;delete n.health;if(n.quests.love>=1&&!n.orders.some(isLove))addLoveOrder(n);
+    return to11(n);
+  }
+  // 10 → 11 (0.9): scenes, exits and the road to town. An older save could go anywhere by map, so every place it could reach counts as visited.
+  function to11(n){
+    if(!validFull(n,10,false))return null;
+    n={...n,version:VERSION,visited:allVisited(n),health:MAX_HEALTH};
     return validState(n)?n:null;
   }
   function validState(s) {return validFull(s,VERSION);}
   // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations), 8 → 9 (wilderness and dried emberroot). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
+    if(validFull(s,10,false))return to11(clone(s));
     if(validCore(s,9)&&validInventory(s.inventory,V9_ITEMS)&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s,V9_PEOPLE)&&validStory(s,true)&&validWild(s)&&!hasOwn(s,'parties')&&!hasOwn(s,'table'))return to10(clone(s));
     // 7 → 8: buildings became locations. The save shape is unchanged; a save standing in Town is now in the market square.
     // 7 → 8: buildings became locations (same shape). 8 → 9: wilderness, dried emberroot and the wardbush items; new fields start empty.
@@ -511,7 +555,7 @@
     if(s.party&&action.type!=='partyTalk'&&action.type!=='endParty')return 'You are at the table. Finish the meal first.';
     const plan=Number.isSafeInteger(action.id)?s.parties.find(p=>p.id===action.id):null;
     switch(action.type) {
-      case 'travel': return !isLocation(action.to) ? 'Unknown location.' : action.to==='wilderness'&&s.quests.mitzie<3 ? 'You have no reason to venture into the wilderness yet.' : action.to===s.location ? 'You are already here.' : null;
+      case 'travel': return !isLocation(action.to) ? 'Unknown location.' : action.to==='wilderness'&&s.quests.mitzie<3 ? 'You have no reason to venture into the wilderness yet.' : action.to===s.location ? 'You are already here.' : !exitsFrom(s.location).includes(action.to)&&!s.visited.includes(action.to) ? 'You have not been there yet. Follow the ways out to find it.' : null;
       case 'activity': {
         const a=hasOwn(ACTIVITIES,action.id)?ACTIVITIES[action.id]:null;
         if(!a||a.retired) return 'Unknown activity.';
@@ -697,7 +741,7 @@
     if(reason) return {ok:false,state:s,message:reason};
     const n=clone(s); let message,plan;
     switch(action.type) {
-      case 'travel': n.location=action.to; message=`You arrive at ${n.location==='home'?'your cottage':hasOwn(VISITABLE,n.location)?VISITABLE[n.location]:n.location==='town'?'the market square':LOCATIONS[n.location].name.toLowerCase()}.`; break;
+      case 'travel': n.location=action.to; if(!n.visited.includes(n.location))n.visited.push(n.location); message=`You arrive at ${n.location==='home'?'your cottage':hasOwn(VISITABLE,n.location)?VISITABLE[n.location]:n.location==='town'?'the market square':'the '+LOCATIONS[n.location].name.toLowerCase()}.`; break;
       case 'activity': { const a=ACTIVITIES[action.id]; let met='';
         // 0.8: in a dangerous place each thing you do may bring an encounter with one of the animals near today.
         const near=creaturesAt(n);if(dangerous(n))n.roamed++;
@@ -783,7 +827,256 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+});
+
+</script>
+<script>
+/* The Dimming — scene diagrams (0.9). Geometry only: names, exits and what is in a room come from the rules in game.js.
+   Each scene is a 900 x 600 drawing in the town map's style, built as an SVG string so the same code draws the game view
+   and writes the base pictures for ChatGPT (node tools/export-scene-bases.cjs).
+   Layers: art (the fixed place), start (things a new game owns), extra (what the save has added), over (labels, people, things to click).
+   A base picture is art + start. A painted picture replaces art + start; extra and over are drawn on top of it. */
+(function (root, factory) {
+  const scenes = factory();
+  if (typeof module === 'object' && module.exports) module.exports = scenes;
+  else root.DimmingScenes = scenes;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const W=900,H=600;
+  const C={bg:'#1d2027',text:'#e6e3dc',muted:'#b3b7c3',accent:'#d5b781',green:'#91b39e',wall:'#2e2a27',wallLine:'#4a433c',floor:'#3a332b',beam:'#5a5046',wood:'#6b5a3a',woodLine:'#8c7a58',
+    stone:'#4b4e58',stoneLine:'#6b7180',dark:'#15161b',fire:'#d9914a',building:'#5a5046',home:'#474c5b',homeLine:'#7b8296',roof:'#3d3830',tree:'#35483f',treeLine:'#2a3932',trunk:'#4a3f33',
+    mountain:'#3c3f4c',mountainLine:'#555a6a',snow:'#8d93a4',field:'#3f4636',fieldLine:'#59624b',water:'#5d86a8',waterLight:'#9dbcd6',road:'#6f6756',ground:'#2b2f2a',grass:'#2f3a31',
+    sky:'#3a3850',skyLow:'#565366',nightSky:'#141a30',star:'#e4dbbd',cloth:'#7b5f6b',plant:'#7fae86',dead:'#7a5a50',soil:'#33291f',glass:'#9fc7bd'};
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const tag=(name,attrs,body)=>`<${name}${Object.entries(attrs).map(([k,v])=>` ${k}="${esc(v)}"`).join('')}${body===undefined?'/>':`>${body}</${name}>`}`;
+  const rect=(x,y,w,h,fill,stroke,more)=>tag('rect',{x,y,width:w,height:h,fill,stroke:stroke||'none',...more});
+  const poly=(points,fill,stroke,more)=>tag('polygon',{points,fill,stroke:stroke||'none',...more});
+  const path=(d,stroke,width,more)=>tag('path',{d,fill:'none',stroke,'stroke-width':width||2,'stroke-linecap':'round','stroke-linejoin':'round',...more});
+  const circle=(cx,cy,r,fill,stroke)=>tag('circle',{cx,cy,r,fill,stroke:stroke||'none'});
+  const ellipse=(cx,cy,rx,ry,fill,stroke)=>tag('ellipse',{cx,cy,rx,ry,fill,stroke:stroke||'none'});
+  const line=(x1,y1,x2,y2,stroke,width)=>tag('line',{x1,y1,x2,y2,stroke,'stroke-width':width||2,'stroke-linecap':'round'});
+  const text=(x,y,t,more)=>tag('text',{x,y,'text-anchor':'middle','font-family':'system-ui,-apple-system,Segoe UI,sans-serif','font-size':13,fill:C.text,stroke:C.bg,'stroke-width':3,'paint-order':'stroke','stroke-linejoin':'round',...more},esc(t));
+
+  // Shared pieces.
+  function sky(night,horizon){
+    let out=rect(0,0,W,horizon,night?C.nightSky:C.sky)+rect(0,horizon-60,W,60,night?'#1f2540':C.skyLow,null,{opacity:.6});
+    const stars=night?[[60,40],[140,90],[230,30],[310,70],[400,24],[470,96],[560,44],[640,80],[720,28],[800,66],[860,110],[100,130],[350,120],[610,130],[760,120],[520,14],[30,96],[190,60],[680,50],[840,20]]:[[140,60],[520,34],[760,80]];
+    for(const [x,y] of stars)out+=circle(x,y,night?1.6:1,C.star);
+    return out;
+  }
+  function room(night){
+    let out=rect(0,0,W,H,C.bg)+poly('0,0 900,0 840,60 60,60','#262320',C.wallLine)+poly('0,0 60,60 60,400 0,600','#28241f',C.wallLine)+poly('900,0 840,60 840,400 900,600','#28241f',C.wallLine)
+      +rect(60,60,780,340,C.wall,C.wallLine)+poly('60,400 840,400 900,600 0,600',C.floor,C.wallLine);
+    for(const x of [180,360,540,720])out+=line(x,60,x+(x-450)*0.16,0,C.beam,7);
+    out+=line(60,60,840,60,C.beam,8);
+    return out;
+  }
+  function windowAt(x,y,w,h,night){
+    let out=rect(x,y,w,h,night?C.nightSky:'#55586a',C.woodLine,{'stroke-width':3})+rect(x-18,y,16,h,C.wood,C.woodLine)+rect(x+w+2,y,16,h,C.wood,C.woodLine);
+    if(night)for(const [dx,dy] of [[.2,.3],[.5,.2],[.75,.5],[.35,.7],[.6,.8],[.85,.25]])out+=circle(x+w*dx,y+h*dy,1.5,C.star);
+    return out;
+  }
+  const door=(x,y,w,h)=>rect(x,y,w,h,C.wood,C.woodLine,{rx:3,'stroke-width':2})+line(x+w/3,y+4,x+w/3,y+h-4,C.woodLine,1)+line(x+w*2/3,y+4,x+w*2/3,y+h-4,C.woodLine,1)+circle(x+w-10,y+h/2,3,C.accent);
+  const opening=(x,y,w,h)=>tag('path',{d:`M${x} ${y+h} V${y+24} Q${x+w/2} ${y-10} ${x+w} ${y+24} V${y+h} Z`,fill:C.dark,stroke:C.woodLine,'stroke-width':3});
+  const tableAt=(x,y,w)=>rect(x,y,w,12,C.wood,C.woodLine,{rx:2})+rect(x+8,y+12,8,56,C.wood,C.woodLine)+rect(x+w-16,y+12,8,56,C.wood,C.woodLine);
+  const chairAt=(x,y)=>rect(x,y,8,60,C.wood,C.woodLine)+rect(x,y+30,34,7,C.wood,C.woodLine)+rect(x+26,y+37,7,24,C.wood,C.woodLine)+rect(x,y+4,10,8,C.wood,C.woodLine);
+  const lamp=(x,y)=>line(x,y,x,y+70,C.woodLine,4)+rect(x-8,y-16,16,18,C.accent,C.woodLine,{rx:2,opacity:.85});
+  const treeAt=(x,y,r)=>rect(x-r*0.14,y,r*0.28,r*1.5,C.trunk)+circle(x,y,r,C.tree,C.treeLine)+circle(x-r*0.5,y+r*0.4,r*0.7,C.tree,C.treeLine)+circle(x+r*0.5,y+r*0.4,r*0.7,C.tree,C.treeLine);
+  const houseAt=(x,y,w,h,fill,stroke)=>poly(`${x-10},${y} ${x+w/2},${y-h*0.55} ${x+w+10},${y}`,C.roof,C.woodLine)+rect(x,y,w,h,fill||C.building,stroke||C.woodLine)+rect(x+w/2-w*0.11,y+h-h*0.55,w*0.22,h*0.55,C.wood,C.woodLine);
+  const fence=(x1,x2,y)=>{let out=line(x1,y,x2,y,C.woodLine,3)+line(x1,y+18,x2,y+18,C.woodLine,3);for(let x=x1;x<=x2;x+=36)out+=line(x,y-10,x,y+30,C.woodLine,4);return out;};
+  const gate=(x,y,w,h)=>rect(x,y,w,h,'none',C.accent,{'stroke-width':3,rx:2})+line(x,y,x+w,y+h,C.accent,2)+line(x,y+h,x+w,y,C.accent,2);
+
+  // Things to click. kind:arg is read by the UI; nothing here changes the game.
+  function hot(o,kind,x,y,w,h,label,more){
+    const m=more||{},lx=m.lx===undefined?x+w/2:m.lx,ly=m.ly===undefined?y+h+16:m.ly;
+    o.over.push(tag('g',{class:'hot'+(m.cls?' '+m.cls:''),'data-hot':kind,tabindex:0,role:'button','aria-label':m.aria||label},
+      tag('title',{},esc(m.aria||label))+rect(x,y,w,h,'transparent',null,{class:'hit',rx:5,'pointer-events':'all'})+(label&&!m.quiet?text(lx,ly,label,{class:'hot-label','font-size':m.size||13,'text-anchor':m.anchor||'middle',fill:m.exit?C.accent:C.text}):'')));
+  }
+  const exit=(o,to,x,y,w,h,label,more)=>hot(o,'exit:'+to,x,y,w,h,label,{exit:true,...more});
+  function person(o,G,state,id,x,y){
+    const p=G.PEOPLE[id],talked=state.talked.includes(id);
+    o.over.push(tag('g',{class:'hot person'+(talked?' talked':''),'data-hot':'talk:'+id,tabindex:0,role:'button','aria-label':`Talk with ${p.name}, ${p.role}${talked?', talked today':''}`},
+      tag('title',{},esc(`${p.name} · ${p.role}`))+rect(x-36,y-78,72,100,'transparent',null,{class:'hit',rx:5,'pointer-events':'all'})+tag('path',{d:`M${x-16} ${y} L${x-10} ${y-44} H${x+10} L${x+16} ${y} Z`,fill:talked?'#4a4d57':C.cloth,stroke:C.homeLine})+circle(x,y-56,11,talked?'#6d6f78':'#c9b48a',C.homeLine)+text(x,y+17,p.name,{class:'hot-label','font-size':12,fill:talked?C.muted:C.text})));
+  }
+  function people(o,G,state,place,x,y,step){G.peopleAt(place).forEach((id,i)=>person(o,G,state,id,x+i*(step||90),y));}
+  const spot=(o,G,id,x,y,w,h,label)=>hot(o,'activity:'+id,x,y,w,h,label||G.ACTIVITIES[id].label);
+
+  // The cottage, by room. What shows comes from G.roomItems(state, room), so a thing is drawn only in the room that holds it.
+  function cottage(o,G,state,night,key){
+    const items=Object.fromEntries(G.roomItems(state,key).map(i=>[i.id,i]));
+    o.art.push(room(night));
+    if(key==='main'){
+      o.art.push(windowAt(230,130,100,90,night),door(762,190,66,210),opening(80,200,84,200),opening(650,200,84,200));
+      if(items.hearth){o.start.push(rect(410,150,210,250,C.stone,C.stoneLine,{rx:4}),rect(445,250,140,150,C.dark,C.stoneLine),poly('490,400 515,340 530,372 545,330 565,400',C.fire),line(455,262,575,262,C.stoneLine,4));hot(o,'panel:workbench-panel',410,150,210,250,'Hearth',{ly:140});}
+      if(items.kettle){o.start.push(line(515,262,515,292,C.stoneLine,3),ellipse(515,312,26,20,'#22242b',C.snow),path('M494 300 Q515 276 536 300',C.snow,3),path('M540 308 l16 -10',C.snow,4));hot(o,'panel:workbench-panel',480,280,72,56,'Kettle',{ly:356,size:12});}
+      if(items.rockingChair){o.start.push(rect(250,300,9,96,C.wood,C.woodLine),rect(250,350,58,8,C.wood,C.woodLine),rect(300,358,7,34,C.wood,C.woodLine),path('M232 404 Q282 424 330 398',C.woodLine,5));hot(o,'do:nightfall',226,290,112,130,'Rocking chair',{ly:440});}
+      if(items.broom){o.start.push(line(196,250,214,396,C.woodLine,4),poly('204,396 226,396 232,426 198,426',C.accent));hot(o,'activity:tidy',186,244,52,186,'Broom',{ly:446,size:12});}
+      if(items.orderBox){o.start.push(rect(742,286,22,30,C.wood,C.accent,{rx:2}),line(747,296,759,296,C.dark,2));hot(o,'panel:orders-panel',734,278,38,46,'Order box',{lx:744,ly:336,size:12});}
+      if(items.table){
+        const big=state.table==='big',w=big?300:130,x=450-w/2,y=478;
+        (big?o.extra:o.start).push(tableAt(x,y,w));
+        const seats=items.chairs?items.chairs.count:0;
+        for(let i=0;i<seats;i++){const left=i%2===0,n=Math.floor(i/2),cx=left?x-46-n*44:x+w+12+n*44;(i<G.PARTY.startChairs?o.start:o.extra).push(left?chairAt(cx,y-22):tag('g',{transform:`translate(${cx*2+34} 0) scale(-1 1)`},chairAt(cx,y-22)));}
+        hot(o,'panel:party-panel',x-10,y-30,w+20,104,`${items.table.name} · ${seats} chair${seats===1?'':'s'}`,{ly:y+92});
+      }
+      hot(o,'room:work',80,200,84,200,'Workroom',{exit:true,ly:192});hot(o,'room:sleep',650,200,84,200,'Sleeping corner',{exit:true,ly:192});
+      exit(o,'garden',762,190,66,210,'Garden →',{ly:182});
+    }else if(key==='work'){
+      o.art.push(opening(740,200,84,200),rect(440,330,270,14,C.wood,C.woodLine,{rx:2}),rect(452,344,10,56,C.wood,C.woodLine),rect(688,344,10,56,C.wood,C.woodLine));
+      if(items.dryingRack){
+        o.start.push(rect(110,130,10,270,C.wood,C.woodLine),rect(380,130,10,270,C.wood,C.woodLine));for(const y of [150,230,310])o.start.push(rect(110,y,280,8,C.wood,C.woodLine));
+        const cap=G.PROCESSES.dry.capacity||12;for(let i=0;i<Math.min(items.dryingRack.count,24);i++){const x=132+(i%8)*31,y=158+Math.floor(i/8)*80;o.extra.push(line(x,y,x,y+12,C.woodLine,2),poly(`${x-8},${y+12} ${x+8},${y+12} ${x+4},${y+50} ${x-4},${y+50}`,C.plant,C.treeLine));}
+        hot(o,'panel:workbench-panel',104,124,292,280,`Drying rack · ${items.dryingRack.count} / ${cap} drying`,{ly:422});
+      }
+      if(items.mortar){o.start.push(tag('path',{d:'M486 300 h60 q-4 30 -30 30 q-26 0 -30 -30 z',fill:C.stone,stroke:C.stoneLine}),line(528,278,512,312,C.snow,6));hot(o,'panel:workbench-panel',476,270,80,62,'Mortar and pestle',{ly:262,size:12});}
+      if(items.recipeBook){o.start.push(rect(610,308,70,22,'#6b4a3a',C.accent,{rx:2}),line(618,319,672,319,C.accent,1));hot(o,'book',602,298,86,36,'Family recipe book',{ly:290,size:12});}
+      hot(o,'room:main',740,200,84,200,'Main room',{exit:true,ly:192});
+    }else{
+      o.art.push(windowAt(560,140,80,70,night),opening(740,200,84,200));
+      if(items.bed){o.start.push(rect(120,300,14,110,C.wood,C.woodLine),rect(460,330,12,80,C.wood,C.woodLine),rect(134,350,326,50,C.wood,C.woodLine),rect(134,330,326,28,C.cloth,C.homeLine,{rx:6}),rect(142,316,70,24,'#c9c2b0',C.snow,{rx:8}));hot(o,'do:sleep',116,296,360,118,'Bed',{ly:432});}
+      if(items.washstand){o.start.push(rect(566,330,90,10,C.wood,C.woodLine),rect(574,340,8,62,C.wood,C.woodLine),rect(640,340,8,62,C.wood,C.woodLine),ellipse(600,324,26,9,C.stone,C.snow),tag('path',{d:'M634 326 v-22 q8 -8 16 0 v22 z',fill:C.stone,stroke:C.snow}));hot(o,'activity:wash',560,296,104,110,'Washstand',{ly:424});}
+      hot(o,'room:main',740,200,84,200,'Main room',{exit:true,ly:192});
+    }
+  }
+  function garden(o,G,state,night){
+    o.art.push(sky(night,190),rect(0,190,W,410,C.grass),poly('320,96 450,30 580,96',C.roof,C.woodLine),rect(336,96,228,96,C.building,C.woodLine),door(428,126,44,66),windowAt(520,120,26,30,night)
+      ,poly('428,192 472,192 500,250 400,250',C.road),rect(400,250,100,340,C.road,null,{opacity:.45}),lamp(520,170),fence(0,300,200),fence(600,900,200),line(18,200,18,600,C.woodLine,4),line(882,200,882,600,C.woodLine,4),gate(8,372,22,96),gate(870,372,22,96)
+      ,rect(256,150,44,44,C.wood,C.woodLine,{rx:6}),ellipse(278,150,22,7,C.accent,C.woodLine));
+    const bw=250,bh=120;
+    for(let b=0;b<G.GARDEN.beds;b++){
+      const bx=60+(b%3)*270,by=266+Math.floor(b/3)*160;
+      o.art.push(rect(bx,by,bw,bh,C.soil,C.woodLine,{rx:4,'stroke-width':3}),line(bx+bw/2,by,bx+bw/2,by+bh,C.woodLine,1),line(bx,by+bh/2,bx+bw,by+bh/2,C.woodLine,1));
+      for(let j=0;j<G.GARDEN.spacesPerBed;j++){
+        const index=b*G.GARDEN.spacesPerBed+j,x=bx+(j%2)*(bw/2),y=by+Math.floor(j/2)*(bh/2),cx=x+bw/4,base=y+bh/2-8,plot=state.garden.plots[index],status=G.plotStatus(state,plot);
+        if(plot){
+          const p=G.PLANTS[plot.plant],size=10+26*Math.min(1,plot.progress/p.days),colour=plot.dead?C.dead:status==='Out of season'?C.snow:C.plant;
+          o.extra.push(line(cx,base,cx,base-size,colour,3),path(`M${cx} ${base-size*0.5} q-${size*0.5} -${size*0.3} -${size*0.6} -${size*0.7}`,colour,3),path(`M${cx} ${base-size*0.6} q${size*0.5} -${size*0.3} ${size*0.6} -${size*0.7}`,colour,3));
+          if(status==='Ready')o.extra.push(circle(cx,base-size-4,5,C.accent));
+        }
+        hot(o,'plot:'+index,x+3,y+3,bw/2-6,bh/2-6,plot?`${p0(G,plot)} · ${status}`:'',{quiet:!plot,size:10,ly:y+bh/2-2,aria:`Bed ${b+1}, space ${j+1}: ${plot?p0(G,plot)+', '+status:'empty'}`});
+      }
+    }
+    if(state.greenhouse==='built')o.extra.push(rect(44,252,812,306,C.glass,C.glass,{rx:8,'fill-opacity':.08,'stroke-width':3}),path('M44 252 L450 214 L856 252',C.glass,3),text(450,244,'Greenhouse',{fill:C.glass,'font-size':12}));
+    hot(o,'panel:garden-panel',250,138,56,60,`Dust reserve · ${state.garden.dust} / ${G.GARDEN.dustDays}`,{ly:214,size:12});
+    exit(o,'home',420,120,60,76,'Cottage ↑',{ly:112});exit(o,'farm',0,362,40,116,'← Asher and Fran’s farm',{anchor:'start',lx:8,ly:252});exit(o,'lane',860,362,40,116,'Road to town →',{anchor:'end',lx:892,ly:252});
+  }
+  const p0=(G,plot)=>G.PLANTS[plot.plant].name;
+  function farm(o,G,state,night){
+    o.art.push(sky(night,200),rect(0,200,W,400,C.grass),houseAt(560,170,210,130,C.home,C.homeLine),houseAt(300,210,150,96),rect(60,300,220,120,C.field,C.fieldLine));
+    for(let i=1;i<6;i++)o.art.push(line(66,300+i*20,274,300+i*20,C.fieldLine,1));
+    o.art.push(fence(0,780,480),gate(800,462,70,56),lamp(540,230));
+    for(const [x,y] of [[470,420],[510,440],[440,446]])o.art.push(ellipse(x,y,12,9,'#c9b48a',C.woodLine),circle(x+11,y-8,5,'#c9b48a',C.woodLine),path(`M${x+16} ${y-8} l5 2`,C.fire,2));
+    o.art.push(ellipse(690,330,14,8,'#55505a',C.homeLine),circle(703,322,6,'#55505a',C.homeLine),path('M676 328 q-12 -6 -8 -18',C.homeLine,3));
+    o.over.push(text(170,292,'Kitchen garden',{fill:C.muted,'font-size':12}),text(480,474,'Hens',{fill:C.muted,'font-size':12}));
+    people(o,G,state,'farm',560,410,100);
+    exit(o,'garden',792,452,86,76,'Your garden →',{anchor:'end',lx:892,ly:444});
+  }
+  function lane(o,G,state,night){
+    o.art.push(sky(night,220),rect(0,220,W,380,C.grass),poly('380,600 520,600 470,220 440,220',C.road),poly('0,430 0,470 420,400 424,380',C.road,null,{opacity:.8}),poly('900,440 900,490 490,410 486,388',C.road,null,{opacity:.8}));
+    for(const [x,y,r] of [[60,330,40],[150,300,34],[30,250,28],[230,270,26]])o.art.push(treeAt(x,y,r));
+    for(const x of [300,340,560,600])o.art.push(ellipse(x,300,36,16,C.tree,C.treeLine));
+    o.art.push(rect(400,196,34,26,C.building,C.woodLine),rect(440,190,40,32,C.building,C.woodLine),rect(486,198,30,24,C.home,C.homeLine),lamp(560,330),line(640,400,640,330,C.woodLine,5),poly('600,336 690,336 700,346 690,356 600,356',C.wood,C.woodLine),poly('680,362 590,362 580,372 590,382 680,382',C.wood,C.woodLine),gate(410,560,80,34));
+    exit(o,'town',390,180,140,60,'Market square ↑',{ly:172});exit(o,'woods',0,240,260,220,'← Woods',{anchor:'start',lx:10,ly:486});
+    exit(o,'wilderness',720,400,180,110,'South road →',{anchor:'end',lx:892,ly:392,aria:'South road to the wilderness'});exit(o,'garden',380,540,140,60,'↓ Your garden',{ly:532});
+  }
+  function town(o,G,state,night){
+    o.art.push(rect(0,0,W,H,night?C.nightSky:C.sky),rect(0,40,W,560,C.ground),rect(150,170,600,290,'#34363f','#565a66',{rx:6,'stroke-dasharray':'4 4'}));
+    const short=id=>G.PLACES[id].name.replace(/’s house$/,'').replace(/’ home$/,'').replace('Carpenter’s workshop','Workshop').replace('Supplies seller','Supplies').replace('Empty storefront','Storefront');
+    const b=(id,x,y,w,h,homeStyle)=>{o.art.push(houseAt(x,y,w,h,homeStyle?C.home:C.building,homeStyle?C.homeLine:C.woodLine));exit(o,id,x-8,y-h*0.5,w+16,h*1.5+4,short(id),{size:11,ly:y+h+15});};
+    ['house1','house2','house3','house4'].forEach((id,i)=>b(id,56+i*150,80,96,56,true));
+    b('workshop',664,80,110,56);b('supplies',24,230,104,60);b('storefront',24,366,104,60);b('inn',300,236,120,74);b('tavern',480,236,120,74);b('eatery',772,230,104,60);
+    o.art.push(circle(772,396,16,'none',C.accent),line(772,380,772,412,C.accent,2),line(756,396,788,396,C.accent,2));b('mill',778,366,98,60);
+    b('parents',24,500,104,56,true);['houseA','houseB','houseC','houseD'].forEach((id,i)=>b(id,176+i*140,500,96,56,true));
+    for(const [x,y] of [[176,190],[236,190],[640,190],[700,190],[176,410],[640,410]])o.art.push(rect(x,y+14,44,22,C.wood,C.woodLine),poly(`${x-4},${y+14} ${x+48},${y+14} ${x+40},${y} ${x+4},${y}`,C.accent,C.woodLine));
+    for(const [x,y] of [[292,196],[608,196],[330,384],[608,384]])o.art.push(lamp(x,y));
+    o.art.push(line(256,440,256,392,C.woodLine,5),rect(240,370,32,24,C.wood,C.accent,{rx:2}),poly('236,370 256,356 276,370',C.roof,C.woodLine));
+    o.art.push(rect(780,470,96,60,'#2b2f36',C.stoneLine,{'stroke-dasharray':'5 3',rx:4}));for(const x of [800,828,856])o.art.push(tag('path',{d:`M${x-5} 512 v-12 a5 5 0 0 1 10 0 v12 z`,fill:C.snow}));
+    exit(o,'cemetery',774,464,108,72,'Cemetery',{size:11,ly:550});
+    hot(o,'panel:party-panel',232,352,48,92,'Mailbox',{size:12,ly:456});
+    people(o,G,state,'market',420,420,100);
+    o.art.push(poly('730,560 760,600 690,600 700,560',C.road));exit(o,'lane',688,556,86,44,'↓ Road home',{size:12,ly:550,lx:730});
+  }
+  function woods(o,G,state,night){
+    o.art.push(sky(night,150),rect(0,150,W,450,'#27302a'),poly('0,520 0,600 300,600 520,330 560,150 520,150 470,320 240,500',C.road,null,{opacity:.85}));
+    o.art.push(path('M900 190 C780 260 800 360 700 430 C640 480 660 540 620 600',C.water,26),path('M900 190 C780 260 800 360 700 430 C640 480 660 540 620 600',C.waterLight,2,{'stroke-dasharray':'3 14'}));
+    for(const [x,y,r] of [[70,210,46],[170,180,40],[270,220,44],[380,190,38],[110,330,50],[330,330,40],[640,200,44],[730,170,36],[840,300,40],[420,470,44],[860,470,48],[800,560,40]])o.art.push(treeAt(x,y,r));
+    for(const [x,y] of [[180,440],[210,460],[150,462]])o.art.push(ellipse(x,y,20,11,C.plant,C.treeLine,),circle(x+4,y-3,2.5,C.accent));
+    spot(o,G,'forage',130,420,110,60,'Forage');spot(o,G,'pan',650,400,110,70,'Pan for Dust');spot(o,G,'observe',760,250,110,70,'Observe the stream');spot(o,G,'wander',300,400,110,70,'Wander');spot(o,G,'walk',440,230,110,70,'Long walk');
+    exit(o,'lane',0,510,220,90,'← Road to town',{anchor:'start',lx:10,ly:504});exit(o,'mountains',490,130,110,70,'Mountains ↑',{ly:124});
+  }
+  function mountains(o,G,state,night){
+    o.art.push(sky(night,420),poly('0,420 150,150 330,420',C.mountain,C.mountainLine),poly('220,420 470,60 720,420',C.mountain,C.mountainLine),poly('600,420 760,200 900,400 900,420',C.mountain,C.mountainLine),poly('118,208 150,150 184,210 150,196',C.snow),poly('420,132 470,60 522,134 470,112',C.snow),rect(0,410,W,190,'#33353d'));
+    o.art.push(path('M430 600 C470 520 380 470 450 400 C500 350 470 300 520 250',C.road,10,{'stroke-dasharray':'2 18'}),path('M560 250 C600 330 690 380 720 470 C740 530 800 560 900 580',C.water,8));
+    for(const [x,y] of [[250,470],[610,520],[330,540],[160,520]])o.art.push(poly(`${x-22},${y+14} ${x-8},${y-10} ${x+14},${y-6} ${x+24},${y+14}`,C.stone,C.stoneLine));
+    o.art.push(rect(830,548,30,22,C.building,C.woodLine),circle(830,562,8,'none',C.accent));o.over.push(text(846,542,'The mill, below',{fill:C.muted,'font-size':11}));
+    spot(o,G,'trail',400,300,150,110,'Mountain trail');exit(o,'woods',370,540,150,60,'↓ Woods',{ly:534});
+  }
+  function wilderness(o,G,state,night){
+    o.art.push(sky(night,200),rect(0,200,W,400,'#252a26'),poly('0,560 0,600 260,600 360,430 330,420',C.road,null,{opacity:.7}));
+    for(const [x,y,rx,ry] of [[140,300,90,44],[330,260,70,36],[520,310,110,50],[740,270,100,46],[640,430,120,54],[840,460,80,50],[430,520,100,46],[200,440,70,36]])o.art.push(ellipse(x,y,rx,ry,'#2c3a30',C.treeLine),path(`M${x-rx*0.6} ${y} q${rx*0.2} -${ry} ${rx*0.5} -${ry*0.2} q${rx*0.3} -${ry*0.9} ${rx*0.6} 0`,C.treeLine,2));
+    for(const [x,y,r] of [[60,230,30],[860,240,34],[450,220,26]])o.art.push(treeAt(x,y,r));
+    if(state.bush){o.extra.push(ellipse(300,360,34,24,C.plant,C.treeLine));for(const [dx,dy] of [[-14,-6],[4,-12],[16,2],[-4,6]])o.extra.push(circle(300+dx,360+dy,3,C.accent));hot(o,'panel:activities',260,330,80,60,'The bush',{ly:406});}
+    spot(o,G,'venture',430,270,200,90,'Search the thickets');exit(o,'lane',0,540,240,60,'← Road to town',{anchor:'start',lx:10,ly:534});
+  }
+  // Inside a business: the same room with one or two things that tell the places apart. The text in G.PLACES and the townspeople's lines decide what is drawn.
+  function business(o,G,state,night,id){
+    o.art.push(room(night),windowAt(150,140,90,80,night),door(740,190,70,210));
+    const counter=(x,w)=>rect(x,330,w,16,C.wood,C.woodLine,{rx:2})+rect(x+6,346,w-12,56,'#57492f',C.woodLine);
+    if(id==='inn'){o.art.push(counter(330,220),rect(360,150,160,90,C.wall,C.woodLine));for(let i=0;i<8;i++)o.art.push(circle(380+(i%4)*40,176+Math.floor(i/4)*34,4,C.accent),line(380+(i%4)*40,180+Math.floor(i/4)*34,380+(i%4)*40,194+Math.floor(i/4)*34,C.accent,2));for(let i=0;i<6;i++)o.art.push(rect(590+i*14,380-i*30,120-i*14,30,C.wood,C.woodLine));o.over.push(text(440,142,'Room keys',{fill:C.muted,'font-size':12}));}
+    if(id==='tavern'){o.art.push(counter(300,280),rect(420,312,18,18,C.accent,C.woodLine),ellipse(640,300,34,44,C.wood,C.woodLine),ellipse(640,300,34,14,'none',C.woodLine),tableAt(500,512,280),rect(520,556,240,10,C.wood,C.woodLine));o.over.push(text(429,304,'Puzzle box',{fill:C.muted,'font-size':12}),text(640,502,'Tables',{fill:C.muted,'font-size':12}));hot(o,'panel:party-panel',494,486,292,100,'',{quiet:true,aria:'Tables: meals with company'});}
+    if(id==='supplies'){o.art.push(counter(300,260),rect(300,130,260,10,C.wood,C.woodLine),rect(300,200,260,10,C.wood,C.woodLine));for(let i=0;i<6;i++)o.art.push(rect(312+i*42,100,24,30,C.stone,C.snow,{rx:5}),rect(312+i*42,170,24,30,C.stone,C.snow,{rx:5}));for(const x of [330,380])o.art.push(rect(x,302,22,28,C.stone,C.snow,{rx:5}));hot(o,'panel:shop-panel',296,96,268,250,'Seeds, Dust and pantry meals',{ly:86});}
+    if(id==='eatery'){o.art.push(rect(330,180,170,220,C.stone,C.stoneLine,{rx:4}),rect(360,270,110,130,C.dark,C.stoneLine),poly('390,400 410,350 424,378 440,344 452,400',C.fire),ellipse(415,318,30,20,'#22242b',C.snow),tableAt(440,500,130),tableAt(650,500,130),chairAt(396,478),chairAt(606,478));}
+    if(id==='workshop'){o.art.push(rect(300,330,300,14,C.wood,C.woodLine),rect(312,344,10,56,C.wood,C.woodLine),rect(578,344,10,56,C.wood,C.woodLine),path('M350 322 h80 l10 -18 h-90 z',C.snow,2),line(470,300,520,328,C.snow,5));for(let i=0;i<5;i++)o.art.push(rect(600+i*6,300-i*16,120,14,C.wood,C.woodLine));o.over.push(text(662,222,'Timber',{fill:C.muted,'font-size':12}));hot(o,'panel:activities',296,290,310,116,'Workbench',{ly:282});}
+    people(o,G,state,id,130,490,90);
+    exit(o,'town',740,190,70,210,'Market square →',{ly:182,lx:770});
+  }
+  // Outside a home. One shared view for every house for now (docs/world-and-scenes.md).
+  function house(o,G,state,night,id){
+    o.art.push(sky(night,240),rect(0,240,W,360,C.ground),poly('210,200 450,60 690,200',C.roof,C.woodLine),rect(240,200,420,220,C.home,C.homeLine),door(410,270,80,150),windowAt(290,260,60,60,night),windowAt(550,260,60,60,night),lamp(720,350),poly('410,420 490,420 560,600 340,600',C.road),poly('560,560 900,500 900,560 600,600',C.road,null,{opacity:.8}));
+    if(id==='storefront'){o.art.push(rect(270,250,110,90,C.wood,C.woodLine),line(270,295,380,295,C.woodLine,2),rect(520,250,110,90,C.wood,C.woodLine),line(520,295,630,295,C.woodLine,2));o.over.push(text(450,240,'Shuttered and empty',{fill:C.muted,'font-size':12}));}
+    people(o,G,state,id,150,520,96);
+    exit(o,'town',760,480,140,100,'Market square →',{anchor:'end',lx:892,ly:472});
+  }
+  function mill(o,G,state,night){
+    o.art.push(sky(night,220),rect(0,220,W,380,C.grass),path('M0 250 C160 270 220 330 330 360',C.water,22),ellipse(400,380,120,54,C.water,C.waterLight),path('M510 400 C640 440 760 500 900 520',C.water,30),houseAt(470,210,230,150),circle(470,330,62,'none',C.accent),circle(470,330,8,C.accent));
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;o.art.push(line(470,330,470+Math.cos(a)*62,330+Math.sin(a)*62,C.accent,3));}
+    o.over.push(text(380,384,'Mill pond',{fill:C.waterLight,'font-size':12,'font-style':'italic'}));
+    people(o,G,state,'mill',240,530,100);exit(o,'town',0,540,170,60,'← Market square',{anchor:'start',lx:10,ly:534});
+  }
+  function cemetery(o,G,state,night){
+    o.art.push(sky(night,230),rect(0,230,W,370,C.ground),rect(60,300,780,16,C.stone,C.stoneLine),rect(60,300,16,280,C.stone,C.stoneLine),rect(824,300,16,200,C.stone,C.stoneLine),treeAt(760,220,44));
+    for(const [x,y] of [[180,400],[300,400],[420,400],[540,400],[660,400],[240,500],[360,500],[480,500],[600,500]])o.art.push(tag('path',{d:`M${x-18} ${y+30} v-34 a18 18 0 0 1 36 0 v34 z`,fill:C.stone,stroke:C.snow}));
+    for(const [x,y] of [[130,290],[420,288]])o.art.push(path(`M${x-10} ${y-4} l10 6 l10 -6`,C.dark,4),circle(x,y+2,4,C.dark));
+    people(o,G,state,'cemetery',150,566,90);exit(o,'town',760,510,140,90,'Market square →',{anchor:'end',lx:892,ly:504});
+  }
+  const INSIDE=['inn','tavern','supplies','eatery','workshop'];
+  // Which scene a save is looking at, and the picture file that scene uses.
+  const sceneOf=(state,roomKey)=>state.location==='home'?'home-'+(roomKey||'main'):state.location;
+  const fileOf=scene=>/^house|^parents$/.test(scene)?'house':scene;
+  const list=G=>[...Object.keys(G.ROOMS).map(r=>'home-'+r),...Object.keys(G.LOCATIONS).filter(id=>id!=='home'),...Object.keys(G.VISITABLE)];
+  function title(G,scene){return scene.startsWith('home-')?`Cottage · ${G.ROOMS[scene.slice(5)].name}`:G.locationInfo(scene).name;}
+  // options: night (boolean), mode 'play' | 'base', picture (URL of a painted picture, play mode only).
+  function svg(G,state,scene,options){
+    const opt=options||{},night=!!opt.night,o={art:[],start:[],extra:[],over:[]};
+    if(scene.startsWith('home-'))cottage(o,G,state,night,scene.slice(5));
+    else if(scene==='garden')garden(o,G,state,night);
+    else if(scene==='farm')farm(o,G,state,night);
+    else if(scene==='lane')lane(o,G,state,night);
+    else if(scene==='town')town(o,G,state,night);
+    else if(scene==='woods')woods(o,G,state,night);
+    else if(scene==='mountains')mountains(o,G,state,night);
+    else if(scene==='wilderness')wilderness(o,G,state,night);
+    else if(scene==='mill')mill(o,G,state,night);
+    else if(scene==='cemetery')cemetery(o,G,state,night);
+    else if(INSIDE.includes(scene))business(o,G,state,night,scene);
+    else house(o,G,state,night,scene);
+    const base=opt.mode==='base',head={viewBox:`0 0 ${W} ${H}`,xmlns:'http://www.w3.org/2000/svg'};
+    if(base)return tag('svg',{...head,width:1536,height:1024},rect(0,0,W,H,C.bg)+o.art.join('')+o.start.join(''));
+    const back=opt.picture?tag('image',{href:opt.picture,x:0,y:0,width:W,height:H,preserveAspectRatio:'xMidYMid slice'}):tag('g',{class:'art'},o.art.join('')+o.start.join(''));
+    return tag('svg',{...head,class:'scene-svg',role:'group','aria-label':title(G,scene)},back+tag('g',{class:'extra'},o.extra.join(''))+tag('g',{class:'over'},o.over.join('')));
+  }
+  return {svg,list,sceneOf,fileOf,title,WIDTH:W,HEIGHT:H};
 });
 
 </script>
@@ -794,7 +1087,8 @@
   const warning=document.getElementById('startup-warning');
   try {
   const G=window.Dimming, KEY='the-dimming.save.v1', $=id=>document.getElementById(id);
-  if(!G)throw new Error('Game rules did not load. Keep the project files together.');
+  const S=window.DimmingScenes;
+  if(!G||!S)throw new Error('Game rules did not load. Keep the project files together.');
   const newSeed=()=>Math.floor(Math.random()*4294967296);
   let state=G.initialState(newSeed()), storageWarning='';
   function showSave(message, error=false){$('save-status').textContent=message;$('save-status').classList.toggle('error',error);}
@@ -805,6 +1099,35 @@
   function button(text,cls,action,detail){const b=element('button',cls);b.type='button';b.append(element('span','',text));if(detail)b.append(element('span','cost',detail));b.addEventListener('click',()=>dispatch(action));return b;}
   function travelButton(to,label,cls='secondary'){const b=button(label,cls,{type:'travel',to});b.addEventListener('click',()=>{if(bookOpen||mapOpen){bookOpen=false;mapOpen=false;render();}});return b;}
   let selectedPlot=0, selectedPlant=Object.keys(G.PLANTS)[0];
+  // Scenes (0.9). The room being looked at is a view, not a rule: it decides which of the cottage's things are on screen.
+  let room='main';const pictures={};
+  // A painted picture is optional. If pictures/<scene>-day.png (or -night.png) sits beside the game it is shown; otherwise the diagram is.
+  function pictureFor(scene,night){const base='pictures/'+S.fileOf(scene);for(const name of night?[base+'-night.png',base+'-day.png']:[base+'-day.png']){if(pictures[name]===undefined){pictures[name]=false;const img=new Image();img.onload=()=>{pictures[name]=true;renderScene();};img.onerror=()=>{};img.src=name;}if(pictures[name])return name;}return '';}
+  function plotClick(index){const plot=state.garden.plots[index],status=G.plotStatus(state,plot);selectedPlot=index;if(!plot)dispatch({type:'plant',plot:index,plant:selectedPlant});else if(status==='Ready')dispatch({type:'harvest',plot:index});else{renderGarden();$('garden-panel').scrollIntoView({block:'nearest',behavior:'smooth'});}}
+  function hotspot(kind,arg){
+    if(kind==='exit')dispatch({type:'travel',to:arg});
+    else if(kind==='room'){room=arg;render();}
+    else if(kind==='activity')dispatch({type:'activity',id:arg});
+    else if(kind==='talk')dispatch({type:'talk',person:arg});
+    else if(kind==='do')dispatch({type:arg});
+    else if(kind==='plot')plotClick(Number(arg));
+    else if(kind==='book'){bookOpen=true;mapOpen=false;render();}
+    else if(kind==='panel'){const p=$(arg);if(p&&!p.hidden){p.scrollIntoView({block:'nearest',behavior:'smooth'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');}}
+  }
+  function renderScene(){
+    if(state.party&&state.location==='home')room='main';
+    const scene=S.sceneOf(state,room),night=state.phase===4,art=$('scene-art'),loc=G.locationInfo(state.location);
+    art.innerHTML=S.svg(G,state,scene,{night,picture:pictureFor(scene,night)});art.classList.toggle('locked',!!state.party);
+    for(const node of art.querySelectorAll('.hot')){const at=node.dataset.hot.indexOf(':'),kind=at<0?node.dataset.hot:node.dataset.hot.slice(0,at),arg=at<0?'':node.dataset.hot.slice(at+1),go=()=>hotspot(kind,arg);node.addEventListener('click',go);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});}
+    $('scene-title').textContent=S.title(G,scene);$('scene-description').textContent=night?loc.night:loc.day;
+  }
+  function saveSceneBase(){
+    const scene=S.sceneOf(state,room),name=S.fileOf(scene)+'-day-base',source=S.svg(G,state,scene,{mode:'base'});
+    const save=(blob,ext)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback(`Saved ${name}${ext}.`);};
+    const asSvg=()=>save(new Blob([source],{type:'image/svg+xml'}),'.svg'),img=new Image(),url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}));
+    img.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=1024;canvas.getContext('2d').drawImage(img,0,0,1536,1024);canvas.toBlob(blob=>blob?save(blob,'.png'):asSvg(),'image/png');}catch(e){asSvg();}URL.revokeObjectURL(url);};
+    img.onerror=()=>{URL.revokeObjectURL(url);asSvg();};img.src=url;
+  }
   function checkedButton(text,action,detail){const b=button(text,'activity',action,detail),why=G.available(state,action);b.disabled=!!why;if(why)b.title=why;return b;}
   function renderGarden(){
     const panel=$('garden-panel');panel.hidden=state.location!=='garden';panel.replaceChildren();if(panel.hidden)return;
@@ -828,9 +1151,11 @@
   function pairNote(a,b){const key=G.pairKey(a,b);if(state.recipes.includes(key))return `Makes ${lower(G.brewResult(a,b).potion)}`;if(state.failures.includes(key))return 'Known to fail';return 'Untried';}
   function renderWorkbench(){
     const panel=$('workbench-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
-    const heading=element('div','section-heading');heading.append(element('h2','','Workbench'));panel.append(heading);
+    const heading=element('div','section-heading');heading.append(element('h2','',room==='main'?'Hearth':'Workbench'));panel.append(heading);
     const grid=element('div','workbench');
+    // Only the equipment in the room being looked at is offered.
     for(const [pid,p] of Object.entries(G.PROCESSES)){
+      if(G.roomOf(p.equipment)!==room)continue;
       const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.EQUIPMENT[p.equipment].name));
       if(p.overnight){const hung=Object.values(state.rack).reduce((a,b)=>a+b,0);line.append(element('span','',`${hung} / ${p.capacity} drying`));}
       box.append(line);
@@ -839,6 +1164,7 @@
       if(p.overnight)box.append(element('span','muted','Ready after a night'));
       grid.append(box);
     }
+    if(G.roomOf(G.BREW.equipment)!==room){panel.append(grid);panel.hidden=!grid.children.length;return;}
     const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.EQUIPMENT[G.BREW.equipment].name));box.append(line);
     const held=Object.keys(G.INGREDIENTS).filter(id=>state.inventory[id]>0);
     if(!state.equipment.includes(G.BREW.equipment))box.append(element('p','muted','Not owned'));
@@ -853,7 +1179,7 @@
   }
   const coins=n=>`${n} coin${n===1?'':'s'}`;
   function renderOrders(){
-    const panel=$('orders-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
+    const panel=$('orders-panel');panel.hidden=state.location!=='home'||room!=='main';panel.replaceChildren();if(panel.hidden)return;
     const pending=G.pendingOrders(state),heading=element('div','section-heading');heading.append(element('h2','','Order box'),element('span','muted',`${G.boxCount(state)} / ${G.ORDERS.capacity} requests`));panel.append(heading);
     if(!pending.length)panel.append(element('p','muted','The box is empty.'));
     const grid=element('div','workbench');
@@ -912,7 +1238,7 @@
     panel.append(root);
     const p=G.PLACES[selectedPlace],detail=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',p.name),element('span','',p.kind));detail.append(line,element('span','muted',p.detail));
     const who=G.peopleAt(selectedPlace).map(id=>{const person=G.PEOPLE[id];return `${person.name} (${person.role.toLowerCase()}, ${person.home===selectedPlace?(person.work===selectedPlace?'lives and works here':'lives here'):'works here'})`;});if(selectedPlace==='parents')who.push('Your parents');if(who.length)detail.append(element('span','',who.join(' · ')));
-    const route=G.placeRoute(selectedPlace);detail.append(element('span','muted',!route?'Cannot be reached yet.':route===state.location?'You are here.':`Click to go to ${G.locationInfo(route).name}.`));panel.append(detail);
+    const route=G.placeRoute(selectedPlace);detail.append(element('span','muted',!route?'Cannot be reached yet.':route===state.location?'You are here.':G.available(state,{type:'travel',to:route})||`Click to go to ${G.locationInfo(route).name}.`));panel.append(detail);
   }
   let talkOpen=false;
   function renderTalk(activities){
@@ -946,7 +1272,7 @@
         grid.append(box);}
       const end=checkedButton('End the meal',{type:'endParty'},'Energy restored');end.style.marginTop='12px';panel.append(grid,end);return;
     }
-    const here=state.location,plans=state.parties;panel.hidden=!(here==='home'||here==='town'||here==='tavern'||plans.some(p=>p.place===here));if(panel.hidden)return;
+    const here=state.location,plans=state.parties;panel.hidden=!(here==='home'&&room==='main'||here==='town'||here==='tavern'||plans.some(p=>p.place===here));if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Meals with company'),element('span','muted',`Your table seats ${G.homeSeats(state)}, counting you`));panel.append(heading);
     if(!plans.length)panel.append(element('p','muted','Nothing planned.'));
     const grid=element('div','workbench');
@@ -1004,6 +1330,7 @@
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.locationInfo(state.location);
     $('date').textContent=`${c.season} ${c.day}, Year ${c.year}`;$('weekday').textContent=c.weekday;$('time').textContent=p.time;$('phase').textContent=p.name;
     $('energy').textContent=`${state.energy} / ${G.MAX_ENERGY}`;$('energy-meter').value=state.energy;$('energy-meter').classList.toggle('low',state.energy<=25);
+    $('health').textContent=`${state.health} / ${G.MAX_HEALTH}`;$('health-meter').max=G.MAX_HEALTH;$('health-meter').value=state.health;
     const moon=G.moonPhase(state.absoluteDay);$('weather').textContent=G.WEATHERS[state.weather].name;$('moon').textContent=`${moon.name} · day ${moon.day+1} of ${G.MOON.cycle}`;
     $('pantry').textContent=state.pantry;$('money').textContent=state.money;
     const inventory=$('inventory');inventory.replaceChildren();
@@ -1012,9 +1339,9 @@
     {const here=element('div','pantry');here.append(element('span','','You are at'),element('strong','',G.locationInfo(state.location).name));const b=element('button','place','Map');b.type='button';b.id='map-toggle';b.setAttribute('aria-pressed',String(mapOpen));b.addEventListener('click',()=>{mapOpen=!mapOpen;if(mapOpen){bookOpen=false;selectedPlace=HERE[state.location];}render();});places.append(here,b);}
     const rhythm=$('rhythm');rhythm.replaceChildren();
     for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
-    $('scene').classList.toggle('night',state.phase===4);$('scene-title').textContent=loc.name;$('scene-description').textContent=state.phase===4?loc.night:loc.day;
+    $('scene').classList.toggle('night',state.phase===4);renderScene();
     const activities=$('activities');activities.replaceChildren();
-    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='venture'?` · ${Math.round(G.WILD.chance*100)}% chance of a bush`:'')+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired||a.room&&a.room!==room)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='venture'?` · ${Math.round(G.WILD.chance*100)}% chance of a bush`:'')+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     for(const [id,potion] of Object.entries(G.POTIONS)){if(!state.inventory[id]||!['energy','sense','hint','scout'].includes(potion.use))continue;const action={type:'usePotion',item:id},why=G.available(state,action);const b=button(`Drink ${lower(id)}`,'activity',action,why||(potion.use==='energy'?`+${potion.energy} energy`:potion.use==='sense'?'Lasts until you sleep':potion.use==='scout'?'Listen for animals':'Reveals a property'));b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.location==='wilderness'&&state.bush){
       const plain={type:'harvestBush'},careful={type:'harvestBush',care:true};
@@ -1039,13 +1366,14 @@
   try{const raw=localStorage.getItem(KEY);if(raw){const parsed=G.loadState(JSON.parse(raw));if(!parsed)throw new Error('Invalid save');state=parsed;showSave('Save loaded');}else persist();}catch(e){storageWarning='Save could not be loaded — new session';showSave(storageWarning,true);}
   $('export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='the-dimming-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback('Save exported. Keep this file to restore your progress.');});
   $('import').addEventListener('click',()=>$('import-file').click());
+  $('scene-base').addEventListener('click',saveSceneBase);
   $('import-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1000000)throw new Error('File too large');const data=G.loadState(JSON.parse(await f.text()));if(!data)throw new Error('Invalid or unsupported save');if(!confirm('Replace your current game with this save?'))return;state=data;persist();render();feedback('Imported your saved game.');}catch(err){feedback('Could not import this save. Your current progress is unchanged.',true);}});
   let resetPending=false;
   $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState(newSeed());persist();render();feedback('A new chapter begins.');});
   document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
   $('book-toggle').addEventListener('click',()=>{bookOpen=!bookOpen;if(bookOpen)mapOpen=false;render();if(bookOpen)$('book-page').scrollIntoView({block:'nearest'});});
   render();if(storageWarning)feedback(storageWarning,true);
-  for(const id of ['export','import','reset'])$(id).disabled=false;
+  for(const id of ['export','import','scene-base','reset'])$(id).disabled=false;
   warning.hidden=true;
   } catch(e) {
     warning.hidden=false;warning.textContent='Game startup failed: '+e.message+' — open this file in a desktop browser and make sure all project files are present.';
