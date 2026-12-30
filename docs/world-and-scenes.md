@@ -1,6 +1,6 @@
 # World, settlement and scenes
 
-**Status:** proposal, 2026-12-30. Nothing here is built. The creator's requirements are D-112, D-113, D-115, D-116 and D-117 in `docs/game-design.md`. Everything else is a proposal made at her request ("decide if we need more houses and people", "just make it make sense") and stays a proposal until she accepts it. History behind each choice is in `docs/historical-reference.md`.
+**Status:** proposal, 2026-12-30. Built in 0.9 from section 5: the scene system, the creator's exits, the road to town and the cottage rooms (GDD section 24 lists what was built and how it differs from the graph below). Nothing else here is built. The creator's requirements are D-112, D-113, D-115, D-116 and D-117 in `docs/game-design.md`. Everything else is a proposal made at her request ("decide if we need more houses and people", "just make it make sense") and stays a proposal until she accepts it. History behind each choice is in `docs/historical-reference.md`.
 
 ## 1. How big the town should be
 

@@ -1,8 +1,16 @@
 # Development plan
 
+## Current milestone: 0.9 — Scenes, exits, cottage rooms and Health
+
+Built: T-53 (scene data and renderer), T-54 (exits, the road to town, map travel to visited places), T-55 (cottage rooms), T-56 (base pictures and optional painted pictures), and Health beside Energy (D-123). Save schema 11. Details and stand-ins are in GDD section 24.
+
+Waiting on the creator: T-57, the three test pictures (cottage main room, garden, market square) made in ChatGPT from `docs/scene-bases/` and `docs/image-prompts.md`, and her word on the style (Q-11). Also open: what changes Health.
+
+Next: 0.10, item records, prices, shop stock, farm livestock and storage (T-59 to T-63).
+
 ## Planning pass: 2026-12-30 (documents only)
 
-The game is unchanged at 0.8. The creator set a new direction (GDD D-101 to D-119): a historically accurate medieval Europe life sim, with food, cooking, fishing, mining, flowers, gems, gifts, livestock, combat, field dressing, trades, a courier, housing upgrades and static pictures with exits.
+The creator set a new direction (GDD D-101 to D-119): a historically accurate medieval Europe life sim, with food, cooking, fishing, mining, flowers, gems, gifts, livestock, combat, field dressing, trades, a courier, housing upgrades and static pictures with exits.
 
 Where things are:
 
@@ -27,7 +35,7 @@ Where things are:
 | 0.16 | Field dressing, hunter, tanner, courier jobs, meat | T-81 to T-87 |
 | 0.17 | Housing upgrades, bathing, mining, remaining pictures | T-88 to T-90, T-69, T-58 |
 
-The creator accepted this order and the other defaults on 2026-12-30 (GDD D-120). Two changes from her: the player gets an energy bar (D-121), and scenes are drawn the same way as the map and used as bases for ChatGPT (D-122).
+The creator accepted this order and the other defaults on 2026-12-30 (GDD D-120). Two changes from her: the player has Energy and Health (D-121, corrected by D-123), and scenes are drawn the same way as the map and used as bases for ChatGPT (D-122).
 
 ## How the 2026-12-30 list changes the roadmap below
 
@@ -37,7 +45,7 @@ The creator accepted this order and the other defaults on 2026-12-30 (GDD D-120)
 - Item 11 (schedules): the trader who goes to the bigger settlement is Dell, and D-113 makes him the courier (T-66, T-85). The rest of the schedule specification is unchanged and still not built.
 - Items 3, 4, 5, 7, 8, 9, 10 and 12 are unchanged.
 
-## Current milestone: 0.8 — Dinner parties, creatures and the roster
+## Previous milestone: 0.8 — Dinner parties, creatures and the roster
 
 Implemented from the creator's 0.8 requests and the eight defaults she accepted: the new Mitzie line, the love potion as an order, the rolled roster of twenty, the mailbox and invitations, the big table and chairs, hosting at home and at the tavern, table talk, missed meals, the invitation from Asher and Fran, creature encounters in the mountains, wilderness and night woods, the repelling potion and the hearing potion. Save schema 10. Every number is a default accepted "for now".
 

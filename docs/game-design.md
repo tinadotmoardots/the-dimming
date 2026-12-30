@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.20 · Planning for a historical life sim (documents only; no change to the game)  
-**Status:** Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
+**Version:** 0.21 · Scenes, exits, cottage rooms and Health (prototype 0.9)  
+**Status:** Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -522,9 +522,10 @@ The open questions for the next milestones are Q-01 to Q-12 in `docs/task-breakd
 | D-118 | The creator will make the pictures with ChatGPT from prompts the assistant writes. Before a prompt is given, everything in it must match the in-game code and the descriptions must be accurate | Established by creator |
 | D-119 | Planning turn of 2026-12-30: organize and update the documents, create new ones, record everything with its logic dependency, and break it into reasonably sized tasks, including research such as what daily life was like in settlements of various sizes | Done; see section 23 |
 | D-120 | The creator read the planning documents and said the only thing that needs to change is question 5. Questions Q-01 to Q-04 and Q-06 to Q-12 in `docs/task-breakdown.md` therefore take their defaults: a market village of about 200 with about 35 named and the new trades; no chapel, headman or lord yet; the map still travels to visited places; upland Europe around 1300 to 1350 with lynx and chamois; three combat moves; 1 coin = 1 farthing; calm animals are not hunted yet; the mill also grinds grain; a carry limit now and spoiling later; the milestone order 0.9 to 0.17 | Accepted by creator 2026-12-30 as defaults |
-| D-121 | "Player gets an energy bar." Built reading: Energy is shown as a bar, there is no separate Health number, and damage in a fight comes off Energy | Established by creator 2026-12-30; the reading is the builder's |
+| D-121 | "Player gets an energy bar." Built reading: Energy is shown as a bar, there is no separate Health number, and damage in a fight comes off Energy | Superseded by D-123: the reading was wrong |
 | D-122 | "For now, let's just model the scenes the same way you did for the map. I think using these as bases for chatgpt will result in better outcomes." Scenes are drawn as simple diagrams like the town map, and those drawings are the bases she gives ChatGPT | Established by creator 2026-12-30 |
 | D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
+| D-123 | "Player should have energy and health, sorry if that wasn't clear." The player has both Energy and Health. Built in 0.9 as two bars. What lowers or restores Health is not decided | Established by creator 2026-12-30; Health rules open |
 
 ## 11. Brainstorm inbox
 
@@ -715,7 +716,7 @@ The creator asked for a review of the roadmap, a dependency chart and a task bre
 | `docs/task-breakdown.md` | Questions Q-01 to Q-12, research tasks R-01 to R-11, build tasks T-53 to T-90, and a suggested milestone order 0.9 to 0.17 |
 | `docs/image-prompts.md` | ChatGPT prompts for every place in the build, each with the code it was checked against |
 
-**Creator's reply, 2026-12-30 (D-120 to D-122):** the recommendations below are accepted as defaults, the player gets an energy bar, and scenes are drawn the way the map was, as bases for ChatGPT.
+**Creator's reply, 2026-12-30 (D-120 to D-122):** the recommendations below are accepted as defaults, the player has Energy and Health (D-123 corrects the first reading of D-121), and scenes are drawn the way the map was, as bases for ChatGPT.
 
 **Main recommendations (now accepted as defaults):**
 - More people, a few more buildings: a market village of about 200, about 35 named. Add a blacksmith, a tanner at the downstream edge, a woodcutter and charcoal burner, a hunter, a baker and miners. No butcher in town; the butcher, furrier and leather goods makers are in the larger settlement to the east.
@@ -724,3 +725,17 @@ The creator asked for a review of the roadmap, a dependency chart and a task bre
 - Build the scene system first and item records second, because every other part of the list stands on those two.
 
 **Mismatches found between the build and the new direction:** the mountain lion and mountain goat are not European animals (lynx and chamois proposed); the mill is a Dust mill and a real village mill ground grain; the cottage's night text has a window that reflects lamplight, which implies glass; the home kitchen would have a hearth where the creator's message mentions a stove. None was changed.
+
+## 24. 0.9 — scenes, exits, cottage rooms and Health
+
+Built from D-115, D-116, D-120, D-122 and D-123. Tasks T-53 to T-56; T-57 waits on the creator's test pictures.
+
+- **Scenes (D-116, D-122):** each location is a 900 by 600 diagram in the town map's style, drawn by `src/scenes.js`. There are 27 scenes: three cottage rooms, the garden, farm, road to town, market square, woods, mountains, wilderness, five business interiors, the mill, the cemetery, the storefront, and one shared outside view for the eight houses and the parents' home. Things in a scene can be clicked. Every earlier action is still reachable from the lists under the scene.
+- **Exits (D-116):** the creator's links are built as she gave them. A new location, the road to town (`lane`), joins the garden gate, the woods, the market square and the south road. Stand-ins: every building opens off the market square, the mill and cemetery included; the bridge, river, stream, mine and hot springs are not scenes yet; the road's wording.
+- **Map (Q-03 default):** the map travels to places already visited. A new game knows the cottage, the garden and the parents' home. Walking stays free and never meets a creature; activities in dangerous places roll as before.
+- **Cottage rooms (D-115):** main room, workroom and sleeping corner. Each shows only its own things, drawn from the save: owned equipment, the small or big table, the number of chairs, the herbs on the rack. The room on screen filters which cottage panels and chores are offered. It is a view and not a rule: nothing in `src/game.js` requires standing in a room. Stand-ins: which room holds what, and the order box drawn at the door.
+- **Health (D-123):** `health` is saved, from 0 to 100, and shown as a bar beside Energy. Nothing changes it yet. A hostile animal still costs 30 Energy and sends the player home, as accepted in 0.8.
+- **Pictures (D-119, D-122):** `docs/scene-bases/` holds the base of every scene, 1536 by 1024, without labels, people or plants. A file in `pictures/` named as `docs/image-prompts.md` says replaces the diagram at run time; labels, people, plants and bought furniture are still drawn over it. A missing file falls back to the diagram.
+- **Save:** schema 11 adds `visited` and `health`. Schema 10 saves load with every place they could reach marked visited and Health full.
+
+Open for the creator: what lowers and restores Health; whether an action should need the right room; whether buildings should open off lanes instead of the square; whether the base pictures are right for ChatGPT (T-57, Q-11).

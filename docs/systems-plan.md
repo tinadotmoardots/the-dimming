@@ -64,7 +64,7 @@ This cannot be built before dishes exist. It is the reason cooking comes before 
 - Skills that gate yields: field dressing, fishing, cooking, mining. Each has three levels: none, basic, skilled.
 - All of it visible on screen while the creator is testing, like friendship (D-59).
 
-**Decided 2026-12-30 (D-121):** the player gets an energy bar. Energy is the one meter and damage comes off it. The question was whether the player has a separate Health number or takes damage to Energy. The build has only Energy, and the established rescue rule (D-42) says running out of energy in a dangerous place gets the player carried home. Using Energy needs no new meter. This is question Q-05.
+**Decided 2026-12-30 (D-123, correcting the first reading of D-121):** the player has Energy and Health, shown as two bars since 0.9. What damage does to each is still open. The paragraph below records the earlier question and is out of date where it says Energy is the only meter. The question was whether the player has a separate Health number or takes damage to Energy. The build has only Energy, and the established rescue rule (D-42) says running out of energy in a dangerous place gets the player carried home. Using Energy needs no new meter. This is question Q-05.
 
 ## 6. Combat (D-108, D-110)
 

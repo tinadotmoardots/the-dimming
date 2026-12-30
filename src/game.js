@@ -5,7 +5,9 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 10, MAX_ENERGY = 100;
+  const VERSION = 11, MAX_ENERGY = 100;
+  // Creator (2026-12-30): the player has Energy and Health. Nothing lowers Health yet; what does is the creator's to decide with combat. The maximum is a stand-in.
+  const MAX_HEALTH = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
   // Creator rule (0.6.1): the week runs Sunday to Saturday.
   const WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -22,6 +24,8 @@
     town: {name:'Market square', subtitle:'The village lane', day:'Familiar faces pass along the lane. A few lamps burn even in the day, and someone calls a greeting from a doorway.', night:'Lamplight spills from shuttered windows. The lane is quieter now, but you still feel at home.'},
     wilderness: {name:'Wilderness', subtitle:'Beyond the south road', day:'The road gives out and the country turns rough. Thickets close in and nothing here has been tended.', night:'The wilderness is very dark. Every sound seems closer than it is.'},
     woods: {name:'Woodland path', subtitle:'A safe path near town', day:'Tall trees rise above the path. Their leaves are unusually lush near the stream. You can wander here without worrying about danger.', night:'The trees frame a clear, star-filled sky. You follow the familiar path. The woods are not safe after dark.'},
+    // 0.9: the road between the garden gate and the market square (creator: "set out on the road to town"). The wording is a stand-in.
+    lane: {name:'Road to town', subtitle:'From the garden gate', day:'The lane runs from your garden gate toward the market square. A path turns off toward the woods, and the south road leaves the other way.', night:'The lane is dark between the hedges. Lamplight shows ahead in the market square.'},
     mountains: {name:'Mountains', subtitle:'Above the town', day:'The trail climbs out of the trees onto bare rock. The stream starts somewhere above you.', night:'The mountains are black against the stars. Loose stones shift somewhere above the trail.'}
   };
   const ACTIVITIES = {
@@ -29,8 +33,8 @@
     venture:{label:'Search the wilderness', location:'wilderness', cost:20, result:'You push through the thickets and find nothing of use.'},
     // 0.8: the mountains can be visited. The activity and its cost are stand-ins.
     trail:{label:'Walk the mountain trail', location:'mountains', cost:20, result:'You climb the trail above the town and look down on the stream and the mill.'},
-    wash:{label:'Wash and brush your teeth', location:'home', cost:0, once:true, result:'You wash up and feel ready for the day.'},
-    tidy:{label:'Tidy the cottage', location:'home', cost:10, once:true, result:'You sweep the floor and put the cottage in order.'},
+    wash:{label:'Wash and brush your teeth', location:'home', room:'sleep', cost:0, once:true, result:'You wash up and feel ready for the day.'},
+    tidy:{label:'Tidy the cottage', location:'home', room:'main', cost:10, once:true, result:'You sweep the floor and put the cottage in order.'},
     water:{label:'Water the garden', location:'garden', cost:10, once:true, result:'You water the beds carefully.'},
     weed:{label:'Clear the garden beds', location:'garden', cost:20, once:true, result:'You pull weeds and clear the beds.'},
     // Retired in 0.5.2: talking is now the talk action, which asks which neighbor. The id stays so older saves that completed it still load.
@@ -178,9 +182,29 @@
   const VISITABLE={inn:'the inn',tavern:'the tavern',supplies:'the supplies seller’s shop',eatery:'the eatery',workshop:'the carpenter’s workshop',storefront:'the empty storefront',parents:'your parents’ home',
     house1:'Hale and Odette’s house',house2:'Bram and Jory’s house',house3:'Petra and Maren’s house',house4:'Corin and Dell’s house',houseA:'Garrick and Lise’s house',houseB:'Nell and Wren’s house',houseC:'Ansel and Edda’s house',houseD:'Tobias and Tam’s house',
     farm:'Asher and Fran’s farm',mill:'the Dust mill',cemetery:'the cemetery'};
+  // Scenes and exits (0.9, creator D-116): cottage to garden; garden to the neighbours, the cottage and the road; road to the woods and the wilderness; woods to the mountains.
+  // Every building opens off the market square for now; that part is a stand-in. Walking stays free and safe.
+  const TOWN_DOORS=Object.keys(VISITABLE).filter(id=>id!=='farm');
+  const EXITS={home:['garden'],garden:['home','farm','lane'],farm:['garden'],lane:['garden','woods','town','wilderness'],woods:['lane','mountains'],mountains:['woods'],wilderness:['lane'],town:['lane',...TOWN_DOORS]};
+  const exitsFrom=location=>hasOwn(EXITS,location)?EXITS[location]:TOWN_DOORS.includes(location)?['town']:[];
+  // The map still travels, to places already visited (accepted default Q-03). A new game knows the cottage, the garden and the parents' home.
+  const initialScenes=()=>({visited:['home','garden','parents'],health:MAX_HEALTH});
+  const allVisited=s=>[...Object.keys(LOCATIONS),...Object.keys(VISITABLE)].filter(id=>id!=='wilderness'||s.quests.mitzie>=3||s.location==='wilderness');
+  const validScenes=s=>uniqueList(s.visited,isLocation)&&Number.isInteger(s.health)&&s.health>=0&&s.health<=MAX_HEALTH;
+  // Cottage rooms (0.9, creator D-115: "clear view of the items in the room you're in"). Which room holds what is a stand-in.
+  const ROOMS={main:{name:'Main room',holds:['hearth','kettle','table','chairs','rockingChair','broom','orderBox']},work:{name:'Workroom',holds:['dryingRack','mortar','recipeBook']},sleep:{name:'Sleeping corner',holds:['bed','washstand']}};
+  const FURNISHINGS={hearth:{name:'Hearth'},kettle:{name:'Kettle',equipment:'kettle'},table:{name:'Table'},chairs:{name:'Chairs'},rockingChair:{name:'Rocking chair'},broom:{name:'Broom'},orderBox:{name:'Order box'},
+    dryingRack:{name:'Drying rack',equipment:'dryingRack'},mortar:{name:'Mortar and pestle',equipment:'mortar'},recipeBook:{name:'Family recipe book'},bed:{name:'Bed'},washstand:{name:'Washstand'}};
+  const roomOf=id=>Object.keys(ROOMS).find(room=>ROOMS[room].holds.includes(id))||null;
+  // What the save says is in a room: owned equipment only, the table the player has, and a count for chairs and drying herbs.
+  function roomItems(s,room){
+    if(!hasOwn(ROOMS,room))return [];
+    return ROOMS[room].holds.filter(id=>!FURNISHINGS[id].equipment||s.equipment.includes(FURNISHINGS[id].equipment)).map(id=>({id,name:id==='table'?(s.table==='big'?'Big table':'Small table'):FURNISHINGS[id].name,
+      count:id==='chairs'?s.chairs:id==='dryingRack'?rackCount(s):1}));
+  }
   function isLocation(id){return typeof id==='string'&&(hasOwn(LOCATIONS,id)||hasOwn(VISITABLE,id));}
   function locationInfo(id){return hasOwn(LOCATIONS,id)?LOCATIONS[id]:{name:PLACES[id].name,day:PLACES[id].detail,night:PLACES[id].detail};}
-  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'||id==='bridge'?'town':id==='wilderness'?'wilderness':id==='mountains'?'mountains':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
+  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'||id==='bridge'?'town':id==='wilderness'?'wilderness':id==='mountains'?'mountains':id==='lane'?'lane':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
   const placeOf=location=>location==='home'?'cottage':location==='garden'?'gardenPlot':location==='town'?'market':location;
   const peopleAt=id=>Object.keys(PEOPLE).filter(person=>PEOPLE[person].home===id||PEOPLE[person].work===id);
   const MITZIE_FACTS=4;
@@ -278,6 +302,7 @@
     river:{name:'River',kind:'Water',detail:'Below the mill the stream widens and flows on through the town.'},
     bridge:{name:'Bridge',kind:'Public place',detail:'Carries the main road over the river.'},
     cemetery:{name:'Cemetery',kind:'Public place',detail:'A quiet burial ground at the edge of town.'},
+    lane:{name:'Road to town',kind:'Road',detail:'The lane from your garden gate to the market square, with turnings to the woods and the south road.'},
     roadWest:{name:'West road',kind:'Road',detail:'Leads to a smaller settlement.'},
     roadEast:{name:'East road',kind:'Road',detail:'Leads to a larger settlement. Traveling merchants come this way.'},
     roadSouth:{name:'South road',kind:'Road',detail:'Leads out toward the wilderness.'},
@@ -317,7 +342,7 @@
     n.garden.tonic=false;n.garden.dust=Math.max(0,n.garden.dust-1);return deaths;
   }
   const LOG_LIMIT = 40;
-  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), ...initialParties(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
+  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), ...initialParties(), ...initialScenes(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
   const calendar = (day) => ({year:Math.floor(day/120)+1, season:SEASONS[Math.floor((day%120)/30)], day:day%30+1, weekday:WEEKDAYS[day%7]});
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const clone = s => JSON.parse(JSON.stringify(s));
@@ -387,17 +412,24 @@
   const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
   const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
   const V9_ITEMS=Object.keys(ITEMS).filter(id=>id!=='lovePotion'),V9_PEOPLE=['asher','fran','mitzie','hale','odette','bram','petra','corin','garrick','lise','nell','ansel','tobias'];
-  const validFull=(s,version)=>validCore(s,version)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s)&&validWild(s)&&validParties(s);
+  const validFull=(s,version,scenes=true)=>validCore(s,version)&&validInventory(s.inventory,Object.keys(ITEMS))&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s)&&validStory(s)&&validWild(s)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'));
   // 9 → 10 (0.8): new townspeople, the love potion order, furniture and planned meals. Everything new starts empty; a love letter already received becomes the order.
   function to10(n){
     n.inventory={...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory};n.relationships={...initialWorld(0).relationships,...n.relationships};n.quests={...n.quests,dinner:0};
-    n={...n,...initialParties(),version:VERSION};if(n.quests.love>=1&&!n.orders.some(isLove))addLoveOrder(n);
+    n={...n,...initialParties(),version:10};delete n.visited;delete n.health;if(n.quests.love>=1&&!n.orders.some(isLove))addLoveOrder(n);
+    return to11(n);
+  }
+  // 10 → 11 (0.9): scenes, exits and the road to town. An older save could go anywhere by map, so every place it could reach counts as visited.
+  function to11(n){
+    if(!validFull(n,10,false))return null;
+    n={...n,version:VERSION,visited:allVisited(n),health:MAX_HEALTH};
     return validState(n)?n:null;
   }
   function validState(s) {return validFull(s,VERSION);}
   // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations), 8 → 9 (wilderness and dried emberroot). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
+    if(validFull(s,10,false))return to11(clone(s));
     if(validCore(s,9)&&validInventory(s.inventory,V9_ITEMS)&&validGarden(s.garden)&&validHerbalism(s)&&validTrade(s)&&validWorld(s,V9_PEOPLE)&&validStory(s,true)&&validWild(s)&&!hasOwn(s,'parties')&&!hasOwn(s,'table'))return to10(clone(s));
     // 7 → 8: buildings became locations. The save shape is unchanged; a save standing in Town is now in the market square.
     // 7 → 8: buildings became locations (same shape). 8 → 9: wilderness, dried emberroot and the wardbush items; new fields start empty.
@@ -429,7 +461,7 @@
     if(s.party&&action.type!=='partyTalk'&&action.type!=='endParty')return 'You are at the table. Finish the meal first.';
     const plan=Number.isSafeInteger(action.id)?s.parties.find(p=>p.id===action.id):null;
     switch(action.type) {
-      case 'travel': return !isLocation(action.to) ? 'Unknown location.' : action.to==='wilderness'&&s.quests.mitzie<3 ? 'You have no reason to venture into the wilderness yet.' : action.to===s.location ? 'You are already here.' : null;
+      case 'travel': return !isLocation(action.to) ? 'Unknown location.' : action.to==='wilderness'&&s.quests.mitzie<3 ? 'You have no reason to venture into the wilderness yet.' : action.to===s.location ? 'You are already here.' : !exitsFrom(s.location).includes(action.to)&&!s.visited.includes(action.to) ? 'You have not been there yet. Follow the ways out to find it.' : null;
       case 'activity': {
         const a=hasOwn(ACTIVITIES,action.id)?ACTIVITIES[action.id]:null;
         if(!a||a.retired) return 'Unknown activity.';
@@ -615,7 +647,7 @@
     if(reason) return {ok:false,state:s,message:reason};
     const n=clone(s); let message,plan;
     switch(action.type) {
-      case 'travel': n.location=action.to; message=`You arrive at ${n.location==='home'?'your cottage':hasOwn(VISITABLE,n.location)?VISITABLE[n.location]:n.location==='town'?'the market square':LOCATIONS[n.location].name.toLowerCase()}.`; break;
+      case 'travel': n.location=action.to; if(!n.visited.includes(n.location))n.visited.push(n.location); message=`You arrive at ${n.location==='home'?'your cottage':hasOwn(VISITABLE,n.location)?VISITABLE[n.location]:n.location==='town'?'the market square':'the '+LOCATIONS[n.location].name.toLowerCase()}.`; break;
       case 'activity': { const a=ACTIVITIES[action.id]; let met='';
         // 0.8: in a dangerous place each thing you do may bring an encounter with one of the animals near today.
         const near=creaturesAt(n);if(dangerous(n))n.roamed++;
@@ -701,5 +733,5 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });
