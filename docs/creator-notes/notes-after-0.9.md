@@ -111,3 +111,66 @@ Sources are in `docs/historical-reference.md` section 11. The date of the *Otia 
 ### Open questions
 
 These are in `docs/task-breakdown.md` with a default each: Q-13 (how many questions per party), Q-14 (what counts as core), Q-15 (whether learned information is kept in a permanent record), Q-16 (whether mundane information must be true), Q-17 (the name "brownie" and which chores they do).
+
+---
+
+# Entry 2: 2026-12-30, 02:21 UTC
+
+Kristina wrote this in the project chat after testing 0.9. She called it the first half of her notes from testing. Every sentence of the message is below, and each appears once.
+
+## Kristina's words
+
+sweet, here's the first half of my notes from testing:
+
+### 1. Tidying the cottage
+
+- Since we have visuals now, let's have debris from herb processing, and dust and dirt build up from rain in the cottage, so that tidying it does something.
+
+### 2. The order box
+
+- clicking the order box should now have a pop up screen where you can read the quest.
+- Clicking accept puts the order on the hearth, three is our max, and three fits nicely.
+- Remove the text section when we do this.
+
+### 3. The bed
+
+- We should be able to click the bed to advance the day at any time, but there should be a confirmation box before it lets you, if there are still tasks for the day.
+
+### 4. The drying rack and the mortar and pestle
+
+- clicking the drying rack should show player inventory (use little shapes with different colors to make it clear at a glance which is which, allowing the player to hover to see the name) with items that can go on a drying rack highlighted.
+- Same with mortar and pestle.
+
+### 5. Potion recipes
+
+- Update potions to have only one possible recipe.
+- For any combinations that don't have a recipe yet, create the combo, and give it a generic name for now, like UP1 for unnamed potion one.
+
+### 6. The garden scene
+
+- there looks to be a path from the cottage to the garden, the perspective breaks.
+- Let's just remove the path for now.
+- The text describing the gates should be closer to the gate itself.
+
+## Assistant's notes
+
+Nothing in this part is Kristina's wording. It records how her words were read and what is still unclear.
+
+### Status
+
+Nothing in this entry is built. Building waits for the second half of her notes and for the next milestone to be agreed (Entry 1, section 1). The notes are not yet summarized in `docs/game-design.md` or `docs/task-breakdown.md`.
+
+### Facts from the 0.9 build that bear on the notes
+
+- Section 2: the order box holds three requests at most (`ORDERS.capacity`), which matches "three is our max". The "text section" is read as the Order box panel under the scene.
+- Section 3: in 0.9 sleep is legal only at night, at home, after the three meals and the rocking chair.
+- Section 5: 0.9 has 10 ingredients and preparations, so 45 possible pairs. 21 pairs brew one of 10 potions and 24 pairs fail. Five potions have more than one recipe: bitter draught has 6, calming tea, growth tonic and warming draught have 3 each. The other six have 1 each.
+- Section 6: the path is the strip drawn from the cottage's back door down between the beds in the garden scene. The gate labels were drawn above the fence line to keep them off the first and third beds.
+
+### Open questions
+
+1. Section 1: does a dirty cottage do anything besides show, such as block or slow work, or lower a guest's opinion at a dinner party? Does rain bring dirt in every rainy day, or only when the player walks in from outside?
+2. Section 2: where on the hearth do accepted orders go (the mantel, a board beside it), and does clicking one there open the same pop up with Fulfill and Decline?
+3. Section 3: what does going to bed early skip? The readings are (a) the rest of the day is skipped, missed meals included, and (b) bed is still refused until the three meals are eaten. Which things count as "tasks for the day": chores not done, meals not eaten, a planned meal with company, the garden not watered?
+4. Section 5: which recipe does each potion keep? Calming tea's first recipe is hers; the others are the builder's. Do the 24 pairs that fail today also become unnamed potions, which would end failed brews, or do only the 11 extra working pairs get new names?
+5. Section 5: do the unnamed potions do anything yet, and can they be sold or ordered?
