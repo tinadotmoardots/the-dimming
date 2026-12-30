@@ -24,6 +24,11 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-10 | Should food spoil, and should the basket have a carry limit? | Limit yes, spoiling later | T-60 |
 | Q-11 | After the three test pictures, is the style right? | | T-58 |
 | Q-12 | Is the milestone order in section 4 right? | Yes | |
+| Q-13 | How many questions may the player ask at one dinner party? (creator notes after 0.9, section 3) | One for each guest at the table, as in 0.8 | T-92 |
+| Q-14 | Is core information only what can be obtained at a dinner party, or everything about quests, backstories and special events, including what can also be found elsewhere? | Only what is obtained at the table counts toward "all core information" | T-91, T-93 |
+| Q-15 | The journal clears on sleep. Is what the player learns at the table kept in a permanent record? | Yes, a page of things learned, grouped by person | T-93 |
+| Q-16 | Is mundane information always true (the forecast is tomorrow's real weather)? | Yes | T-94 to T-96 |
+| Q-17 | The word "brownie" is first found about 200 years after the game's period; the medieval English name is "portune". Keep "brownie"? Which chores do they do? | Keep "brownie"; chores are proposed when the secret is designed | T-98 |
 
 ### Answers, 2026-12-30
 
@@ -50,6 +55,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | R-09 | Gardens and flowers: which plants, their seasons, what they meant as gifts | S | T-68 |
 | R-10 | What each building looked like inside and out: cruck cottage, tavern, forge, tannery, mill, bakehouse. Used to make picture prompts accurate | M | T-58 |
 | R-11 | Carriers and trade: carting costs, travel times, market days, fairs | S | T-66 |
+| R-12 | Household spirits in the period: were brownies known (creator's question, notes after 0.9 section 5). Done 2026-12-30, `docs/historical-reference.md` section 11; the date of Gervase's book is still unchecked | S | T-98, Q-17 |
 
 ## 3. Build tasks
 
@@ -106,6 +112,14 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | T-75 | Chit chat reveals one like or dislike a day after a party is scheduled (D-93) | S | T-74 | Nothing is revealed before scheduling |
 | T-76 | Party, second version: a dish for each guest, scoring, gifts by category | M | T-74 | The right meal now matters; old party tests updated |
 | T-77 | Taste potion gives its +5 when the food is home-cooked (D-70) | S | T-76 | The bonus applies once per party |
+| T-91 | List every piece of table information: which person knows it, whether it is core, whether it can also be found elsewhere, what it is about (quest, backstory, special event, secret); creator approves | M | Q-14, T-64 for the people not yet in town | Approved list recorded; every quest and every named person has at least one entry |
+| T-92 | Table questions, second version: the player picks a question from what the guest knows, with a limit for each party | M | T-91, Q-13 | Asking past the limit is rejected; one party cannot empty a guest's list |
+| T-93 | Record of things learned and progress toward all core information, for each person and overall | S | T-92, Q-15 | What was learned survives sleep; completion is shown |
+| T-94 | Mundane information after a guest's core information is complete: forecast, crops, fish, animals | S | T-93, T-95, T-96, Q-16 | A guest with nothing core left still answers; the answer changes from day to day |
+| T-95 | Weather known a day ahead, told by the farmer from his almanac | S | | The forecast given matches the next day's weather in a seeded test |
+| T-96 | Prices that move with supply and demand: what grows well sells for less, what grows badly for more | M | T-61 | A good growing spell lowers a crop's price and a bad one raises it, inside set limits |
+| T-97 | Secrets: hidden goodies and legends to investigate, heard at the table, never shown in the quest log | M | T-91, T-93 | A secret can be finished without any quest log entry |
+| T-98 | The brownie secret: a series of steps that ends with brownies helping with chores, not possible before the end of year 1 | M | T-97, Q-17, R-12, creator's steps | The steps cannot finish before day 120; after them the chosen chores are done overnight |
 
 ### G. Stats, combat and harvest
 
@@ -133,7 +147,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 ### I. Later, not sized
 
-Fishing minigame; cut styles in cooking; potion levels (roadmap item 4); schedules (roadmap item 11); hunting calm animals (Q-08); magical creatures (D-96); owning animals at the cottage; clothes and a weaver; chapel and headman (Q-02); grain milling detail (Q-09).
+Laws and town politics (creator notes after 0.9, section 7; a reach goal: laws that modify gameplay, a vote on the last day of every season in a town hall, running for office); fishing minigame; cut styles in cooking; potion levels (roadmap item 4); schedules (roadmap item 11); hunting calm animals (Q-08); magical creatures (D-96); owning animals at the cottage; clothes and a weaver; chapel and headman (Q-02); grain milling detail (Q-09).
 
 ## 4. Suggested order
 
@@ -150,6 +164,8 @@ Fishing minigame; cut styles in cooking; potion levels (roadmap item 4); schedul
 | 0.17 Home, health, mining | T-88 to T-90, T-69, T-58, R-05, R-08, R-10 | Upgrades, bathing, gems, and the rest of the pictures |
 
 Research tasks can run ahead of their milestone at any time, since they change only documents.
+
+**After 0.9 (creator, 2026-12-30):** the next milestone is not chosen; it is decided with the creator after her notes on 0.9. Pictures and polish come last (T-57, T-58, Q-11), read from `docs/creator-notes/notes-after-0.9.md` section 1. T-91 to T-98 are not placed in a milestone yet. T-91 to T-93 extend 0.13, T-94 needs fishing (T-67) for the fish answer, and T-97 and T-98 need the magical creatures the creator has not chosen.
 
 ## 5. Where the old backlog went
 

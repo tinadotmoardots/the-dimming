@@ -1,0 +1,31 @@
+# Creator notes
+
+This folder is the log of Kristina's decisions in her own words. It is the source of truth when another document, the code or an assistant's memory disagrees with it.
+
+There is one file for each patch. A file is named for the build the notes were given after, because the number of the next patch is not always chosen when the notes arrive. `notes-after-0.9.md` holds what she said once 0.9 was built, and it feeds the patch that follows 0.9.
+
+## Kristina's instruction (2026-12-30, her words)
+
+> Going forward, let's start logging my decisions in my own words, just organized. for each patch update, let's add these as notes in their own doc. Claude should, at most, move entire sentences, or if converting sentences into bullet points, preserve the entire sentence clause as originally written. The goal here is to have a log of human effort and decisions, and also to have a source of truth should we drift away or if claude needs to fact check something, or ensure understanding, etc. let me know if you need any more detail on things that aren't clear, and I think it'd be good to have the instructions as part of the document.
+
+## How an assistant follows it
+
+These rules are the assistant's reading of the instruction above. Every notes file repeats them under "How this log is kept".
+
+1. Copy her sentences exactly: spelling, capital letters, punctuation and typos included. Never paraphrase, shorten, correct or merge them.
+2. Organizing means moving whole sentences under headings. A sentence turned into a bullet keeps every word of the sentence.
+3. Headings, dates, source lines and the numbers in front of sections are the assistant's. Everything else under "Kristina's words" is hers.
+4. Anything the assistant adds (a reading, an answer to a question she asked, an open question, where a note was recorded) goes under "Assistant's notes", which is kept apart from her words and says so.
+5. Each entry names its date, time and where she wrote it, so the original can be found.
+6. Entries are added in the order they arrive. An older entry is never edited or deleted. A later note that changes an earlier one is logged as a new entry, and the assistant's notes point from the old one to the new one.
+7. Her answers to questions go in with the question, which is marked as the assistant's.
+8. Other documents (`docs/game-design.md`, `docs/task-breakdown.md`, `docs/development-plan.md`) may summarize a note, and each summary points back to the notes file and section it came from. When a summary and her words differ, her words win and the summary is fixed.
+9. Before building from a note, read the note itself here.
+
+## Files
+
+| File | Holds |
+|---|---|
+| [notes-after-0.9.md](notes-after-0.9.md) | 2026-12-30: order of work, this log, what dinner party questions give, core information, secrets and brownies, information after the core is complete, laws and town politics |
+
+Decisions made before 2026-12-30 02:08 UTC were not logged this way. They are in `docs/game-design.md` section 10 from D-01 onward, partly quoted and partly summarized.

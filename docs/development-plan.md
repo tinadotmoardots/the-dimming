@@ -61,7 +61,7 @@ Implemented from the creator's answers: townspeople for every house and shop, ea
 
 Each item below is partly built or noted and needs a decision before it can move.
 
-1. **Dinner parties, next steps.** Built in 0.8. Open: each person's likes and dislikes and how chit chat reveals them after a party is scheduled; cooking at home and potion ingredients as food (needed by the taste potion); whether guests can decline; whether an invitation can be cancelled; whether the tavern reservation must be made exactly the day before; real questions and answers at the table; what a gift is worth once gifts are not generic.
+1. **Dinner parties, next steps.** Built in 0.8. Open: each person's likes and dislikes and how chit chat reveals them after a party is scheduled; cooking at home and potion ingredients as food (needed by the taste potion); whether guests can decline; whether an invitation can be cancelled; whether the tavern reservation must be made exactly the day before; real questions and answers at the table; what a gift is worth once gifts are not generic. **Added by the creator 2026-12-30** (`docs/creator-notes/notes-after-0.9.md`, sections 3, 4 and 6): table questions give usable details about the world; some can only be obtained at a dinner party and are core information (quests, NPC backstories, special events); the number of questions is limited so that all of it takes several parties; after the core is complete, mundane information keeps parties from being repetitive (weather from the farmer's almanac, what is growing well and its prices, whether fish are biting, what animals are about). Planned as T-91 to T-96; open questions Q-13 to Q-16.
 2. **Creatures, next steps.** Encounters are built in 0.8 with no combat. Open: the mythological and magic creatures; what animals drop for cooking and for potions, and how the player gets it (hunting, combat or something else); what the mountains offer besides a trail. Also open: whether the wilderness holds anything besides the bush, whether the player can grow wardbush from spare cuttings, and whether Asher's bush later yields leaves.
 3. **Tobias and Maren.** The conversation is built in 0.8. Open: what happens afterwards.
 4. **Potion levels.** The hearing potion works at its low level. Open: what makes a potion a higher level, so the hearing potion can name the exact animal.
@@ -79,6 +79,15 @@ Each item below is partly built or noted and needs a decision before it can move
     - Evenings and days off: some people go to the hot springs on some days, some go to the tavern, some are night owls. There should be an edgy teen who likes to hang out at the cemetery, someone who likes to fish in the river, and someone who goes to the bigger settlement and returns with goods.
     - Open: which business closes on which day, who the early starters and night owls are, names for the teen, the angler and the trader, whether a closed shop can still be entered to talk, and how meal invitations are given (ties to item 1).
 12. **Shared meals with townspeople.** Deferred with schedules; depends on item 1.
+13. **Secrets, legends and brownies.** Creator note of 2026-12-30 (`docs/creator-notes/notes-after-0.9.md`, section 5): secret things to find, such as hidden goodies and legends to investigate, leading to a special encounter to summon a mythological creature. Her example is a series of steps, untracked in the quest log, that unlocks brownies who help with chores, no earlier than the end of year 1. Not built. Planned as T-97 and T-98. Open: the steps, the chores, the other secrets, and the mythological creatures themselves (item 2).
+14. **Laws and town politics (reach goal).** Creator idea of 2026-12-30 (`docs/creator-notes/notes-after-0.9.md`, section 7): the player works for laws that modify gameplay, the political direction emerges from the laws the player and neighbors pass, with a vote on the last day of every season in the town hall and the chance to run for office. She set it aside as a reach goal. Not planned and not sized.
+
+## After 0.9 (creator, 2026-12-30)
+
+Her words are in `docs/creator-notes/notes-after-0.9.md`, section 1.
+
+- Pictures and visual polish come last, so that the inventory of what is needed is accurate first. Read as: T-57, T-58 and Q-11 wait until the systems are in. This reading is not confirmed.
+- The next milestone is not chosen. She is testing 0.9 and will give her notes on it, and the milestone is decided with her after that. The order in "Next milestones" above stays as the accepted default until then.
 
 ## Previous milestone: 0.5 — World and community
 

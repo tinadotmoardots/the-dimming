@@ -239,3 +239,18 @@ flowchart LR
   T65 --> T69
   R08 --> T69
 ```
+
+## Added after the charts were drawn (2026-12-30)
+
+The pictures in `docs/charts/` do not show these yet. They come from `docs/creator-notes/notes-after-0.9.md` and are defined in `docs/task-breakdown.md`.
+
+| Task | Needs |
+|---|---|
+| T-91 list of table information | Q-14, T-64 |
+| T-92 table questions with a limit | T-91, Q-13 |
+| T-93 record of things learned | T-92, Q-15 |
+| T-94 mundane information | T-93, T-95, T-96, Q-16; the fish answer needs T-67 |
+| T-95 weather forecast from the almanac | nothing |
+| T-96 supply and demand prices | T-61 |
+| T-97 secrets and legends | T-91, T-93 |
+| T-98 brownie secret | T-97, Q-17, R-12, the creator's steps |
