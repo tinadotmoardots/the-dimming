@@ -101,3 +101,31 @@ Nothing in this part is Kristina's wording. It records how her words were read a
 ### Where this was recorded
 
 `docs/game-design.md` section 26 and D-128; `docs/items-and-economy.md` section 7; `docs/historical-reference.md` section 12, with the source for each herb's use.
+
+---
+
+# Entry 3: 2026-12-30, 03:28 UTC
+
+Kristina wrote this in the project thread "Build the item record 0.10", as her reply to the assistant's message after 0.10 was merged. Every sentence of the message is below, and each appears once.
+
+## Kristina's words
+
+### 1. The four open defaults and the order of the item passes
+
+Assistant's message, as it was put to her in the thread at 03:28 UTC: "PR 5 is merged, so 0.10 is on main with its release history kept. Four defaults still need your yes or changes: Dell pays half price, his coins arrive at the cottage on waking, he buys anything with a price, and storage with a carry limit gets its own patch. The next pass of items by my reading of your note is tools and tackle, then flowers, gems and animal parts."
+
+- yeah, I agree with all of that.
+
+## Assistant's notes
+
+Nothing in this part is Kristina's wording.
+
+### Readings the assistant made
+
+- "all of that" is read as covering each of the four defaults and the order of the item passes named in the message she replied to. Defaults 1, 2, 3 and 6 of Entry 1 are therefore her decisions from this entry on: Dell pays half the listed price; his coins arrive at the cottage on waking; he buys anything with a price; storage with a carry limit gets its own patch.
+- The rounding in what Dell pays (half of the day's lot of each item, rounded up) and reading the receipt at the order box were not in the message she agreed to, and stay stand-ins.
+- The tools and tackle pass was built next, as 0.10.1. Which tools, their prices and who sells them are the builder's choices from `docs/items-and-economy.md`.
+
+### Where this was recorded
+
+`docs/game-design.md` D-129 and section 27; `docs/task-breakdown.md` Q-18, Q-19, Q-20 and Q-23.
