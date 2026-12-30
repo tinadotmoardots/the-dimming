@@ -174,3 +174,58 @@ Nothing in this entry is built. Building waits for the second half of her notes 
 3. Section 3: what does going to bed early skip? The readings are (a) the rest of the day is skipped, missed meals included, and (b) bed is still refused until the three meals are eaten. Which things count as "tasks for the day": chores not done, meals not eaten, a planned meal with company, the garden not watered?
 4. Section 5: which recipe does each potion keep? Calming tea's first recipe is hers; the others are the builder's. Do the 24 pairs that fail today also become unnamed potions, which would end failed brews, or do only the 11 extra working pairs get new names?
 5. Section 5: do the unnamed potions do anything yet, and can they be sold or ordered?
+
+---
+
+# Entry 3: 2026-12-30, 02:37 UTC
+
+Kristina wrote this in the project chat, as a reply to five questions about Entry 2. It holds her answers and the second half of her notes from testing 0.9. Every sentence of the message is below, and each appears once.
+
+## Kristina's words
+
+### 1. Answers to the five questions
+
+The questions are the assistant's, as they were put to her in the project chat at 02:22 UTC. The answers are hers.
+
+1. Assistant's question: "Should a dirty cottage do anything besides look dirty, such as slow your work or lower guests' opinion?"
+   - yes, it should lower guests opinion and the player should wake with less energy the messier the home gets.
+2. Assistant's question: "Should clicking an order on the hearth open the same pop up, with Fulfill and Decline buttons?"
+   - yes
+3. Assistant's question: "Does going to bed early skip the rest of the day, missed meals included?"
+   - yes
+4. Assistant's question: "21 ingredient pairs make potions and 24 pairs fail. Should the 24 failing pairs also become unnamed potions, which would end failed brews?"
+   - If a player tries to use an item without first processing it in a potion, that should be a failure.
+5. Assistant's question: "Should the unnamed potions do anything yet, or be sellable?"
+   - use them the same as the named ones
+
+more notes from testing:
+
+### 2. Animals
+
+- The player should be able to pet the animals, by clicking on them, if we can see them in the image.
+- "The cat gently nuzzles your hand, purring happily."
+
+### 3. Travel by clicking text
+
+- anywhere there is text describing a connection to another scene should travel by clicking the text as well, if this wasn't already done in the last batch of updates.
+
+### 4. The stream and the forest
+
+- observe the stream should tell you something about the fish in the river.
+- We should add an update somewhere in this to make the forest options more dynamic, currently most of them don't actually do anything.
+
+### 5. Where places are
+
+- the dust mill shouldn't be part of town, it should be in a location between mountains and the town
+- we need an opening on the mountain for the mines, it should be a cave
+- the road through the wilderness should lead to the larger settlement.
+- I want the connection points to make sense according to the map, if that makes sense.
+
+### 6. What to do with these notes
+
+- If the note regards an existing feature, fix it now.
+- If a note describes something that is not yet in the game, place it appropriately in the planning documents.
+
+## Assistant's notes
+
+Nothing in this part is Kristina's wording. What was built from Entries 2 and 3, the readings made and the stand-ins chosen are recorded in `docs/game-design.md` section 25 (0.9.1), which points back to these entries.

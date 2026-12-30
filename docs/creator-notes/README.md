@@ -26,6 +26,6 @@ These rules are the assistant's reading of the instruction above. Every notes fi
 
 | File | Holds |
 |---|---|
-| [notes-after-0.9.md](notes-after-0.9.md) | 2026-12-30: order of work, this log, what dinner party questions give, core information, secrets and brownies, information after the core is complete, laws and town politics. 2026-12-30, first half of her testing notes: tidying, the order box, the bed, the drying rack and mortar, one recipe per potion, the garden scene |
+| [notes-after-0.9.md](notes-after-0.9.md) | 2026-12-30: order of work, this log, what dinner party questions give, core information, secrets and brownies, information after the core is complete, laws and town politics. 2026-12-30, first half of her testing notes: tidying, the order box, the bed, the drying rack and mortar, one recipe per potion, the garden scene. 2026-12-30, her answers to five questions and the second half: petting animals, clickable exit text, the stream and forest, where the mill, mine and wilderness road are, and what to fix now |
 
 Decisions made before 2026-12-30 02:08 UTC were not logged this way. They are in `docs/game-design.md` section 10 from D-01 onward, partly quoted and partly summarized.
