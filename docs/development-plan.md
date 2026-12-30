@@ -1,5 +1,42 @@
 # Development plan
 
+## Planning pass: 2026-12-30 (documents only)
+
+The game is unchanged at 0.8. The creator set a new direction (GDD D-101 to D-119): a historically accurate medieval Europe life sim, with food, cooking, fishing, mining, flowers, gems, gifts, livestock, combat, field dressing, trades, a courier, housing upgrades and static pictures with exits.
+
+Where things are:
+
+- What she decided, in her words: `docs/game-design.md` decision log D-101 to D-119 and section 23.
+- What has to exist before what: `docs/dependency-chart.md`.
+- The work, in bounded tasks with a suggested order: `docs/task-breakdown.md`.
+- Proposals awaiting her: `docs/world-and-scenes.md`, `docs/items-and-economy.md`, `docs/systems-plan.md`.
+- Research and sources: `docs/historical-reference.md`.
+- Picture prompts: `docs/image-prompts.md`.
+
+## Next milestones (suggested; awaiting the creator, question Q-12)
+
+| Milestone | What | Tasks |
+|---|---|---|
+| 0.9 | Scenes: pictures, things to click, exits, cottage rooms | T-53 to T-57 |
+| 0.10 | Item records, prices, shop stock, farm livestock, storage | T-59 to T-63 |
+| 0.11 | Fishing and flowers | T-67, T-68 |
+| 0.12 | Cooking | T-70 to T-72 |
+| 0.13 | Likes, dislikes, gifts, parties second version | T-74 to T-77 |
+| 0.14 | Town growth, forge, courier | T-64 to T-66 |
+| 0.15 | Stats and combat | T-73, T-78 to T-80 |
+| 0.16 | Field dressing, hunter, tanner, courier jobs, meat | T-81 to T-87 |
+| 0.17 | Housing upgrades, bathing, mining, remaining pictures | T-88 to T-90, T-69, T-58 |
+
+Nothing in 0.9 needs an answer from the creator except Q-03 (whether the map still travels), which has a default.
+
+## How the 2026-12-30 list changes the roadmap below
+
+- Item 1 (dinner parties): likes, dislikes, cooking and gifts are now specified by D-102, D-103 and D-107 and planned as T-70 to T-77. Still open: whether guests can decline, cancelling an invitation, the day-before rule, real table questions.
+- Item 2 (creatures): combat and drops are now specified by D-108 to D-111 and D-114 and planned as T-73 and T-78 to T-87. Still open: the magical creatures, and what animal parts do in potions.
+- Item 6 (buildings as places): D-116 gives every building an inside or outside picture; what each building offers is in `docs/world-and-scenes.md`.
+- Item 11 (schedules): the trader who goes to the bigger settlement is Dell, and D-113 makes him the courier (T-66, T-85). The rest of the schedule specification is unchanged and still not built.
+- Items 3, 4, 5, 7, 8, 9, 10 and 12 are unchanged.
+
 ## Current milestone: 0.8 — Dinner parties, creatures and the roster
 
 Implemented from the creator's 0.8 requests and the eight defaults she accepted: the new Mitzie line, the love potion as an order, the rolled roster of twenty, the mailbox and invitations, the big table and chairs, hosting at home and at the tavern, table talk, missed meals, the invitation from Asher and Fran, creature encounters in the mountains, wilderness and night woods, the repelling potion and the hearing potion. Save schema 10. Every number is a default accepted "for now".
@@ -65,9 +102,9 @@ The creator approved calming tea as the first potion, its recipe (dried silverle
 
 Implemented foundation and 24 independently planted spaces in six beds, shared Dust reserve, daily watering, growth, neglect, death, harvest/regrowth, season restrictions, seeds, panning and schema 3 migration. Test content and numerical balance are provisional. Free placement and greenhouses are approved for later implementation.
 
-## Next milestone: not yet chosen
+## Next milestone: 0.9 Scenes (suggested)
 
-The roadmap above lists what is waiting.
+See "Next milestones" at the top of this file and `docs/task-breakdown.md`.
 
 ## 0.3 scope as planned (kept for reference)
 

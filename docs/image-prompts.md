@@ -1,0 +1,224 @@
+# Picture prompts for ChatGPT
+
+**Status:** ready to try, 2026-12-30. The scene system that will show these pictures is not built (task T-53). Start with the three test pictures in section 3 (task T-57) so the style can be settled before the rest are made.
+
+Every prompt was written against `src/game.js` at 0.8. The "Matches" line under each one names the text or data it was checked against. If the build changes, the prompt has to be checked again.
+
+## 1. How to use
+
+1. Start a new ChatGPT chat. Paste the style block from section 2, then one scene block.
+2. Ask for one picture at a time. Save it under the file name given.
+3. For the next scene, stay in the same chat, paste the style block again and the next scene block. Staying in one chat keeps the look consistent.
+4. If a picture has people, writing, a bright blue sky or the sun in it, ask for it again without them.
+
+File names use the scene's id in the build, then `-out` or `-in`, then `-day` or `-night`. Example: `home-in-day.png`.
+
+## 2. Style block (paste before every scene)
+
+```text
+Paint a background picture for a cozy, text-first medieval life simulation game.
+
+World: the sky is always dim. In the daytime it looks like a night sky above a distant city on the horizon: a muted violet-grey glow, with a few faint stars barely visible. There is no sun and no blue sky. People live normally in this light, and lamps and lanterns burn even in the day. The mood is quiet, moody and a little drab, but warm and safe, never grim or scary.
+
+Setting: a small upland market village in medieval Europe around the year 1300. Timber-framed and wattle-and-daub buildings with thatched roofs, small windows with wooden shutters, packed-earth lanes. Hand tools, oil lamps, candles, open hearths. No electricity, no modern objects, no stoves, no clocks, no books except where the scene asks for one.
+
+Picture rules: hand-painted storybook illustration, soft edges, muted earthy colours with warm lamplight as the accent. Landscape format, 3:2, 1536 by 1024 pixels. Fixed eye-level view, like a stage set. No people, no animals unless the scene asks for them, no writing or lettering anywhere, no interface elements, no borders. Keep doors, gates and paths clear and easy to see, because the player will click them.
+```
+
+For a night version of an outdoor scene, add this line after the scene block:
+
+```text
+Night version: the same view exactly, but the sky is full of sharp, brilliant, countless stars, like a desert night sky far from any city. The ground is darker and the lamplight is stronger.
+```
+
+## 3. The three test pictures
+
+### Cottage, inside, day. File: `home-in-day.png`
+
+```text
+Scene: the inside of a small rustic herbalist's cottage, one main room. A faint grey light rests against a single small shuttered window on the back wall. Beside the window stands a wooden rocking chair. In the centre of the room is a stone hearth with a low fire and an iron kettle hanging over it on a pot hook. Near the hearth is a small plain wooden table with exactly two simple wooden chairs. Against the left wall is a wooden drying rack with bundles of herbs hanging from it, and a workbench with a stone mortar and pestle and one thick handwritten book lying closed. Against the right wall is a narrow wooden bed with a wool blanket and one wooden chest. A plank door on the right wall leads outside. The room is tidy and sparse, with a few familiar belongings. Earth floor with rushes, exposed roof timbers.
+```
+
+Matches: `LOCATIONS.home.day` ("A faint grey light rests against the window. The cottage is quiet, with a few familiar belongings"), the rocking chair near the window in `LOCATIONS.home.night`, `EQUIPMENT` (drying rack, mortar and pestle, kettle), `PARTY` (small table, two chairs at the start), the family recipe book. The big table, extra chairs and anything bought later are left out on purpose.
+
+### Garden, day. File: `garden-out-day.png`
+
+```text
+Scene: a kitchen garden behind a small thatched cottage, seen from the far end looking back toward the cottage's back door. Six rectangular wooden-edged garden beds of bare dark soil, laid out in two rows of three with paths between them. Each bed is clearly divided into four equal planting spaces by thin lines of twine. Nothing is growing in the beds. A small unlit lantern on a post stands beside the path that leads to the cottage door. On the left, a wooden gate in a wattle fence opens toward a neighbouring farm. On the right, a second gate opens onto a lane. The sky above is a muted violet.
+```
+
+Matches: `LOCATIONS.garden` ("The garden beds lie beneath a muted violet sky"; "A small lantern marks the path back to the cottage"), `GARDEN` (6 beds, 4 spaces each), `PLACES.gardenPlot` ("Six beds behind the cottage"). The beds are empty because the game draws the plants. There is no greenhouse because it is bought later. The gates are the exits the creator listed: cottage, neighbours, road to town.
+
+### Market square, day. File: `town-out-day.png`
+
+```text
+Scene: the market square of a small medieval village. In the centre stand two larger timber-framed buildings side by side: an inn with a blank painted wooden sign hanging over its door, and a tavern with a wide doorway. Around them are a few simple wooden market stalls with cloth awnings, some holding baskets of vegetables and bread. To one side stands a wooden post with a small roofed box on it for letters. A few oil lamps on brackets are lit even though it is day. Thatched houses and workshops with open doorways line the edges of the square, and packed-earth lanes lead out of it in several directions. The sky is a muted violet-grey.
+```
+
+Matches: `PLACES.market` ("Stalls around the inn and tavern, where food sellers and traders set up. The town mailbox stands here"), `LOCATIONS.town.day` ("A few lamps burn even in the day"), the inn's sign in Hale's and Maren's lines. The sign is blank because pictures must carry no writing.
+
+## 4. Other places in the build
+
+### Cottage, outside. File: `home-out-day.png`
+
+```text
+Scene: the front of a small thatched timber-framed cottage at the edge of a village. A plank front door in the centre. Beside the door, fixed to the wall, a small wooden box with a slot and a hinged lid, for written requests. A path leads from the door to a gate. To one side, a path runs around the cottage toward a garden behind it.
+```
+
+Matches: `PLACES.cottage` ("Your home, workbench and order box"); the order box is outside the cottage (design document D-47).
+
+### Cottage, inside, night. File: `home-in-night.png`
+
+```text
+Scene: the same cottage room as before, same furniture in the same places, at night. An oil lamp is lit on the table and the window reflects the warm lamplight. Through the window the stars are sharp and countless. The rocking chair sits near the window.
+```
+
+Matches: `LOCATIONS.home.night` ("The window reflects the warm lamplight. Beyond it the stars are sharp and countless. Your rocking chair sits near the window"). A window that reflects lamplight implies glass, which a real cottage of 1300 did not have. The prompt follows the build's text; whether to change the text is the creator's call.
+
+### Asher and Fran's farm. File: `farm-out-day.png`
+
+```text
+Scene: a small family farm next to a cottage garden. A thatched farmhouse with one small shuttered window on its back wall facing a back yard. A wooden rail fence, part of it newly mended. A few hens pecking in the yard and one cat sitting on the fence. A neat kitchen garden with rows of vegetables beside the house. A small barn behind. A gate leads back toward the neighbouring garden.
+```
+
+Matches: `PLACES.farm`; Asher's lines (mending a fence, the hens), Fran's lines (the kitchen garden), Mitzie's line (the farm cat); the back window is Mitzie's (D-72). The wardbush is left out because it only exists after the quest.
+
+### Woodland path. File: `woods-out-day.png`
+
+```text
+Scene: a footpath through a wood of tall trees. A clear stream runs beside the path, and the trees and undergrowth nearest the stream are noticeably taller and lusher than the rest. The path continues uphill into the distance toward rocky high ground. It feels peaceful and safe.
+```
+
+Matches: `LOCATIONS.woods.day` ("Tall trees rise above the path. Their leaves are unusually lush near the stream"); `ACTIVITIES.observe`. Use the night line for `woods-out-night.png`; the build says the woods are not safe after dark, so the night version can feel watchful.
+
+### Mountains. File: `mountains-out-day.png`
+
+```text
+Scene: a mountain trail that has just climbed out of the trees onto bare grey rock. A thin stream comes down from higher up. Far below, the stream runs past a small mill with a water wheel and on toward a village. Loose stones on the trail.
+```
+
+Matches: `LOCATIONS.mountains` and `ACTIVITIES.trail` ("look down on the stream and the mill").
+
+### Wilderness. File: `wilderness-out-day.png`
+
+```text
+Scene: the end of a rough cart road where it fades into wild country. Dense thickets and brambles close in on both sides. Nothing is tended: no fences, no fields, no buildings. Rough ground rising in the distance.
+```
+
+Matches: `LOCATIONS.wilderness.day` ("The road gives out and the country turns rough. Thickets close in and nothing here has been tended").
+
+### Dust mill. File: `mill-out-day.png`
+
+```text
+Scene: a small timber and stone water mill on a mountain stream, with a wooden water wheel turning. Wooden channels divert part of the stream into a wide, perfectly still pond beside the mill. A pale, very fine silvery sediment lies on the bottom of the still pond. A plank door into the mill.
+```
+
+Matches: `PLACES.mill` ("A family-run mill on the stream. Fine Dust settles in its still pond"); design document D-39 (diversions and filters); Garrick's line (the mill wheel).
+
+### Tavern, inside. File: `tavern-in.png`
+
+```text
+Scene: the inside of a village tavern. A long wooden bar with ale barrels behind it and a small wooden puzzle box sitting on the bar top. Several trestle tables with benches, one long table big enough for eight. A large hearth with a cooking pot. A doorway to a kitchen at the back. Lit by oil lamps and firelight.
+```
+
+Matches: `PLACES.tavern` ("Meals, drinks and town gossip"); Bram's line (the puzzle box on the bar); `PARTY.tavernSeats` (8); Edda is the tavern cook.
+
+### Inn, outside. File: `inn-out-day.png`
+
+```text
+Scene: the front of a two-storey timber-framed village inn. A freshly painted blank wooden sign hangs from an iron bracket over the door. Shuttered upper windows, a lamp lit by the door.
+```
+
+Matches: `PLACES.inn` ("Rooms for travelers passing through"); Hale's and Maren's lines (the sign).
+
+### Supplies shop, inside. File: `supplies-in.png`
+
+```text
+Scene: the inside of a small village shop. A wooden counter with clay jars on it. Shelves behind holding small cloth seed bags, sacks, and stoppered jars of a pale fine silvery powder. A few wrapped parcels of food.
+```
+
+Matches: `PLACES.supplies` ("Seeds, Dust and pantry meals"); Petra's line (a jar on the counter).
+
+### Carpenter's workshop, inside. File: `workshop-in.png`
+
+```text
+Scene: the inside of a village carpenter's workshop. A heavy workbench, hand saws, planes, chisels and mallets hung on the wall, stacked timber, wood shavings on the floor, a half-built chair and a large table top leaning against the wall.
+```
+
+Matches: `PLACES.workshop` ("Timber, tools and repairs"); Corin sells the big table and chairs (`PARTY.builder`).
+
+### Cemetery. File: `cemetery-out-day.png`
+
+```text
+Scene: a small, quiet burial ground at the edge of a village. Simple weathered wooden and stone grave markers with no writing, long grass, a low dry-stone wall, one old tree. Two crows perched on the wall.
+```
+
+Matches: `PLACES.cemetery` ("A quiet burial ground at the edge of town"); Sable's line (sitting on a wall with a crow).
+
+### Bridge and river. File: `bridge-out-day.png`
+
+```text
+Scene: a simple stone and timber bridge carrying a packed-earth road over a small river at the edge of a village. Upstream in the distance, a mill. A path leads down from the bridge to the river bank.
+```
+
+Matches: `PLACES.bridge` ("Carries the main road over the river"); `PLACES.river` ("Below the mill the stream widens and flows on through the town").
+
+### A village house. File: `house-out-day.png` (one picture shared by all eight houses at first)
+
+```text
+Scene: the front of a modest thatched timber-framed village house with a plank door, wooden shutters and a small fenced yard.
+```
+
+Matches: `PLACES.house1` to `houseD` ("A family home").
+
+### Eatery, parents' home, empty storefront
+
+The build gives each of these one plain line ("A small place to eat", "A smaller home for your parents' retirement", "A shop front that could be bought one day"). Use the village house prompt and add, in turn: "with an open serving hatch and two benches outside"; "smaller than its neighbours, with a bench by the door"; "with a wide shuttered shop window, closed and empty".
+
+## 5. Screens that are planned and not built
+
+These match the plan in `docs/systems-plan.md`. They have no code to check against yet, so they must be checked again when the feature is built.
+
+### River bank, for fishing. File: `riverbank-out-day.png`
+
+```text
+Scene: a view from a grassy river bank looking down and across a slow, clear small river, with the water filling the lower two thirds of the picture. Reeds at the edges, a few stones, gentle ripples. The water is empty: no fish, no boats.
+```
+
+The game draws the small, medium and large fish outlines on top, so the picture must have none.
+
+### Cutting board. File: `screen-cutting-board.png`
+
+```text
+Scene: a close top-down view of a thick wooden cutting board on a plain wooden table. A simple iron kitchen knife with a wooden handle lies at the right side of the board. The middle of the board is empty.
+```
+
+The game draws the ingredient on the board.
+
+### Hearth and pot. File: `screen-hearth-pot.png`
+
+```text
+Scene: a close view of a stone hearth with a low fire. A round clay cooking pot hangs over the fire from an iron pot hook. The pot is empty and seen slightly from above.
+```
+
+### Creatures (one picture each). File: `creature-<id>.png`
+
+Use this block, replacing the last sentence:
+
+```text
+Scene: a single wild animal met at close range in rough upland country in dim violet-grey light, shown whole, facing the viewer at a slight angle, with a plain blurred background of trees or rock. Natural, realistic proportions. The animal is: [see list].
+```
+
+| Id in `ANIMALS` | Sentence | Hostile in the build |
+|---|---|---|
+| `bear` | a large European brown bear, standing on four legs, alert | Yes |
+| `wolf` | a grey wolf, head low, watching | Yes |
+| `boar` | a wild boar with tusks, bristling | Yes |
+| `lion` | a mountain lion, crouched | Yes |
+| `deer` | a red deer, head up, calm | No |
+| `goat` | a mountain goat on a rock, calm | No |
+| `rabbit` | a wild rabbit, sitting up | No |
+| `fox` | a red fox, pausing mid-step | No |
+| `grouse` | a grouse on the ground among heather | No |
+
+Hold the `lion` and `goat` pictures until question Q-04 is answered. If the creator accepts the change, they become "a Eurasian lynx with tufted ears, crouched" and "a chamois on a rock, calm".

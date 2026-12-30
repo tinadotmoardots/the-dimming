@@ -1,0 +1,157 @@
+# Task breakdown
+
+**Status:** plan, 2026-12-30, made from the creator's message of that day (D-101 to D-119). Nothing here is built. The dependency picture is `docs/dependency-chart.md`.
+
+Each task is sized to be one bounded piece of work, as `AGENTS.md` requires. Sizes: S is under an hour of assistant work, M is one sitting, L should be split again before it starts. "Needs" lists what must be finished or answered first.
+
+Task numbers continue the backlog in `docs/game-design.md` section 8, which ends at T-52.
+
+## 1. Questions for the creator
+
+A task that needs an answer is blocked until it has one. Each question has a default. Saying "defaults are fine" unblocks everything.
+
+| # | Question | Default if she says nothing | Blocks |
+|---|---|---|---|
+| Q-01 | Is the town a market village of about 200 people, with about 35 named, and with a blacksmith, tanner, woodcutter, hunter, baker and miners added? The butcher, furrier and leather goods makers are in the east town, reached through Dell | Yes | T-64 and everything after it |
+| Q-02 | Does the town have a chapel or shrine, a headman, or a lord who owns the hunting? | None of them yet | Nothing in the first nine milestones |
+| Q-03 | With scenes and exits in, does clicking the map still travel? | Yes, to places already visited | T-54 |
+| Q-04 | Is upland Europe around 1300 to 1350, with English prices, the right anchor? Should "mountain lion" become lynx and "mountain goat" become chamois to fit it? | Yes to both | T-81 |
+| Q-05 | Does the player get a Health number, or does damage come off Energy? | Energy | T-73, T-79 |
+| Q-06 | Combat with two moves (attack, dodge) or three (strike, dodge, guard)? | Three | T-79 |
+| Q-07 | Is 1 coin = 1 farthing the price yardstick? It keeps every price in the build | Yes | T-61 |
+| Q-08 | Can calm animals (deer, rabbit, grouse) be hunted, and how (snares, bow)? | Later; only hostile animals fight for now | Nothing yet |
+| Q-09 | Does Garrick and Lise's Dust mill also grind grain into flour? | Yes, on a second pair of stones | T-71 (bread only) |
+| Q-10 | Should food spoil, and should the basket have a carry limit? | Limit yes, spoiling later | T-60 |
+| Q-11 | After the three test pictures, is the style right? | | T-58 |
+| Q-12 | Is the milestone order in section 4 right? | Yes | |
+
+## 2. Research tasks
+
+Each produces an update to `docs/historical-reference.md` with sources, and moves facts from Unchecked to Checked.
+
+| ID | Task | Size | Feeds |
+|---|---|---|---|
+| R-01 | Daily life by settlement size: hamlet, village, market village, market town. Who lived there, the working day, the working year, who ran things | M | T-64, Q-01, Q-02 |
+| R-02 | Prices not found on the first pass: raw and tanned hides, tallow, beef and pork by the pound, furs by the pelt, salt, flour, honey, wool, knives, fishhooks | M | T-61, T-81 |
+| R-03 | Food and cooking: daily dishes, feast dishes, what was eaten in each season, how food was kept. End with 20 real dishes written as game recipes | M | T-71 |
+| R-04 | Animals: carcass weights and yields for the nine animals in the build and for farm stock; which parts were used and by whom; who was allowed to hunt | M | T-81 |
+| R-05 | Hygiene and health for ordinary people: washing, bathing, soap, teeth, clean linen, privies, common remedies | S | T-89, T-90 |
+| R-06 | Craft chains with inputs, outputs and times: tanning and tawing, smithing, charcoal burning, sawing, candle and soap making | M | T-65, T-84 |
+| R-07 | Fishing: tackle, bait for each fish, seasons. Read the 1496 Treatyse | S | T-67 |
+| R-08 | Mining and gems: methods, tools, stones of upland Europe, lapidary virtues | S | T-69 |
+| R-09 | Gardens and flowers: which plants, their seasons, what they meant as gifts | S | T-68 |
+| R-10 | What each building looked like inside and out: cruck cottage, tavern, forge, tannery, mill, bakehouse. Used to make picture prompts accurate | M | T-58 |
+| R-11 | Carriers and trade: carting costs, travel times, market days, fairs | S | T-66 |
+
+## 3. Build tasks
+
+### A. Scenes
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-53 | Scene data and renderer: picture, hotspots, exits, labelled boxes when there is no picture | M | | Every current location renders as a scene and every current action is reachable from it; tests unchanged |
+| T-54 | Exits and the lane: the location graph from `docs/world-and-scenes.md`, map behaviour per Q-03 | M | T-53, Q-03 | Each exit leads to the scene the graph says; creature rolls still happen in dangerous places |
+| T-55 | Cottage rooms: main room, workroom, sleeping corner, with furniture and equipment drawn from the save | M | T-53 | The table, chairs, rack, mortar, kettle and rocking chair show in the room they are in, and only there |
+| T-56 | Picture loading: optional image per scene, day and night, with the box fallback | S | T-53 | Dropping a file in the pictures folder shows it; removing it falls back |
+| T-57 | Three test pictures with the creator: cottage inside, garden, market square | S | T-56 | She has generated them, hotspots line up, style is accepted (Q-11) |
+| T-58 | Prompts and hotspot alignment for the remaining scenes | M | T-57, R-10 | Every built scene has an accepted picture or a recorded reason it has none |
+
+### B. Items and prices
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-59 | Item records: category, value, tags, source, needs. Existing 28 items migrated with ids kept | M | | A test checks every item has a category and value; old saves load |
+| T-60 | Storage: containers with capacity, basket limit per Q-10 | M | T-59, T-55, Q-10 | Items live in the basket or a container; nothing is lost on migration |
+| T-61 | Price pass with the farthing yardstick | S | T-59, R-02, Q-07 | Every price has a source or is marked estimate in `docs/items-and-economy.md` |
+| T-62 | Shop stock: salt, flour, peas, pots, hooks, flower seeds at Petra's; stall goods at the market | M | T-59, T-61 | New goods can be bought at the right place only |
+| T-63 | Farm goods: livestock on Asher and Fran's farm, with eggs, milk, honey and seasonal meat for sale | M | T-59, T-61 | Farm stock follows the season; buying works; the family's lines mention the animals |
+
+### C. Town
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-64 | Roll and add the new townspeople and their buildings; creator approves the roll first | M | Q-01, R-01 | The every-house-has-someone test passes with the new places |
+| T-65 | The forge: metal tools for sale | S | T-64, T-59, R-06 | Knife, hooks, pick, pan and spit come from the smith |
+| T-66 | Dell as courier: trip days, trade goods from the east | M | T-59, T-61, R-11 | He is away on trip days and his stock changes on return |
+
+### D. Gathering
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-67 | River bank and fishing, first version | M | T-53, T-62, R-07 | Outlines appear by seed; right bait catches; wrong bait does not; bait is spent |
+| T-68 | Flowers: seeds, plants, picked flowers as gifts | M | T-59, T-62, R-09 | At least six flowers grow under the garden rules |
+| T-69 | Mining area and gems | M | T-54, T-65, T-73, R-08 | Digging with a pick yields stone, ore or a gem by seeded roll |
+
+### E. Cooking
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-70 | Kitchen hotspots and tool screens: cutting board and knife, pot on the hearth | M | T-55, T-59 | Clicking the board zooms to it; clicking the knife cuts; invalid steps change nothing |
+| T-71 | Recipe data, the first nine recipes, dishes as meals; mushrooms and herbs as food (D-95) | M | T-70, T-63, R-03 | Each recipe can be cooked start to finish; a dish can be eaten in a meal slot; energy rule unchanged |
+| T-72 | Ingredient-making tools: churn, cheese press, salting barrel | S | T-71 | Butter, cheese and salted food can be made |
+
+### F. Likes, gifts and parties
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-74 | Roll likes and dislikes for every person; creator approves | S | T-71, T-68 | Approved table recorded in the design document |
+| T-75 | Chit chat reveals one like or dislike a day after a party is scheduled (D-93) | S | T-74 | Nothing is revealed before scheduling |
+| T-76 | Party, second version: a dish for each guest, scoring, gifts by category | M | T-74 | The right meal now matters; old party tests updated |
+| T-77 | Taste potion gives its +5 when the food is home-cooked (D-70) | S | T-76 | The bonus applies once per party |
+
+### G. Stats, combat and harvest
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-73 | Stats and skills: record, growth by practice, shown on screen | M | Q-05 | A stat rises from its action and is saved |
+| T-78 | Encounter screen with the creature's picture | S | T-53 | Meeting an animal opens the screen in place of the journal line |
+| T-79 | Combat, first version | M | T-73, T-78, Q-06 | A full fight can be won; the player cannot die; odds favour the player in a seeded test |
+| T-80 | Rescue when the player runs out in a fight (old task T-47) | S | T-79 | The player wakes at home, with no loss the creator has not approved |
+| T-81 | Carcass and parts data for every animal, with the lynx and chamois change per Q-04 | M | T-59, T-61, R-04, Q-04 | Each animal's parts sum to its full value in a test |
+| T-82 | Field dressing screen with the three skill levels | M | T-79, T-81 | Yields match the skill level; the rug-grade choice works |
+| T-83 | The hunter: buys carcasses, teaches field dressing | S | T-64, T-81 | Selling whole pays the whole-carcass price |
+| T-84 | The tanner: buys hides, cures them over days | M | T-64, T-81, R-06 | A hide left with him comes back as leather after the set days |
+| T-85 | Courier jobs: carcass carted in, goods sent east and returned (rug, cloak, butcher sale) | M | T-66, T-82 | A bearskin sent east returns as a rug on a later trip |
+| T-86 | Meat in the kitchen: game and farm meat as ingredients, salting and smoking | S | T-71, T-82 | Bear meat must be cooked before it counts as a dish |
+| T-87 | Creature parts as potion ingredients (old task T-16) | S | T-82, creator's choice of uses | At least one potion uses an animal part |
+
+### H. Home and health
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-88 | Housing upgrades from Corin and the smith: chest, shelves, cold cellar, oven, smoking rack, tub | M | T-60, T-61 | Each upgrade shows in its room and does its job |
+| T-89 | Hot springs reachable, bathing there and at home | S | T-54, R-05 | Both places offer a bath; no new meter |
+| T-90 | Soap, tooth powder and bath herbs as herbalist goods | S | R-05, T-81, creator's say | One can be made and sold |
+
+### I. Later, not sized
+
+Fishing minigame; cut styles in cooking; potion levels (roadmap item 4); schedules (roadmap item 11); hunting calm animals (Q-08); magical creatures (D-96); owning animals at the cottage; clothes and a weaver; chapel and headman (Q-02); grain milling detail (Q-09).
+
+## 4. Suggested order
+
+| Milestone | Tasks | Why here |
+|---|---|---|
+| 0.9 Scenes | T-53 to T-57 | Fishing, cooking, combat and the cottage all open as a picture with things to click. Building that once comes first |
+| 0.10 Items and prices | T-59 to T-63, R-02 | Every later system adds items. Likes need food, and food needs items |
+| 0.11 Fishing and flowers | T-67, T-68, R-07, R-09 | The two smallest new sources of food and gifts |
+| 0.12 Cooking | T-70 to T-72, R-03 | Turns ingredients into dishes |
+| 0.13 Likes and parties | T-74 to T-77 | The reason for the items. Closes roadmap item 1 |
+| 0.14 Town growth | T-64 to T-66, R-01, R-06, R-11 | Brings the smith, tanner, hunter and courier before they are needed |
+| 0.15 Stats and combat | T-73, T-78 to T-80 | Closes roadmap item 2's combat question |
+| 0.16 Harvest and trades | T-81 to T-87, R-04 | Field dressing, selling, tanning, the courier's jobs |
+| 0.17 Home, health, mining | T-88 to T-90, T-69, T-58, R-05, R-08, R-10 | Upgrades, bathing, gems, and the rest of the pictures |
+
+Research tasks can run ahead of their milestone at any time, since they change only documents.
+
+## 5. Where the old backlog went
+
+| Old task | Now |
+|---|---|
+| T-16 creature materials | T-82, T-87 |
+| T-17 mining and gems | T-69 |
+| T-21 trader alternatives | T-66, T-85 |
+| T-35 practice-based skills | T-73 |
+| T-36 food and a shared meal | T-71, T-76 |
+| T-40 planned meals | Built in 0.8; continued by T-76 |
+| T-47 combat exhaustion and rescue | T-80 |
+| T-52 technology limits | R-01, `docs/historical-reference.md` |

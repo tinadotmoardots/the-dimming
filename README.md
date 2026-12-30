@@ -41,6 +41,7 @@ The adult start, locations and flavor text, 100 energy, action costs, three star
 
 - `docs/game-design.md`: full living GDD, including all creator decisions and open questions.
 - `docs/development-plan.md`: current implementation scope and next tasks.
+- Planning documents added 2026-12-30 (the game itself is unchanged at 0.8): `docs/task-breakdown.md` (questions, research and build tasks), `docs/dependency-chart.md` with pictures in `docs/charts/`, `docs/world-and-scenes.md`, `docs/items-and-economy.md`, `docs/systems-plan.md`, `docs/historical-reference.md`, `docs/image-prompts.md`.
 - `AGENTS.md` / `CLAUDE.md`: common rules for the coding assistants.
 
 See `docs/test-report.md` for verification performed in the build environment.
