@@ -2,6 +2,8 @@
 
 **Status:** proposal, 2026-12-30. Built in 0.9 from section 5: the scene system, the creator's exits, the road to town and the cottage rooms (GDD section 24 lists what was built and how it differs from the graph below). Nothing else here is built. The creator's requirements are D-112, D-113, D-115, D-116 and D-117 in `docs/game-design.md`. Everything else is a proposal made at her request ("decide if we need more houses and people", "just make it make sense") and stays a proposal until she accepts it. History behind each choice is in `docs/historical-reference.md`.
 
+> **0.9.1 (creator's testing notes, 2026-12-30):** the build now differs from parts of this proposal. The Dust mill is reached from the road to town and from the mountains, the south road leaves the market square for the wilderness and goes on to the larger settlement, the mountains show the mine's cave, and the eatery is the bakehouse (id `eatery`). GDD section 25 has the record.
+
 ## 1. How big the town should be
 
 **Recommendation: more people and a few more buildings. Model the town as a market village of about 200 people.**

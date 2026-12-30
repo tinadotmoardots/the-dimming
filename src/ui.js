@@ -10,7 +10,7 @@
   let state=G.initialState(newSeed()), storageWarning='';
   function showSave(message, error=false){$('save-status').textContent=message;$('save-status').classList.toggle('error',error);}
   function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));storageWarning='';showSave('Saved');}catch(e){storageWarning='Local saving unavailable — export your save';showSave(storageWarning,true);}}
-  function feedback(message,error=false){$('feedback').textContent=message;$('feedback').classList.toggle('error',error);}
+  function feedback(message,error=false){for(const id of ['feedback','modal-feedback']){const n=$(id);if(!n)continue;n.textContent=message;n.classList.toggle('error',error);}}
   function dispatch(action){const result=G.apply(state,action);if(!result.ok){feedback(result.message,true);return;}state=result.state;persist();render();feedback(result.message);}
   function element(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function button(text,cls,action,detail){const b=element('button',cls);b.type='button';b.append(element('span','',text));if(detail)b.append(element('span','cost',detail));b.addEventListener('click',()=>dispatch(action));return b;}
@@ -27,9 +27,53 @@
     else if(kind==='activity')dispatch({type:'activity',id:arg});
     else if(kind==='talk')dispatch({type:'talk',person:arg});
     else if(kind==='do')dispatch({type:arg});
+    else if(kind==='pet')dispatch({type:'pet',animal:arg});
+    else if(kind==='say')feedback(arg);
+    else if(kind==='bed')goToBed();
+    else if(kind==='orders'||kind==='rack'||kind==='mortar'||kind==='mailbox'){modal={kind};renderModal();}
+    else if(kind==='order'){modal={kind,id:Number(arg)};renderModal();}
     else if(kind==='plot')plotClick(Number(arg));
     else if(kind==='book'){bookOpen=true;mapOpen=false;render();}
     else if(kind==='panel'){const p=$(arg);if(p&&!p.hidden){p.scrollIntoView({block:'nearest',behavior:'smooth'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');}}
+  }
+  // Pop ups (creator, after 0.9): the order box, a request pinned on the hearth, the drying rack, the mortar, and the bed's question.
+  let modal=null;
+  function closeModal(){modal=null;renderModal();}
+  function goToBed(){const why=G.available(state,{type:'sleep'});if(why){feedback(why,true);return;}if(G.tasksLeft(state).length){modal={kind:'bed'};renderModal();}else dispatch({type:'sleep'});}
+  // Each item is a small shape. The shape says what kind of thing it is and the colour tells the items of a kind apart; the name shows on hover.
+  const ITEM_IDS=Object.keys(G.ITEMS);
+  function itemKind(id){return /Seed$/.test(id)?'seed':hasPotion(id)?'potion':id==='dust'?'dust':id==='bushCutting'?'cutting':/^ground/.test(id)?'ground':/ushroom/.test(id)?'mushroom':/[Rr]oot/.test(id)?'root':'leaf';}
+  const hasPotion=id=>Object.prototype.hasOwnProperty.call(G.POTIONS,id)||id==='lovePotion';
+  const SHAPES={seed:'M16 8 a8 8 0 1 0 0.01 0 z',leaf:'M16 29 C3 21 5 6 16 3 C27 6 29 21 16 29 Z',root:'M9 5 h14 l-7 24 z',mushroom:'M3 17 a13 11 0 0 1 26 0 z M13 17 h6 v11 h-6 z',potion:'M13 3 h6 v8 l7 12 a3 3 0 0 1 -3 5 h-14 a3 3 0 0 1 -3 -5 l7 -12 z',dust:'M16 4 l10 6 v12 l-10 6 l-10 -6 v-12 z',cutting:'M15 29 v-12 l-8 -10 M16 17 l9 -11 M15 22 l8 -4',ground:'M3 27 Q16 2 29 27 Z'};
+  function itemIcon(id){const kind=itemKind(id),hue=(ITEM_IDS.indexOf(id)*47)%360,colour=`hsl(${hue} 55% 64%)`,root=svg('svg',{viewBox:'0 0 32 32',class:'item-icon','aria-hidden':'true'});svg('path',{d:SHAPES[kind],fill:kind==='cutting'?'none':colour,stroke:kind==='cutting'?colour:'#1d2027','stroke-width':kind==='cutting'?3:1.5,'stroke-linecap':'round','stroke-dasharray':/^dried/.test(id)?'3 2':'none'},root);return root;}
+  function itemTile(id,usable,action){const name=G.ITEMS[id].name,b=element('button','item-tile'+(usable?' usable':''));b.type='button';b.title=name;b.setAttribute('aria-label',`${name}, ${state.inventory[id]} held${usable?', can be used here':''}`);b.append(itemIcon(id),element('span','item-count',String(state.inventory[id])));if(usable)b.addEventListener('click',()=>dispatch(action));else b.setAttribute('aria-disabled','true');return b;}
+  function orderCard(o){
+    const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',G.isLove(o)?'Whatever it costs':coins(o.reward)));
+    box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`));const note=G.orderNote(o);if(note)box.append(element('span','muted',note));box.append(element('span','muted',`${state.inventory[o.item]} held`));const gain=G.CUSTOMERS[o.customer].people?` · +${G.orderFriendship(o)} friendship`:'';
+    if(o.status==='open')box.append(checkedButton('Accept',{type:'acceptOrder',id:o.id},'Pin it on the hearth'));
+    else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}${gain}`));}
+    box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));return box;
+  }
+  function renderModal(){
+    const wrap=$('modal'),box=$('modal-box');
+    if(modal&&(state.party||state.location!==(modal.kind==='mailbox'?'town':'home')))modal=null;
+    if(modal&&modal.kind==='order'&&!G.pendingOrders(state).some(o=>o.id===modal.id&&o.status==='accepted'))modal=null;
+    wrap.hidden=!modal;box.replaceChildren();if(!modal)return;
+    const title={mailbox:'Mailbox',orders:'Order box',order:'Request on the hearth',rack:'Drying rack',mortar:'Mortar and pestle',bed:'Go to bed now?'}[modal.kind],heading=element('div','section-heading'),h=element('h2','',title),close=element('button','secondary',modal.kind==='bed'?'Stay up':'Close');h.id='modal-title';close.type='button';close.addEventListener('click',closeModal);heading.append(h,close);box.append(heading);
+    if(modal.kind==='mailbox')box.append(mailboxBox());
+    else if(modal.kind==='orders'){const open=G.pendingOrders(state).filter(o=>o.status==='open'),pinned=G.pendingOrders(state).length-open.length;box.append(element('p','muted',`${G.boxCount(state)} / ${G.ORDERS.capacity} requests · ${pinned} on the hearth`));if(!open.length)box.append(element('p','muted','The box is empty.'));const grid=element('div','workbench');for(const o of open)grid.append(orderCard(o));box.append(grid);}
+    else if(modal.kind==='order')box.append(orderCard(G.pendingOrders(state).find(o=>o.id===modal.id)));
+    else if(modal.kind==='bed'){box.append(element('p','','The rest of the day will be skipped. Still to do today:'));const list=element('ul','task-list');for(const t of G.tasksLeft(state))list.append(element('li','',t));box.append(list);const go=element('button','primary');go.type='button';go.append(element('span','','Go to bed'),element('span','cost','Next day'));go.addEventListener('click',()=>{modal=null;dispatch({type:'sleep'});});box.append(go);}
+    else{
+      const pid=modal.kind==='rack'?'dry':'grind',p=G.PROCESSES[pid],held=ITEM_IDS.filter(id=>state.inventory[id]>0);
+      box.append(element('p','muted',p.overnight?`${Object.values(state.rack).reduce((a,b)=>a+b,0)} / ${p.capacity} drying · ready after a night · −${p.cost} energy each`:`−${p.cost} energy each`));
+      if(!held.length)box.append(element('p','muted','You are not carrying anything.'));
+      const grid=element('div','item-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Inventory');
+      for(const id of held)grid.append(itemTile(id,Object.prototype.hasOwnProperty.call(p.outputs,id),{type:'process',process:pid,item:id}));box.append(grid);
+      box.append(element('p','muted',`Highlighted items can be ${p.overnight?'hung to dry':'ground'}. Click one to ${p.overnight?'hang':'grind'} it.`));
+    }
+    const note=element('p','feedback');note.id='modal-feedback';note.setAttribute('role','status');box.append(note);
+    if(!box.contains(document.activeElement))close.focus();
   }
   function renderScene(){
     if(state.party&&state.location==='home')room='main';
@@ -95,21 +139,8 @@
     grid.append(box);panel.append(grid);
   }
   const coins=n=>`${n} coin${n===1?'':'s'}`;
-  function renderOrders(){
-    const panel=$('orders-panel');panel.hidden=state.location!=='home'||room!=='main';panel.replaceChildren();if(panel.hidden)return;
-    const pending=G.pendingOrders(state),heading=element('div','section-heading');heading.append(element('h2','','Order box'),element('span','muted',`${G.boxCount(state)} / ${G.ORDERS.capacity} requests`));panel.append(heading);
-    if(!pending.length)panel.append(element('p','muted','The box is empty.'));
-    const grid=element('div','workbench');
-    for(const o of pending){
-      const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.CUSTOMERS[o.customer].name),element('span','',G.isLove(o)?'Whatever it costs':coins(o.reward)));
-      box.append(line,element('span','',`${o.quantity} × ${lower(o.item)}`));const note=G.orderNote(o);if(note)box.append(element('span','muted',note));box.append(element('span','muted',`${state.inventory[o.item]} held`));const gain=G.CUSTOMERS[o.customer].people?` · +${G.orderFriendship(o)} friendship`:'';
-      if(o.status==='open')box.append(checkedButton('Accept',{type:'acceptOrder',id:o.id}));
-      else{const action={type:'fulfillOrder',id:o.id},why=G.available(state,action);box.append(checkedButton('Fulfill',action,why||`+${coins(o.reward)}${gain}`));}
-      box.append(checkedButton('Decline',{type:'declineOrder',id:o.id}));
-      grid.append(box);
-    }
-    if(pending.length)panel.append(grid);
-  }
+  // 0.9.1 (creator): the order box is a pop up and accepted requests are pinned on the hearth, so the text section is gone.
+  function renderOrders(){$('orders-panel').hidden=true;$('orders-panel').replaceChildren();}
   // Town map. Geometry lives here; names and details come from G.PLACES.
   const NS='http://www.w3.org/2000/svg';
   function svg(tag,attrs,parent,text){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;if(parent)parent.append(n);return n;}
@@ -143,7 +174,7 @@
     // Town centre
     g=place('market');svg('rect',{x:350,y:240,width:160,height:120,rx:5,class:'square'},g);for(const [x,y] of [[358,248],[378,248],[472,248],[492,248],[358,342],[378,342],[472,342],[492,342],[358,292],[492,292]])svg('rect',{x,y,width:11,height:9,class:'stall'},g);label(g,430,352,'Market square');
     building('inn',372,268,50,40,'Inn','building',397,292);building('tavern',438,268,50,40,'Tavern','building',463,292);
-    building('supplies',286,252,50,32,'Supplies',undefined,311,246);building('storefront',288,316,48,30,'Empty storefront',undefined,312,360);building('eatery',528,322,46,30,'Eatery');
+    building('supplies',286,252,50,32,'Supplies',undefined,311,246);building('storefront',288,316,48,30,'Empty storefront',undefined,312,360);building('eatery',528,322,46,30,'Bakehouse');
     building('parents',296,384,38,30,'Parents’ home','building home');building('workshop',792,206,48,30,'Workshop');
     building('houseA',118,262,34,28,'House','building home');building('houseB',462,400,36,30,'House','building home');building('houseC',500,188,34,28,'House','building home');building('houseD',700,338,36,30,'House','building home');
     [[712,78],[772,78],[712,132],[772,132]].forEach(([x,y],i)=>building('house'+(i+1),x,y,42,34,null,'building home'));label(root,763,186,'Four houses');
@@ -158,15 +189,8 @@
     const route=G.placeRoute(selectedPlace);detail.append(element('span','muted',!route?'Cannot be reached yet.':route===state.location?'You are here.':G.available(state,{type:'travel',to:route})||`Click to go to ${G.locationInfo(route).name}.`));panel.append(detail);
   }
   let talkOpen=false;
-  function renderTalk(activities){
-    const ids=G.peopleAt(G.placeOf(state.location)),left=ids.filter(id=>!state.talked.includes(id));
-    if(!ids.length){talkOpen=false;return;}
-    const open=element('button','activity');open.type='button';open.append(element('span','','Talk with a neighbor'),element('span','cost',left.length?'No energy cost':'Talked today'));open.disabled=!left.length;open.setAttribute('aria-expanded',String(talkOpen));open.addEventListener('click',()=>{talkOpen=!talkOpen;render();});activities.append(open);
-    if(!talkOpen||!left.length)return;
-    const box=element('div','plot-detail talk-prompt');box.setAttribute('role','group');box.setAttribute('aria-label','Choose a neighbor');box.append(element('strong','','Who do you want to talk with?'));
-    for(const id of ids){const action={type:'talk',person:id},why=G.available(state,action),b=element('button','activity');b.type='button';b.append(element('span','',`${G.PEOPLE[id].name} · ${G.PEOPLE[id].role}`),element('span','cost',`Friendship ${state.relationships[id]} · ${why?'talked today':`+${G.FRIENDSHIP.talk}`}`));b.disabled=!!why;if(why)b.title=why;b.addEventListener('click',()=>{talkOpen=false;dispatch(action);});box.append(b);}
-    const cancel=element('button','secondary','Never mind');cancel.type='button';cancel.addEventListener('click',()=>{talkOpen=false;render();});box.append(cancel);activities.append(box);
-  }
+  // 0.9.1 (creator): every person has a figure in the scene, so the Talk with a neighbor text is gone. Clicking the figure talks.
+  function renderTalk(){}
   function renderShop(){
     const panel=$('shop-panel');panel.hidden=state.location!=='supplies';panel.replaceChildren();if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Supplies'),element('span','muted',coins(state.money)));panel.append(heading);
@@ -177,7 +201,7 @@
   // Meals with company (0.8): the mailbox in the market square, planned meals, tavern reservations and the table itself.
   let inviteGuests=[],inviteDay=1,inviteMeal=2,invitePlace='home',gift='';
   const dayLabel=day=>{const c=G.calendar(day);return day===state.absoluteDay?'Today':day===state.absoluteDay+1?`Tomorrow, ${c.weekday}`:`${c.weekday}, ${c.season} ${c.day}`;};
-  function chooser(label,options,value,set){const select=element('select','seed-select');select.setAttribute('aria-label',label);for(const [v,text] of options){const opt=element('option','',text);opt.value=String(v);select.append(opt);}select.value=String(value);select.addEventListener('change',()=>{set(select.value);renderParty();});return select;}
+  function chooser(label,options,value,set){const select=element('select','seed-select');select.setAttribute('aria-label',label);for(const [v,text] of options){const opt=element('option','',text);opt.value=String(v);select.append(opt);}select.value=String(value);select.addEventListener('change',()=>{set(select.value);renderParty();renderModal();});return select;}
   function renderParty(){
     const panel=$('party-panel');panel.replaceChildren();
     if(state.party){
@@ -189,7 +213,7 @@
         grid.append(box);}
       const end=checkedButton('End the meal',{type:'endParty'},'Energy restored');end.style.marginTop='12px';panel.append(grid,end);return;
     }
-    const here=state.location,plans=state.parties;panel.hidden=!(here==='home'&&room==='main'||here==='town'||here==='tavern'||plans.some(p=>p.place===here));if(panel.hidden)return;
+    const here=state.location,plans=state.parties;panel.hidden=!(here==='home'&&room==='main'||here==='tavern'||plans.some(p=>p.place===here));if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Meals with company'),element('span','muted',`Your table seats ${G.homeSeats(state)}, counting you`));panel.append(heading);
     if(!plans.length)panel.append(element('p','muted','Nothing planned.'));
     const grid=element('div','workbench');
@@ -208,19 +232,21 @@
       grid.append(box);
     }
     if(plans.length)panel.append(grid);
-    if(here!=='town')return;
-    const box=element('div','plot-detail notes'),line=element('div','garden-line');line.append(element('strong','','Mailbox'),element('span','',`Friendship ${G.PARTY.friendship} to invite`));box.append(line);
+  }
+  // 0.9.1 (creator): the mailbox opens as a pop up from the scene, and its text section is gone.
+  function mailboxBox(){
+    const box=element('div','plot-detail');box.append(element('span','muted',`Friendship ${G.PARTY.friendship} to invite · your table seats ${G.homeSeats(state)}, counting you`));
     const able=Object.keys(G.PEOPLE).filter(id=>G.canInvite(state,id));inviteGuests=inviteGuests.filter(id=>able.includes(id));
     if(!able.length)box.append(element('span','muted','You do not know anyone well enough to invite yet.'));
     else{
       const row=element('div','seed-row');row.setAttribute('role','group');row.setAttribute('aria-label','Guests');
-      for(const id of able){const b=element('button','activity');b.type='button';b.setAttribute('aria-pressed',String(inviteGuests.includes(id)));b.append(element('span','',G.PEOPLE[id].name),element('span','cost',`Friendship ${state.relationships[id]}`));b.addEventListener('click',()=>{inviteGuests=inviteGuests.includes(id)?inviteGuests.filter(x=>x!==id):[...inviteGuests,id];renderParty();});row.append(b);}
+      for(const id of able){const b=element('button','activity');b.type='button';b.setAttribute('aria-pressed',String(inviteGuests.includes(id)));b.append(element('span','',G.PEOPLE[id].name),element('span','cost',`Friendship ${state.relationships[id]}`));b.addEventListener('click',()=>{inviteGuests=inviteGuests.includes(id)?inviteGuests.filter(x=>x!==id):[...inviteGuests,id];renderModal();});row.append(b);}
       box.append(row);
       box.append(chooser('Day',Array.from({length:7},(_,i)=>[i+1,dayLabel(state.absoluteDay+i+1)]),inviteDay,v=>{inviteDay=Number(v);}),chooser('Meal',[0,1,2].map(i=>[i,G.PHASES[i].meal]),inviteMeal,v=>{inviteMeal=Number(v);}),
         chooser('Place',[['home',`Your cottage · seats ${G.homeSeats(state)}`],['tavern',`The tavern · ${coins(G.PARTY.tavernMeal)} a head and ${coins(G.PARTY.tavernFee)}`]],invitePlace,v=>{invitePlace=v;}));
       const action={type:'invite',guests:[...inviteGuests],day:state.absoluteDay+inviteDay,meal:inviteMeal,place:invitePlace},why=G.available(state,action),send=element('button','activity');send.type='button';send.append(element('span','','Send the invitation'),element('span','cost',why||`${inviteGuests.length} guest${inviteGuests.length===1?'':'s'}`));send.disabled=!!why;if(why)send.title=why;send.addEventListener('click',()=>{inviteGuests=[];dispatch(action);});box.append(send);
     }
-    panel.append(box);
+    return box;
   }
   let bookOpen=false;const bookSections={recipes:true,ingredients:false,failures:false};
   function bookSection(id,title){const d=element('details');d.open=bookSections[id];d.append(element('summary','',title));d.addEventListener('toggle',()=>{bookSections[id]=d.open;});return d;}
@@ -258,7 +284,7 @@
     for(let i=0;i<G.PHASES.length;i++){const step=G.PHASES[i];const li=element('li',i<state.phase?'past':i===state.phase?'current':'');if(i===state.phase)li.setAttribute('aria-current','step');li.append(element('span','marker',i<state.phase?'✓':i===state.phase?'●':'○'));const d=element('div','',step.name);d.append(element('small','',i===0?'5 AM · Wake':i===1?'7 AM · After breakfast':i===2?'Noon · After lunch':i===3?'6 PM · After dinner':'After the rocking chair'));li.append(d);rhythm.append(li);}
     $('scene').classList.toggle('night',state.phase===4);renderScene();
     const activities=$('activities');activities.replaceChildren();
-    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired||a.room&&a.room!==room)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='venture'?` · ${Math.round(G.WILD.chance*100)}% chance of a bush`:'')+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
+    for(const [id,a] of Object.entries(G.ACTIVITIES)){if(a.location!==state.location||a.retired||a.room&&a.room!==room)continue;const action={type:'activity',id},why=G.available(state,action);const b=button(a.label,'activity',action,why?(state.completed.includes(id)?(id==='water'&&state.weather==='rain'?'Watered by rain':'Done today'):'Too tired'):a.cost?`−${a.cost} energy`+(id==='tidy'?` · ${G.messWord(state)}`:'')+(id==='venture'?` · ${Math.round(G.WILD.chance*100)}% chance of a bush`:'')+(id==='forage'&&state.weather==='rain'?` · ${G.WEATHER.rainForage} herbs`:'')+(id==='forage'&&moon.full?(state.phase===4?` · ${Math.round(G.MOON.mushroomChance*100)}% rare mushroom`:' · rare mushrooms tonight'):''):'No energy cost');b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     for(const [id,potion] of Object.entries(G.POTIONS)){if(!state.inventory[id]||!['energy','sense','hint','scout'].includes(potion.use))continue;const action={type:'usePotion',item:id},why=G.available(state,action);const b=button(`Drink ${lower(id)}`,'activity',action,why||(potion.use==='energy'?`+${potion.energy} energy`:potion.use==='sense'?'Lasts until you sleep':potion.use==='scout'?'Listen for animals':'Reveals a property'));b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.location==='wilderness'&&state.bush){
       const plain={type:'harvestBush'},careful={type:'harvestBush',care:true};
@@ -267,7 +293,7 @@
     if(state.location==='farm'&&state.quests.mitzie===3){const action={type:'giveCutting'};activities.append(checkedButton('Give Asher a cutting',action,G.available(state,action)||`${state.inventory.bushCutting} held`));}
     if(state.location==='workshop'&&state.greenhouse==='offered'){const action={type:'buildGreenhouse'},why=G.available(state,action);const b=button(`Have ${G.PEOPLE[G.GREENHOUSE.builder].name} build a greenhouse`,'activity',action,why||`${G.GREENHOUSE.price} coins`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.location==='workshop'){const t={type:'buyFurniture',item:'table'},c={type:'buyFurniture',item:'chair'};activities.append(checkedButton('Order a big table',t,G.available(state,t)||`${coins(G.PARTY.bigTable)} · seats ${G.PARTY.bigSeats}`),checkedButton('Order a chair',c,G.available(state,c)||`${coins(G.PARTY.chair)} · ${state.chairs} owned`));}
-    renderTalk(activities);if(!activities.children.length)activities.append(element('p','muted','Nothing to do here.'));renderGarden();renderOrders();renderMap();$('map-page').classList.toggle('map-open',mapOpen);renderShop();renderWorkbench();renderBook();renderParty();
+    renderTalk(activities);if(!activities.children.length)activities.append(element('p','muted','Nothing to do here.'));renderGarden();renderOrders();renderMap();$('map-page').classList.toggle('map-open',mapOpen);renderShop();renderWorkbench();renderBook();renderParty();renderModal();
     if(state.party){activities.replaceChildren(element('p','muted','You are at the table.'));for(const id of ['garden-panel','orders-panel','shop-panel','workbench-panel'])$(id).hidden=true;}
     const next=$('next-actions');next.replaceChildren();
     if(state.party)next.append(element('p','muted','The day waits until the meal ends.'));
@@ -278,6 +304,7 @@
       if(state.location!=='home'&&state.pantry>0)next.append(travelButton('home','Return home to eat'));
     }else if(state.phase===3){next.append(state.location==='home'?button('Sit in the rocking chair','primary',{type:'nightfall'},'Begin night'):travelButton('home','Return to your rocking chair','primary'));
     }else{next.append(state.location==='home'?button('Sleep in your bed','primary',{type:'sleep'},'Next day'):travelButton('home','Return home to sleep','primary'));}
+    if(!state.party&&state.phase<4&&state.location==='home'){const early=element('button','secondary','Go to bed early');early.type='button';early.addEventListener('click',goToBed);next.append(early);}
     const journal=$('journal');journal.replaceChildren();for(const entry of [...state.log].reverse()){const ec=G.calendar(entry.day),li=element('li');li.append(element('time','',`${ec.season} ${ec.day} · ${G.PHASES[entry.phase].time}`),element('div','',entry.text));journal.append(li);}journal.scrollTop=journal.scrollHeight;
   }
   try{const raw=localStorage.getItem(KEY);if(raw){const parsed=G.loadState(JSON.parse(raw));if(!parsed)throw new Error('Invalid save');state=parsed;showSave('Save loaded');}else persist();}catch(e){storageWarning='Save could not be loaded — new session';showSave(storageWarning,true);}
@@ -288,6 +315,7 @@
   let resetPending=false;
   $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState(newSeed());persist();render();feedback('A new chapter begins.');});
   document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
+  $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)closeModal();});
   $('book-toggle').addEventListener('click',()=>{bookOpen=!bookOpen;if(bookOpen)mapOpen=false;render();if(bookOpen)$('book-page').scrollIntoView({block:'nearest'});});
   render();if(storageWarning)feedback(storageWarning,true);
   for(const id of ['export','import','scene-base','reset'])$(id).disabled=false;

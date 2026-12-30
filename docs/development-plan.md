@@ -1,6 +1,14 @@
 # Development plan
 
-## Current milestone: 0.9 — Scenes, exits, cottage rooms and Health
+## Current milestone: 0.9.1 — The creator's testing notes on 0.9
+
+Built: mess in the cottage, the pop ups (order box, hearth notes, drying rack, mortar, bed, mailbox), one recipe per potion with unnamed potions UP1 to UP11, exits that follow the map, petting, the fish sentence, the bakehouse. Save schema 12. Details and stand-ins are in GDD section 25.
+
+Placed in planning and not built: selling to Dell (T-99), dynamic forest options (T-100), the mine (T-69), the larger settlement.
+
+Next: decided with the creator. The accepted default is 0.10, item records, prices, shop stock, farm livestock and storage (T-59 to T-63).
+
+## Previous milestone: 0.9 — Scenes, exits, cottage rooms and Health
 
 Built: T-53 (scene data and renderer), T-54 (exits, the road to town, map travel to visited places), T-55 (cottage rooms), T-56 (base pictures and optional painted pictures), and Health beside Energy (D-123). Save schema 11. Details and stand-ins are in GDD section 24.
 
@@ -87,6 +95,7 @@ Each item below is partly built or noted and needs a decision before it can move
 Her words are in `docs/creator-notes/notes-after-0.9.md`, section 1.
 
 - Pictures and visual polish come last, so that the inventory of what is needed is accurate first. Read as: T-57, T-58 and Q-11 wait until the systems are in. This reading is not confirmed.
+- Her testing notes (Entries 2 to 4 of the same file) were acted on in 0.9.1: existing features fixed, new things planned as T-99 and T-100.
 - The next milestone is not chosen. She is testing 0.9 and will give her notes on it, and the milestone is decided with her after that. The order in "Next milestones" above stays as the accepted default until then.
 
 ## Previous milestone: 0.5 — World and community
