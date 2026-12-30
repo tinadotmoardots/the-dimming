@@ -16,15 +16,11 @@ Open the `the-dimming` folder in VS Code. Edit `src/game.js` (rules), `src/ui.js
 
 Optional automated rule tests: install Node.js 18+ if not already present and run `node --test tests/game.test.cjs` in the project folder. Node is not needed to play.
 
-Initialize a local repository from the VS Code terminal (inside this folder):
+## Version control
 
-```sh
-git init
-git add .
-git commit -m "Initial playable foundation for The Dimming"
-```
+The project lives at https://github.com/tinadotmoardots/the-dimming. The repository root always holds the current version: the source, the docs and `the-dimming-play.html`, the current single-file build. Each release is one commit named `The Dimming <version>`, so `git log` lists every version and `git checkout <commit>` brings one back. A single-file copy of every release is kept in `archive/` as `the-dimming-play-v<version>.html`.
 
-A remote GitHub repository has not been created. When ready, create an empty private repository on GitHub and follow its instructions for pushing an existing repository. Keep credentials and exported personal saves out of Git.
+For a new release: build `the-dimming-play.html` with `node tools/build-standalone.cjs`, copy it to `archive/the-dimming-play-v<version>.html`, and commit both with the source. Keep credentials and exported personal saves out of Git.
 
 ## What's real in this build
 
