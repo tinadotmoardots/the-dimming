@@ -6,6 +6,9 @@ Every prompt was written against `src/game.js` at 0.8. The "Matches" line under 
 
 ## 1. How to use
 
+Decided 2026-12-30 (D-122): each scene is first drawn in the game as a simple diagram, like the town map. Attach that diagram to the ChatGPT message as the base, and paste the style block and the scene block with it, adding the line "Keep the layout of the attached diagram: every door, gate, path and object stays where it is drawn." The diagrams are made in task T-56.
+
+
 1. Start a new ChatGPT chat. Paste the style block from section 2, then one scene block.
 2. Ask for one picture at a time. Save it under the file name given.
 3. For the next scene, stay in the same chat, paste the style block again and the next scene block. Staying in one chat keeps the look consistent.

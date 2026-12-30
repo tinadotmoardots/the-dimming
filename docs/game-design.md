@@ -521,6 +521,9 @@ The open questions for the next milestones are Q-01 to Q-12 in `docs/task-breakd
 | D-117 | Questions the creator asked: does the town have or need a lumberjack; what were health and hygiene like, were there community baths, did people have a tub heated by cauldron and fire | Answered from research in `docs/historical-reference.md` sections 5 and 9; what goes in the game awaits her |
 | D-118 | The creator will make the pictures with ChatGPT from prompts the assistant writes. Before a prompt is given, everything in it must match the in-game code and the descriptions must be accurate | Established by creator |
 | D-119 | Planning turn of 2026-12-30: organize and update the documents, create new ones, record everything with its logic dependency, and break it into reasonably sized tasks, including research such as what daily life was like in settlements of various sizes | Done; see section 23 |
+| D-120 | The creator read the planning documents and said the only thing that needs to change is question 5. Questions Q-01 to Q-04 and Q-06 to Q-12 in `docs/task-breakdown.md` therefore take their defaults: a market village of about 200 with about 35 named and the new trades; no chapel, headman or lord yet; the map still travels to visited places; upland Europe around 1300 to 1350 with lynx and chamois; three combat moves; 1 coin = 1 farthing; calm animals are not hunted yet; the mill also grinds grain; a carry limit now and spoiling later; the milestone order 0.9 to 0.17 | Accepted by creator 2026-12-30 as defaults |
+| D-121 | "Player gets an energy bar." Built reading: Energy is shown as a bar, there is no separate Health number, and damage in a fight comes off Energy | Established by creator 2026-12-30; the reading is the builder's |
+| D-122 | "For now, let's just model the scenes the same way you did for the map. I think using these as bases for chatgpt will result in better outcomes." Scenes are drawn as simple diagrams like the town map, and those drawings are the bases she gives ChatGPT | Established by creator 2026-12-30 |
 | D-55 | First potion: calming tea (mild tea for restless nights, no player effect), brewed from dried silverleaf and dried wild herbs; first customer is an unnamed neighbor paying 6 coins for one; properties are revealed by brewing two ingredients that share one, recorded automatically in the family book | Established by creator |
 
 ## 11. Brainstorm inbox
@@ -712,7 +715,9 @@ The creator asked for a review of the roadmap, a dependency chart and a task bre
 | `docs/task-breakdown.md` | Questions Q-01 to Q-12, research tasks R-01 to R-11, build tasks T-53 to T-90, and a suggested milestone order 0.9 to 0.17 |
 | `docs/image-prompts.md` | ChatGPT prompts for every place in the build, each with the code it was checked against |
 
-**Main recommendations awaiting the creator:**
+**Creator's reply, 2026-12-30 (D-120 to D-122):** the recommendations below are accepted as defaults, the player gets an energy bar, and scenes are drawn the way the map was, as bases for ChatGPT.
+
+**Main recommendations (now accepted as defaults):**
 - More people, a few more buildings: a market village of about 200, about 35 named. Add a blacksmith, a tanner at the downstream edge, a woodcutter and charcoal burner, a hunter, a baker and miners. No butcher in town; the butcher, furrier and leather goods makers are in the larger settlement to the east.
 - Dell, already the trader who travels east, is the traveling merchant and courier of D-113.
 - 1 coin = 1 farthing. It keeps every price in the build and gives a yardstick of about 8 coins for a labourer's day.

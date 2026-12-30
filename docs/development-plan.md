@@ -13,7 +13,7 @@ Where things are:
 - Research and sources: `docs/historical-reference.md`.
 - Picture prompts: `docs/image-prompts.md`.
 
-## Next milestones (suggested; awaiting the creator, question Q-12)
+## Next milestones (accepted as defaults 2026-12-30)
 
 | Milestone | What | Tasks |
 |---|---|---|
@@ -27,7 +27,7 @@ Where things are:
 | 0.16 | Field dressing, hunter, tanner, courier jobs, meat | T-81 to T-87 |
 | 0.17 | Housing upgrades, bathing, mining, remaining pictures | T-88 to T-90, T-69, T-58 |
 
-Nothing in 0.9 needs an answer from the creator except Q-03 (whether the map still travels), which has a default.
+The creator accepted this order and the other defaults on 2026-12-30 (GDD D-120). Two changes from her: the player gets an energy bar (D-121), and scenes are drawn the same way as the map and used as bases for ChatGPT (D-122).
 
 ## How the 2026-12-30 list changes the roadmap below
 

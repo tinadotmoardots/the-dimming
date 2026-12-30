@@ -10,7 +10,7 @@
 - A scene is a picture, a list of hotspots (a rectangle, a label, an action) and a list of exits (a rectangle, a label, a destination scene).
 - Hotspots come from the same game rules as today's buttons. The picture is only a new way to press them. `src/game.js` does not learn about pictures.
 - The cottage has rooms: main room (hearth, kettle, table, chairs, rocking chair), workroom (drying rack, mortar, shelves, recipe book), sleeping corner (bed, chest). Each room lists the furniture and containers the save says are there.
-- With no picture file present, the scene draws labelled boxes. Pictures can arrive one at a time.
+- Decided 2026-12-30 (D-122): each scene is drawn as a simple diagram, the same way the town map was. The diagram is the scene until a painted picture exists, and it is the base the creator gives ChatGPT. Painted pictures can arrive one at a time.
 
 **Later:** day and night versions of each picture, weather overlays, people drawn in scenes.
 
@@ -64,7 +64,7 @@ This cannot be built before dishes exist. It is the reason cooking comes before 
 - Skills that gate yields: field dressing, fishing, cooking, mining. Each has three levels: none, basic, skilled.
 - All of it visible on screen while the creator is testing, like friendship (D-59).
 
-**Open:** whether the player has a separate Health number or takes damage to Energy. The build has only Energy, and the established rescue rule (D-42) says running out of energy in a dangerous place gets the player carried home. Using Energy needs no new meter. This is question Q-05.
+**Decided 2026-12-30 (D-121):** the player gets an energy bar. Energy is the one meter and damage comes off it. The question was whether the player has a separate Health number or takes damage to Energy. The build has only Energy, and the established rescue rule (D-42) says running out of energy in a dangerous place gets the player carried home. Using Energy needs no new meter. This is question Q-05.
 
 ## 6. Combat (D-108, D-110)
 
@@ -80,7 +80,7 @@ This cannot be built before dishes exist. It is the reason cooking comes before 
 - The repelling potion and the hearing potion keep working as built.
 - At 0 the creature dies and the field dressing screen opens. Its rules are in `docs/items-and-economy.md` section 5.
 
-**Open:** whether the creator wants two moves (attack and dodge only) or three. Three is what makes it rock/paper/scissors. This is question Q-06. The magical creatures are still not chosen (D-96).
+Three moves was accepted as the default on 2026-12-30 (D-120). The magical creatures are still not chosen (D-96).
 
 ## 7. Housing upgrades (D-105)
 

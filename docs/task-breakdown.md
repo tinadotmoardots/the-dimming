@@ -25,6 +25,14 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-11 | After the three test pictures, is the style right? | | T-58 |
 | Q-12 | Is the milestone order in section 4 right? | Yes | |
 
+### Answers, 2026-12-30
+
+The creator replied that the only change needed is question 5 (GDD D-120 to D-122).
+
+- Q-05: "Player gets an energy bar." Energy is shown as a bar, there is no separate Health number, and damage in a fight comes off Energy.
+- Every other question takes its default. Q-11 stays open until she has seen test pictures.
+- Scenes: "let's just model the scenes the same way you did for the map. I think using these as bases for chatgpt will result in better outcomes." Each scene is drawn as a simple diagram in the map's style. The drawing is what the game shows, and it is also the base picture she gives ChatGPT with the prompt.
+
 ## 2. Research tasks
 
 Each produces an update to `docs/historical-reference.md` with sources, and moves facts from Unchecked to Checked.
@@ -49,11 +57,11 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
-| T-53 | Scene data and renderer: picture, hotspots, exits, labelled boxes when there is no picture | M | | Every current location renders as a scene and every current action is reachable from it; tests unchanged |
+| T-53 | Scene data and renderer: each scene drawn as a diagram in the town map's style (D-122), with hotspots and exits | M | | Every current location renders as a scene and every current action is reachable from it; tests unchanged |
 | T-54 | Exits and the lane: the location graph from `docs/world-and-scenes.md`, map behaviour per Q-03 | M | T-53, Q-03 | Each exit leads to the scene the graph says; creature rolls still happen in dangerous places |
 | T-55 | Cottage rooms: main room, workroom, sleeping corner, with furniture and equipment drawn from the save | M | T-53 | The table, chairs, rack, mortar, kettle and rocking chair show in the room they are in, and only there |
-| T-56 | Picture loading: optional image per scene, day and night, with the box fallback | S | T-53 | Dropping a file in the pictures folder shows it; removing it falls back |
-| T-57 | Three test pictures with the creator: cottage inside, garden, market square | S | T-56 | She has generated them, hotspots line up, style is accepted (Q-11) |
+| T-56 | Export each scene diagram as a picture file to use as a ChatGPT base; optional painted image per scene, with the diagram as fallback | S | T-53 | A base file exists for every scene; dropping a painted file in the pictures folder shows it; removing it falls back to the diagram |
+| T-57 | Three test pictures with the creator: cottage inside, garden, market square, each made from its base diagram plus its prompt | S | T-56 | She has generated them, hotspots line up, style is accepted (Q-11) |
 | T-58 | Prompts and hotspot alignment for the remaining scenes | M | T-57, R-10 | Every built scene has an accepted picture or a recorded reason it has none |
 
 ### B. Items and prices
@@ -103,7 +111,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
-| T-73 | Stats and skills: record, growth by practice, shown on screen | M | Q-05 | A stat rises from its action and is saved |
+| T-73 | Stats and skills: record, growth by practice, shown on screen; Energy shown as a bar (D-121) | M | | A stat rises from its action and is saved |
 | T-78 | Encounter screen with the creature's picture | S | T-53 | Meeting an animal opens the screen in place of the journal line |
 | T-79 | Combat, first version | M | T-73, T-78, Q-06 | A full fight can be won; the player cannot die; odds favour the player in a seeded test |
 | T-80 | Rescue when the player runs out in a fight (old task T-47) | S | T-79 | The player wakes at home, with no loss the creator has not approved |
