@@ -3,6 +3,9 @@ const test=require('node:test');const assert=require('node:assert/strict');const
 G.WEATHER.odds=[['clear',1]];
 // 0.8: animal encounters are seeded. Earlier tests assume none; the 0.8 tests set their own chance.
 G.CREATURES.chance=0;
+// 0.10.3: a new game holds 20 of every herb so the creator can test them. The tests below were written for a game that starts with none,
+// so they start from that game; the 0.10.3 tests at the end use the real start (START).
+const START=G.initialState;G.initialState=seed=>{const s=START(seed);for(const id of G.HERBS)s.inventory[id]=0;return s;};
 const run=(s,a)=>{const r=G.apply(s,a);assert.equal(r.ok,true,r.message);assert.ok(G.validState(r.state));return r.state;};
 const reject=(s,a)=>{const before=JSON.stringify(s),r=G.apply(s,a);assert.equal(r.ok,false);assert.equal(JSON.stringify(s),before);assert.equal(r.state,s);};
 // 0.9: places are joined by exits. The helper walks the shortest way, as a player would the first time.
@@ -80,7 +83,7 @@ test('invalid herbalism save data is rejected',()=>{const s=G.initialState();for
 const fam=s=>({asher:s.relationships.asher,fran:s.relationships.fran,mitzie:s.relationships.mitzie});
 const order=(s,type,id)=>run(s,{type,id});
 const buy=(s,item)=>run(s,{type:'buy',item});
-test('a new game starts with no coins and one request in the order box',()=>{const s=G.initialState();assert.equal(s.version,15);assert.deepEqual({money:s.money,orderCount:s.orderCount,orders:s.orders},firstOrder(0));assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([,q])=>q>0)),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});});
+test('a new game starts with no coins and one request in the order box',()=>{const s=G.initialState();assert.equal(s.version,16);assert.deepEqual({money:s.money,orderCount:s.orderCount,orders:s.orders},firstOrder(0));assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([,q])=>q>0)),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});});
 test('order content is sellable, priced and within limits',()=>{for(const t of G.ORDER_ROTATION){assert.ok(G.CUSTOMERS[t.customer]);assert.ok(G.PRICES[t.item]>0);assert.ok(G.POTIONS[t.item]);assert.ok(t.quantity>=1&&t.quantity<=G.ORDERS.maxQuantity);}assert.equal(G.PRICES.bitterDraught,undefined);for(const [id,g] of Object.entries(G.SHOP)){assert.ok(g.price>0);assert.ok(g.pantry||G.ITEMS[id]);}});
 test('accepting and fulfilling a request consumes the potion and pays exactly once',()=>{let s=give(G.initialState(),{calmingTea:2});reject(s,{type:'fulfillOrder',id:0});s=order(s,'acceptOrder',0);assert.equal(s.orders[0].status,'accepted');reject(s,{type:'acceptOrder',id:0});s=order(s,'fulfillOrder',0);assert.equal(s.inventory.calmingTea,1);assert.equal(s.money,8);assert.equal(s.orders[0].status,'fulfilled');assert.match(s.log[0].text,/8 coins/);for(const type of ['fulfillOrder','acceptOrder','declineOrder'])reject(s,{type,id:0});assert.deepEqual(G.loadState(JSON.parse(JSON.stringify(s))),s);});
 test('invalid fulfillment changes neither inventory nor money',()=>{let s=order(G.initialState(),'acceptOrder',0);reject(s,{type:'fulfillOrder',id:0});s=give(s,{warmingDraught:3,calmingTea:1});for(const id of [1,-1,'0',null,undefined,0.5,'constructor'])reject(s,{type:'fulfillOrder',id});reject(go(s,'town'),{type:'fulfillOrder',id:0});reject(go(s,'town'),{type:'acceptOrder',id:0});reject({...s,money:Number.MAX_SAFE_INTEGER},{type:'fulfillOrder',id:0});s=order(s,'fulfillOrder',0);assert.equal(s.money,8);assert.equal(s.inventory.warmingDraught,3);});
@@ -209,7 +212,7 @@ test('each cottage thing shows in its own room and only there, drawn from the sa
   s={...s,table:'big',chairs:5,rack:{...s.rack,wildHerb:3},equipment:['kettle']};assert.equal(item('main','table').name,'Big table');assert.equal(item('main','chairs').count,5);assert.equal(item('work','dryingRack'),undefined);assert.equal(item('work','mortar'),undefined);assert.ok(item('main','kettle'));
   s={...s,equipment:Object.keys(G.EQUIPMENT)};assert.equal(item('work','dryingRack').count,3);assert.equal(G.ACTIVITIES.wash.room,'sleep');assert.equal(G.ACTIVITIES.tidy.room,'main');});
 test('the player has Health as well as Energy, and a schema 10 save gains it with every reachable place visited',()=>{let s=G.initialState(3);assert.equal(s.health,G.MAX_HEALTH);assert.equal(s.energy,G.MAX_ENERGY);for(const health of [-1,101,1.5,'100',undefined])assert.equal(G.validState({...s,health}),false);
-  s=act(go(s,'woods'),'walk');assert.equal(s.energy,75);assert.equal(s.health,G.MAX_HEALTH);const m=G.loadState(oldSave(10));assert.equal(m.version,15);assert.equal(m.health,G.MAX_HEALTH);assert.ok(m.visited.includes('lane'));assert.ok(m.visited.includes('houseD'));assert.equal(m.visited.includes('wilderness'),false);});
+  s=act(go(s,'woods'),'walk');assert.equal(s.energy,75);assert.equal(s.health,G.MAX_HEALTH);const m=G.loadState(oldSave(10));assert.equal(m.version,16);assert.equal(m.health,G.MAX_HEALTH);assert.ok(m.visited.includes('lane'));assert.ok(m.visited.includes('houseD'));assert.equal(m.visited.includes('wilderness'),false);});
 test('every place draws as a scene with a way out for each exit, and a base picture carries no labels, people or things to click',()=>{const scenes=S.list(G);assert.equal(scenes.length,Object.keys(G.ROOMS).length+Object.keys(G.LOCATIONS).length-1+Object.keys(G.VISITABLE).length);
   for(const scene of scenes){const location=scene.startsWith('home-')?'home':scene,s={...G.initialState(),location},play=S.svg(G,s,scene,{}),night=S.svg(G,s,scene,{night:true}),base=S.svg(G,s,scene,{mode:'base'});
     for(const out of [play,night,base]){assert.ok(out.startsWith('<svg')&&out.endsWith('</svg>'),scene);assert.doesNotMatch(out,/undefined|NaN/,scene);}
@@ -338,7 +341,7 @@ test('0.10.1: tools and tackle are on sale where they suit the building, and not
 });
 // 0.10.2 — real herbs. Older saves are real ones, made with the 0.10.1 source (tests/fixtures).
 test('0.10.2: a real save of every older schema loads, keeps its progress, and has its invented ingredients retired and not lost',()=>{
-  for(let v=1;v<=14;v++){const legacy=oldSave(v),at='schema '+v;assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,15);assert.deepEqual(legacy,oldSave(v),at);
+  for(let v=1;v<=14;v++){const legacy=oldSave(v),at='schema '+v;assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,16);assert.deepEqual(legacy,oldSave(v),at);
     for(const k of ['absoluteDay','phase','energy','location','pantry'])assert.equal(m[k],legacy[k],at+' '+k);assert.deepEqual(m.log,legacy.log,at);assert.equal(m.absoluteDay,5);
     if(v>=5){assert.equal(m.money,7,at);assert.equal(m.orders[0].status,'accepted',at);}else{assert.equal(m.money,0,at);assert.equal(m.orders[0].status,'open',at);}
     // Beds that grew silverleaf or emberroot are cleared with the seed handed back, and what hung on the rack comes down.
@@ -346,11 +349,11 @@ test('0.10.2: a real save of every older schema loads, keeps its progress, and h
     if(v>=3){assert.equal(m.inventory.silverleafSeed,12,at);assert.equal(m.inventory.emberrootSeed,12,at);assert.equal(m.inventory.silverleafLeaf,v>=4?2:1,at);assert.equal(m.inventory.wildHerb,1,at);assert.equal(m.inventory.dust,3,at);}
     if(v>=4){assert.equal(m.inventory.warmingDraught,1,at);assert.equal(m.inventory.calmingTea,1,at);}
     if(v>=12){assert.equal(m.inventory.up3,1,at);assert.equal(m.inventory.driedBushLeaf,2,at);}
-    for(const id of Object.keys(legacy.inventory||{}))if(!['silverleafSeed','emberrootSeed','silverleafLeaf'].includes(id))assert.equal(m.inventory[id],legacy.inventory[id],at+' '+id);
+    for(const id of Object.keys(legacy.inventory||{}))if(!['silverleafSeed','emberrootSeed','silverleafLeaf','mintSeed','valerianSeed','comfreySeed','chamomileSeed'].includes(id))assert.equal(m.inventory[id],legacy.inventory[id],at+' '+id);
     // The old recipes no longer brew, so the book holds the family's two as they now stand.
     assert.deepEqual(m.recipes,G.INHERITED_RECIPES,at);assert.deepEqual(m.failures,[],at);assert.deepEqual(m.hints,[],at);assert.equal(m.bushMisses,0,at);for(const id of G.GOODS_15)assert.equal(m.inventory[id],0,at+' '+id);
-    // Only a save from before the garden existed is given today's starting seeds.
-    for(const id of ['mintSeed','valerianSeed','comfreySeed','chamomileSeed'])assert.equal(m.inventory[id],v<3?6:0,at);
+    // 0.10.3: the old seeds cannot be planted, so every such save is given the starting seeds.
+    for(const id of ['mintSeed','valerianSeed','comfreySeed','chamomileSeed'])assert.equal(m.inventory[id],6,at);
     if(v>=10)assert.equal(m.table,'small',at);if(v>=11)assert.deepEqual(m.visited,legacy.visited,at);else{assert.ok(m.visited.includes('lane'),at);assert.equal(m.visited.includes('wilderness'),false,at);}
     assert.equal(m.health,G.MAX_HEALTH,at);assert.equal(m.mess,v>=12?legacy.mess:0,at);assert.deepEqual(m.sales,[],at);assert.equal(Object.keys(m.relationships).length,Object.keys(G.PEOPLE).length,at);
   }
@@ -371,3 +374,20 @@ test('0.10.2: a damaged or mislabelled older save is refused',()=>{
   bad(9,{parties:[]});bad(9,{quests:{mitzie:1,love:3}});bad(7,{ventures:0});bad(7,{location:'inn'});bad(6,{relationships:{asher:1}});bad(6,{greenhouse:'built'});bad(5,{weather:'rain'});bad(5,{money:-1});bad(4,{money:5});bad(4,{recipes:['bogus']});bad(3,{garden:{...oldSave(3).garden,dust:9}});bad(2,{inventory:{wildHerb:-1}});
   assert.equal(G.loadState({...oldSave(8),location:'wilderness'}).location,'wilderness');assert.ok(G.loadState({...oldSave(10),quests:{...oldSave(10).quests,mitzie:3}}).visited.includes('wilderness'));
 });
+
+test('0.10.3: a new game starts with 20 of every herb and the same seeds and Dust',()=>{const s=START();assert.ok(G.validState(s));assert.equal(G.TEST_HERBS,20);assert.equal(G.HERBS.length,16);
+  for(const id of G.HERBS)assert.equal(s.inventory[id],20,id);
+  assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([id,q])=>q>0&&!G.HERBS.includes(id))),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});
+  // Each herb can be used straight away: hung to dry, and brewed fresh.
+  let t=go(s,'home');for(const id of G.HERBS){const r=G.apply(t,{type:'process',process:'dry',item:id});assert.equal(r.ok,true,id+': '+r.message);}
+  t=brew(t,'poppy','betony');assert.equal(t.inventory.sleepPotion,1);assert.equal(t.inventory.poppy,19);});
+test('0.10.3: a 0.10.1 game holding only silverleaf and emberroot seeds is given seeds it can plant',()=>{
+  const m=G.loadState(oldSave(14));assert.equal(m.version,16);
+  // The same game as 0.10.2 left it: schema 15, retired seeds only.
+  const stuck={...G.initialState(),version:15};for(const id of ['mintSeed','valerianSeed','comfreySeed','chamomileSeed'])stuck.inventory[id]=0;stuck.inventory.silverleafSeed=12;stuck.inventory.emberrootSeed=12;
+  assert.equal(G.validState(stuck),false);const fixed=G.loadState(stuck);assert.ok(G.validState(fixed));
+  assert.deepEqual([fixed.inventory.mintSeed,fixed.inventory.valerianSeed,fixed.inventory.comfreySeed,fixed.inventory.chamomileSeed,fixed.inventory.silverleafSeed,fixed.inventory.emberrootSeed],[6,6,6,6,12,12]);
+  const planted=run(go(fixed,'garden'),{type:'plant',plot:0,plant:'mint'});assert.equal(planted.garden.plots[0].plant,'mint');assert.equal(planted.inventory.mintSeed,5);
+  // A schema 15 save that can already plant, or has something growing, is left as it was.
+  const fine={...G.initialState(),version:15};fine.inventory.mintSeed=1;fine.inventory.valerianSeed=0;fine.inventory.comfreySeed=0;fine.inventory.chamomileSeed=0;const kept=G.loadState(fine);assert.deepEqual([kept.inventory.mintSeed,kept.inventory.valerianSeed],[1,0]);
+  assert.equal(G.loadState({...G.initialState(),version:15,energy:-1}),null);});

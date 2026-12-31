@@ -42,6 +42,7 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-28 | She asked for 2-3 herbs in the sleep and healing potions and the kettle takes two. Should a brew take a third ingredient? (0.10.2) | Not until potion making is redesigned | T-101 |
 | Q-29 | What should henbane, vervain and St John's wort make? (0.10.2; nine suggestions are in GDD section 28) | Dwale from henbane and poppy, a merry-table draught from vervain and mint, a ward from St John's wort and fennel | T-102, T-103 |
 | Q-30 | Stand-in numbers from 0.10.2: starting seeds (six each of mint, valerian, comfrey, chamomile), calming tea at 8 coins, what foraging finds and that winter finds nothing, and friendship from orders now that herbs take 6 to 12 days | As built | none |
+| Q-31 | When should the 20 test herbs leave the starting inventory, and should Bearbane leaves or dried herbs be added to them meanwhile? (0.10.3) | Keep the 20 fresh herbs until she says | T-106 |
 
 ### Answers, 2026-12-30
 
@@ -70,6 +71,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | R-11 | Carriers and trade: carting costs, travel times, market days, fairs | S | T-66 |
 | R-12 | Household spirits in the period: were brownies known (creator's question, notes after 0.9 section 5). Done 2026-12-30, `docs/historical-reference.md` section 11; the date of Gervase's book is still unchecked | S | T-98, Q-17 |
 | R-13 | Where the sixteen herbs grow wild and in which months, for the foraging list | S | T-105 |
+| T-106 | Remove the 20 test herbs from a new game when the creator has finished testing (`TEST_HERBS`) | S | Q-31 | A new game starts with no herbs again and the tests use the real start |
 
 ## 3. Build tasks
 

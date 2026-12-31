@@ -1,6 +1,6 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.25 · Real herbs (prototype 0.10.2)  
+**Version:** 0.26 · Real herbs (prototype 0.10.3)  
 **Status:** Prototype 0.10.2 implemented (the invented ingredients removed, potions made from the sixteen real herbs fresh or dried, Bearbane, a sleep potion and a healing potion; see section 28). Prototype 0.10.1 implemented (tools and tackle on sale; the creator's decisions on Dell and storage; see section 27). Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
@@ -568,6 +568,8 @@ From 2026-12-30 the creator's decisions are logged in her own words in `docs/cre
 | D-134 | "For the calming tea, we're going to make that Valerian and mint or some other spring herb" (Entry 1, section 6). | Creator | Built as dried valerian and mint |
 | D-135 | "Let's include a sleep potion, with 2-3 herbs that make sense for it." "A healing potion, with 2-3 herbs that make sense for it." "Let's use appropriate combinations for the existing potions, then tell me what we've got left unused, and make some history/legend accurate suggestions to use the rest up." (Entry 1, section 6). Built with two herbs each, since the kettle takes two. | Creator | The pairings are proposals (Q-26); the unused herbs and the suggestions are in section 28 |
 | D-136 | "I want this to feel like the magic creeps out at you, slowly and steadily." (Entry 1, section 3). | Creator | A planning note: no fantasy is added to herbs or potions without her say (section 28; T-104) |
+| D-137 | "I started with seeds, but I can't plant them." (`docs/creator-notes/notes-after-0.10.1.md`, Entry 2, section 1). | Creator | Fixed in 0.10.3: a game with nothing growing and no plantable seed is given the starting seeds (section 28) |
+| D-138 | "I'd like to begin the game with 20 of every herb so I can test that they work as intended." (Entry 2, section 2). | Creator | Built in 0.10.3 as a testing asset: 20 of each of the sixteen herbs in a new game (section 28) |
 
 ## 11. Brainstorm inbox
 
@@ -851,6 +853,7 @@ Built from the creator's notes of 2026-12-31 (`docs/creator-notes/notes-after-0.
 - **Calming tea** lists at 8 coins, up from 6, because its two ingredients now list at 6 together (stand-in).
 - **Friendship from orders** still follows the 0.5.1 rule, so it rose with the real growing times: calming tea 19 (was 5), growth tonic 13 (was 9), warming draught 17 (was 6). Open (Q-30).
 - **Save:** schema 15. A schema 14 save loads with nothing thrown away: retired items stay in the inventory, retired herbs come back off the drying rack, a bed of silverleaf or emberroot is cleared with its seed returned, brewed potions are kept, and the family book is rewritten with the two inherited recipes as they now stand. Older schemas go through the same step. The tests load a real save of every older schema, made with the 0.10.1 source (`tests/fixtures/saves-before-0.10.2.json`).
+- **0.10.3 (D-137, D-138):** schema 16, the same shape as 15. A game begun in 0.10.1 and opened in 0.10.2 held only silverleaf and emberroot seeds, which cannot be planted. Any save with nothing growing and no plantable seed is now given the starting seeds on loading; the old seeds are kept. A new game also starts with 20 of each of the sixteen herbs so that the creator can test them. This is a testing asset (`TEST_HERBS` in `src/game.js`), to be removed when she says (Q-31).
 
 ### Recipes
 

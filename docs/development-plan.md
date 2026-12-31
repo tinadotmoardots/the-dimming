@@ -9,6 +9,7 @@ Built from the creator's notes of 2026-12-31 (`docs/creator-notes/notes-after-0.
 - The sixteen real herbs brew fresh or dried, and the two forms are different ingredients. Valerian and comfrey can be ground once dried.
 - Calming tea is dried valerian and mint. A sleep potion (poppy and betony) and a healing potion (ground comfrey and yarrow) are new. The other nine potions each have a pair of real herbs.
 - Foraging finds real herbs in season. Save schema 15; older saves keep everything they hold.
+- 0.10.3 (Entry 2): a save left with only silverleaf and emberroot seeds is given seeds it can plant (schema 16), and a new game starts with 20 of every herb for the creator's testing.
 
 Waiting on the creator: which ingredients count as invented (Q-24), where fresh and dried should differ (Q-25), the eleven pairings she did not name (Q-26), what the sleep potion does (Q-27), a third ingredient (Q-28), what to make of henbane, vervain and St John's wort (Q-29), and the stand-in numbers (Q-30).
 

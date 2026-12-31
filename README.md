@@ -1,4 +1,4 @@
-# The Dimming — Real herbs prototype 0.10.2
+# The Dimming — Real herbs prototype 0.10.3
 
 A text-first, single-player cozy fantasy life simulation. This build removes the invented ingredients and makes every potion from real medieval herbs, fresh or dried. It adds a sleep potion and a healing potion, and renames the wardbush to bearbane.
 
@@ -139,6 +139,12 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.10.3 — Seeds you can plant, and herbs to test with
+
+- **Seeds:** a game begun before 0.10.2 held only silverleaf and emberroot seeds, which can no longer be planted. Opening it now gives six seeds each of mint, valerian, comfrey and chamomile. The old seeds are kept and can be sold to Dell.
+- **Test herbs:** a new game starts with 20 of each of the sixteen herbs. This is for testing and will be removed later.
+- **Save:** schema 15 saves load as schema 16.
 
 ## 0.10.2 — Real herbs
 

@@ -5,7 +5,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 15, MAX_ENERGY = 100;
+  const VERSION = 16, MAX_ENERGY = 100;
   // Creator (2026-12-30): the player has Energy and Health. Nothing lowers Health yet; what does is the creator's to decide with combat. The maximum is a stand-in.
   const MAX_HEALTH = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
@@ -579,7 +579,12 @@
   // Properties the player has learned: one per recorded recipe, for both of its ingredients.
   function knownProperties(s){const known={};for(const id of Object.keys(INGREDIENTS))known[id]=[];for(const key of s.recipes){const [a,b]=key.split('+'),r=brewResult(a,b);for(const id of [a,b])if(!known[id].includes(r.property))known[id].push(r.property);}for(const h of s.hints||[]){const [id,prop]=h.split(':');if(!known[id].includes(prop))known[id].push(prop);}return known;}
   // Starting seeds and Dust are provisional starting assets. From 0.10.2 the seeds are those of the two inherited recipes (stand-in). From 0.6 more seeds must be bought in town.
-  const initialInventory = () => ({...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});
+  // From 0.10.3 a new game also holds 20 of every herb, so that each can be tested (creator 2026-12-31, docs/creator-notes/notes-after-0.10.1.md Entry 2). A testing asset, to be removed when she says.
+  const TEST_HERBS = 20;
+  const initialInventory = () => ({...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...Object.fromEntries(HERBS.map(id=>[id,TEST_HERBS])),dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});
+  // A save with nothing growing and no seed that can still be planted is given today's starting seeds. Seeds of the retired plants do not count: they cannot be planted.
+  const plantable = n => Object.values(PLANTS).some(p=>n.inventory[p.seed]>0);
+  const starterSeeds = n => {if(!n.garden.plots.some(Boolean)&&!plantable(n))for(const [id,q] of Object.entries(initialInventory()))if(ITEMS[id].type==='seed'&&q>0)n.inventory[id]=q;return n;};
   const initialRack = () => Object.fromEntries(Object.keys(PROCESSES.dry.outputs).map(id=>[id,0]));
   const rackCount = s => Object.values(s.rack).reduce((a,b)=>a+b,0);
   const initialHerbalism = () => ({rack:initialRack(),equipment:Object.keys(EQUIPMENT),recipes:[...INHERITED_RECIPES],failures:[],draughtTaken:false});
@@ -721,14 +726,17 @@
     n.garden.plots=n.garden.plots.map(plot=>{if(plot&&hasOwn(RETIRED_PLANTS,plot.plant)){add(RETIRED_PLANTS[plot.plant].seed,1);return null;}return plot;});
     n.recipes=n.recipes.filter(key=>validPair(key)&&!!brewResult(...key.split('+')));for(const key of INHERITED_RECIPES)if(!n.recipes.includes(key))n.recipes.push(key);
     n.failures=[];n.hints=n.hints.filter(h=>{const [id,prop]=h.split(':');return hasOwn(INGREDIENTS,id)&&INGREDIENTS[id].includes(prop);});
-    // A save with an empty garden and no seeds of any kind (one from before the garden existed) is given today's starting seeds.
-    if(!n.garden.plots.some(Boolean)&&!Object.keys(ITEMS).some(id=>ITEMS[id].type==='seed'&&n.inventory[id]>0))for(const [id,q] of Object.entries(initialInventory()))if(ITEMS[id].type==='seed')n.inventory[id]=q;
+    starterSeeds(n);
     return validState(n)?n:null;
   }
+  // 15 → 16 (0.10.3): nothing changes shape. A 0.10.1 game opened in 0.10.2 kept only silverleaf and emberroot seeds, which can no longer be planted,
+  // and was given no others (creator 2026-12-31: "I started with seeds, but I can't plant them."). Such a save is given the starting seeds here.
+  function to16(n){n.version=VERSION;if(!validState(n))return null;return starterSeeds(n);}
   function validState(s) {return validFull(s,VERSION);}
   // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations), 8 → 9 (wilderness and dried emberroot). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
+    if(s&&typeof s==='object'&&s.version===15)return to16(clone(s));
     if(validFull(s,14))return to15(clone(s));
     if(validFull(s,13))return to14(clone(s));
     if(validFull(s,12))return to13(clone(s));
@@ -1064,5 +1072,5 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,GOODS_14,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,HERBS,GROUND_HERBS,GOODS_15,FORAGE,OLD_UNNAMED,RETIRED_PLANTS,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,GOODS_14,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,HERBS,GROUND_HERBS,GOODS_15,FORAGE,TEST_HERBS,OLD_UNNAMED,RETIRED_PLANTS,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });

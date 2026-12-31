@@ -1,4 +1,12 @@
-# Test report — 0.10.2
+# Test report — 0.10.3
+
+- `node --test tests/game.test.cjs`: 142/142 passed. Two tests are new: a new game holds 20 of each of the sixteen herbs and each can be hung to dry at once; and a save holding only silverleaf and emberroot seeds is given seeds it can plant. The older tests start from a game without the 20 test herbs.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file: in a new game valerian was chosen in the seed row and planted in a bed with real mouse clicks; a game begun in 0.10.1, both as 0.10.1 saved it and as 0.10.2 had rewritten it, loaded as schema 16 with the four starting seeds offered in the garden, mint planted, and its 12 silverleaf seeds kept. No page errors.
+- The planting fault the creator reported was not reproduced in a new 0.10.2 game. It was reproduced only with a game begun in 0.10.1. Whether that is what she met is not confirmed.
+- Not verified in the browser: foraging, the wilderness search, drinking a healing potion, brewing with each of the sixteen herbs, and every scene at night.
+- Not verified: Safari, and browser storage behaviour on the creator's Mac.
+
+# Earlier report — 0.10.2
 
 - `node --test tests/game.test.cjs`: 140/140 passed. The count fell from 148 because twelve tests that built an older save by cutting down a current one were replaced by three that load a real save of every schema from 1 to 14, made with the 0.10.1 source (`tests/fixtures/saves-before-0.10.2.json`). 53 tests were rewritten for the real herbs. New tests: fresh herbs brew and differ from dried; the sleep and healing potions; the recipe table; foraging by season; the retired ingredients; Bearbane at 10% and always by the fifth search.
 - Chrome (headless, Playwright) on the standalone HTML opened as a local file: a save written by 0.10.1 (schema 14) loaded with its silverleaf seeds kept, its beds cleared and the family book rewritten; in a new game mint was hung to dry, dried valerian was ground, calming tea was brewed from dried valerian and mint, and a sleep potion was brewed from poppy and betony and recorded in the book. No page errors.

@@ -100,3 +100,39 @@ The suggestions for the three unused herbs, and for herbs used only once, are in
 ### Where this was recorded
 
 `docs/game-design.md` section 28 and D-130 to D-136; `docs/development-plan.md` (current milestone and "Potion making, poisons and where the magic comes in"); `docs/task-breakdown.md` Q-24 to Q-30 and T-101 to T-105; `docs/historical-reference.md` section 13 for the source behind each recipe; `docs/items-and-economy.md` section 7 for prices.
+
+---
+
+# Entry 2: 2026-12-31, 21:18 UTC
+
+Kristina wrote this in the project thread "Ground potions in real herbs" after playing 0.10.2. Every sentence of the message is below, and each appears once.
+
+## Kristina's words
+
+### 1. Seeds that cannot be planted
+
+- I started with seeds, but I can't plant them.
+
+### 2. Herbs to test with
+
+- I'd like to begin the game with 20 of every herb so I can test that they work as intended.
+
+## Assistant's notes
+
+Everything below is the assistant's, not Kristina's.
+
+### Readings the assistant made
+
+- Section 1 was not reproduced in a new 0.10.2 game: there, mint was planted from the garden picture and from the bed list. It was reproduced with a game begun in 0.10.1 and opened in 0.10.2. That game holds 12 silverleaf and 12 emberroot seeds, which 0.10.2 retired, and it was given no others, so the pack showed seeds and the garden offered none to plant. The assistant takes this to be what she met; she has not confirmed it.
+- Section 2, "every herb", is read as the sixteen herbs that are grown and harvested, fresh, 20 of each. Bearbane leaves, dried herbs and seeds of the other twelve herbs are not included.
+- Section 2, "begin the game", is read as a new game. A game already under way is not given the herbs.
+- Section 2, "so I can test", is read as a testing aid for now. The 20 herbs are marked in the code as a testing asset to be removed when she says.
+
+### What was built from it (0.10.3)
+
+- A game that has nothing growing and no seed that can still be planted is given six seeds each of mint, valerian, comfrey and chamomile when it is opened. Its silverleaf and emberroot seeds are kept and can still be sold to Dell.
+- A new game starts with 20 of each of the sixteen herbs, as well as the Dust and seeds it had.
+
+### Where this was recorded
+
+`docs/game-design.md` D-137, D-138 and section 28; `docs/development-plan.md` (current milestone); `docs/task-breakdown.md` Q-31 and T-106; `docs/test-report.md`.
