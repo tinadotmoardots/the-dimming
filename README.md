@@ -1,6 +1,6 @@
-# The Dimming — Tools and tackle prototype 0.10.1
+# The Dimming — Real herbs prototype 0.10.2
 
-A text-first, single-player cozy fantasy life simulation. This build gives every item a record with a type, a price, an inventory shape and colour, and tags. It adds food goods at the shops and the farm, and selling what you carry to Dell.
+A text-first, single-player cozy fantasy life simulation. This build removes the invented ingredients and makes every potion from real medieval herbs, fresh or dried. It adds a sleep potion and a healing potion, and renames the wardbush to bearbane.
 
 ## Play on your Mac
 
@@ -139,6 +139,17 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.10.2 — Real herbs
+
+This replaces what the older sections below say about silverleaf, emberroot, wild herbs, rare mushrooms and the wardbush.
+
+- **Ingredients:** the invented plants are gone. Potions are made from the sixteen real herbs Petra sells as seed. A new game starts with mint, valerian, comfrey and chamomile seeds.
+- **Fresh or dried:** a herb can go in the kettle fresh, or be dried on the rack first. The fresh herb and the dried herb are different ingredients and make different potions. Valerian and comfrey roots can be ground once dried.
+- **Recipes:** calming tea is dried valerian and mint. The family book also holds growth tonic, which is comfrey and chamomile. Ten more named potions are there to be found, among them a sleep potion and a healing potion. Every other pair makes an unnamed potion.
+- **Foraging:** the woodland path gives a handful of a herb that grows wild and is in season. Nothing grows there in winter.
+- **Bearbane:** the wardbush is now called bearbane. Each search of the wilderness has a 10% chance of finding it, and the fifth search in a row always does.
+- **Save:** schema 14 saves load as schema 15. Silverleaf, emberroot, wild herbs and mushrooms you hold are kept and can be sold to Dell; beds growing silverleaf or emberroot are cleared and the seed returned.
 
 ## 0.10.1 — Tools and tackle
 

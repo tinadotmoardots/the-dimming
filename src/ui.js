@@ -140,7 +140,7 @@
       if(p.overnight){const hung=Object.values(state.rack).reduce((a,b)=>a+b,0);line.append(element('span','',`${hung} / ${p.capacity} drying`));}
       box.append(line);
       if(!state.equipment.includes(p.equipment))box.append(element('p','muted','Not owned'));
-      else for(const id of Object.keys(p.outputs)){const action={type:'process',process:pid,item:id},why=G.available(state,action);box.append(checkedButton(`${p.name} ${lower(id)}`,action,why&&state.inventory[id]?why:`${state.inventory[id]} held · −${p.cost} energy`));}
+      else{const can=Object.keys(p.outputs).filter(id=>state.inventory[id]>0);if(!can.length)box.append(element('p','muted',p.overnight?'Nothing held to dry':'Nothing held to grind'));for(const id of can){const action={type:'process',process:pid,item:id},why=G.available(state,action);box.append(checkedButton(`${p.name} ${lower(id)}`,action,why||`${state.inventory[id]} held · −${p.cost} energy`));}}
       if(p.overnight)box.append(element('span','muted','Ready after a night'));
       grid.append(box);
     }

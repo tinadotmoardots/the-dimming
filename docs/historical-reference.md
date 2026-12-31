@@ -203,12 +203,12 @@ Added for the creator's request of 2026-12-30 (`docs/creator-notes/notes-after-0
 | Chamomile | Spring, summer | 6 | Flowers, regrows | Headache, the liver, the stone; washing water and baths; one of the nine herbs | Freeman, from Banckes, the Grete Herball and John Russell; Nine Herbs Charm |
 | Mugwort | Summer, autumn | 8 | Leaves, regrows | Named first of the nine herbs in a charm against venom | Nine Herbs Charm (10th century, Lacnunga) |
 | Yarrow | Summer | 8 | Flower heads, regrows | Stops bleeding; headache, heartburn | Freeman, from Banckes |
-| Comfrey | Spring to autumn | 7 | Root | Broken bones, sprains, wounds | Unchecked |
+| Comfrey | Spring to autumn | 7 | Root | Broken bones, sprains, wounds | Grieve, who calls it "a famous remedy for broken bones" in the Middle Ages and names no medieval source; the earliest dated sources found are from 1567 and 1597 (checked in the project's herb chart of 2026-12-31) |
 | Poppy | Summer | 9 | Seed heads | Sleep, fever, pain; an ingredient of dwale | Freeman, from Banckes, the Grete Herball and Crescentius; Carter 1999 for dwale |
-| Henbane | Summer | 9 | Leaves | Pain and sleep; poisonous; an ingredient of dwale | Carter 1999 for dwale; the rest Unchecked |
-| Valerian | Spring to autumn | 12 | Root | Calm and sleep | Unchecked |
+| Henbane | Summer | 9 | Leaves | Pain and sleep; poisonous; an ingredient of dwale | Carter 1999 for dwale; Dioscorides and Pliny for the sedative and painkiller, by way of Wikipedia and Europeana (checked in the project's herb chart of 2026-12-31) |
+| Valerian | Spring to autumn | 12 | Root | Calm and sleep | Grieve and Wikipedia: 11th-century English leech recipes, and a 14th-century recipe to stop men fighting. Whether Galen gave it for insomnia is disputed (checked in the project's herb chart of 2026-12-31) |
 | Vervain | Summer, autumn | 8 | Leaves, regrows | The stomach, liver, lungs, bites; good luck and cheer at table | Freeman |
-| St John's wort | Summer | 9 | Flowers | Wounds; hung up at midsummer against evil spirits | Unchecked |
+| St John's wort | Summer | 9 | Flowers | Wounds; hung up at midsummer against evil spirits | Wikipedia: called fuga daemonum, hung on doors on St John's Day, a red oil used on wounds (checked in the project's herb chart of 2026-12-31) |
 
 Also checked:
 
@@ -219,6 +219,43 @@ Also checked:
 - Bread was sold as farthing loaves whose weight, not price, changed with the price of grain (Assize of Bread and Ale).
 
 **Unchecked:** frankincense and myrrh as imported resins for incense and salves; ginger, cinnamon, saffron, sugar, almonds and raisins as imports (their price ranges are checked in section 3: spices 1s to 3s a pound, saffron 12s to 15s a pound, dried fruit and nuts 1d to 4d a pound).
+
+## 13. Potion recipes and what each rests on (0.10.2)
+
+Added for the creator's notes of 2026-12-31 (`docs/creator-notes/notes-after-0.10.1.md`, Entry 1): real herbs in appropriate combinations for every potion. Calming tea as valerian and mint is hers. The other pairings are the assistant's.
+
+"Chart" means the statement was checked on 2026-12-31 for the project's herb chart, a Claude Doc titled "Herb chart for potion decisions", against the source named. "This pass" means it was read again on 2026-12-31 for this section. A line marked **No period source** is a pairing that makes sense in the game and was not found in a medieval book.
+
+| Potion | Herb | What the source says | Source | Status |
+|---|---|---|---|---|
+| Calming tea | Valerian root | In 11th-century English leech recipes; a 14th-century recipe uses it to stop men fighting | Grieve; Wikipedia | Chart |
+| Calming tea | Mint | For the stomach and sweet breath. No source for calm | Freeman, from Banckes | **No period source** for calm; the creator's pairing |
+| Sleep potion | Poppy | A plaster of the seed brings sleep; "a grain of opium makes a man feel no pain" | Freeman, from Banckes and the Grete Herball | Chart |
+| Sleep potion | Betony | Leaves hung round the neck, or the juice drunk before sleep, to control dreams | Physicians of Myddfai, by way of Grieve | Chart |
+| Healing potion | Comfrey root | The mashed root packed round a limb dried into a hard cast. A modern trial found the root ointment helped ankle sprains | Grieve; Wikipedia | Chart. Dangerous if swallowed: its alkaloids cause liver disease |
+| Healing potion | Yarrow | Achilles healed men wounded by iron with it; a plaster of yarrow and swine's grease heals wounds | Freeman, from Banckes | Chart |
+| Warming draught | Sage | Boiled in ale or wine and drunk for three days as a tonic | Freeman, from Banckes | Chart |
+| Warming draught | Hyssop | Hyssop drunk makes a man well-coloured; a cough and chest remedy | Freeman, from Banckes; Grieve | Chart |
+| Growth tonic | Comfrey | The leaves are cut for a liquid plant feed | Royal Horticultural Society | This pass. Modern gardening, **no period source** |
+| Growth tonic | Chamomile | "Looked upon as the Plant's Physician"; "nothing contributes so much to the health of a garden as a number of Chamomile herbs dispersed about it" | Grieve, A Modern Herbal (1931), undated | This pass. **No period source** |
+| Bitter draught | Wormwood | Bitter; the juice with sweet milk against worms | Freeman, from Banckes | Chart |
+| Bitter draught | Rue | Given for poison and snakebite | Freeman, from Banckes | Chart |
+| Sight potion | Fennel | Serpents sharpen their sight by rubbing on it, so it restores eyesight | Pliny, by way of Freeman and Grieve | Chart |
+| Sight potion | Rue | Steeped in ale for feeble sight | Freeman, from Banckes | Chart |
+| Scent potion | Mint | Rubbed on the teeth it sweetens the breath; strewn on floors | Freeman, from Banckes | Chart. **No period source** for the sense of smell |
+| Scent potion | Hyssop | A strewing herb | Grieve | Chart. **No period source** for the sense of smell |
+| Taste potion | Mint | In a sauce it gives appetite | Freeman, from Banckes | Chart |
+| Taste potion | Sage | A seasoning | Freeman, from the Forme of Cury and the Goodman of Paris | Checked (section 12) |
+| Touch potion | Sage | "salvia confortat nervos manuumque tremores tollit": sage strengthens the nerves and takes away trembling of the hands | Regimen sanitatis Salernitanum, De salvia | This pass, from the Latin text |
+| Touch potion | Betony | Nearly fifty uses in the treatise under the name of Antonius Musa; none is for the hands | Wikipedia; Grieve | Chart. **No period source** for touch |
+| Hearing potion | Betony | For earache | Freeman, from Banckes and the Grete Herball | Checked (section 12) |
+| Hearing potion | Mugwort | Kept travellers from fatigue, sunstroke, wild beasts and evil spirits | Grieve | Chart. **No period source** for hearing; chosen because the potion listens for animals |
+| Repelling potion | Bearbane | Invented for the game; the creator's | none | Game |
+| Repelling potion | Mugwort | Kept travellers from wild beasts and evil spirits | Grieve | Chart |
+
+Also read this pass: Grieve calls chamomile "a preventive and the sole certain remedy for nightmare". She gives no date or source for it.
+
+**Unchecked:** which herbs grow wild along a woodland path and in which months. The foraging list (mint, valerian, comfrey, betony, yarrow, mugwort, vervain, St John's wort) comes from the assistant's general knowledge (R-13).
 
 ## Sources
 
@@ -241,3 +278,7 @@ Also checked:
 - A. J. Carter, Dwale: an anaesthetic from old England, BMJ 319 (1999), 1623-1626: https://pmc.ncbi.nlm.nih.gov/articles/PMC1127089
 - Wikipedia, Assize of Bread and Ale: https://en.wikipedia.org/wiki/Assize_of_Bread_and_Ale
 - Goucher College, 14th-century price list (compiled from Dyer, Myers and Jusserand; agrees with the UC Davis list on eggs, cheese, fowl, pigs, ale and spices): http://faculty.goucher.edu/eng211/c14_price_list.htm
+- M. Grieve, A Modern Herbal (1931), Chamomiles (the plant's physician; nightmare): https://botanical.com/botanical/mgmh/c/chammo49.html
+- Royal Horticultural Society, 3 ways to use comfrey to feed your plants: https://www.rhs.org.uk/advice/grow-your-own/features/making-comfrey-feed
+- Regimen sanitatis Salernitanum, Latin text, De salvia (IntraText): https://www.intratext.com/IXT/LAT0580/_P1M.HTM
+- The project's herb chart, "Herb chart for potion decisions" (2026-12-31), which names the source checked for each statement: https://claude.ai/artifact/LKHvQYsyfh6bAmTF56RNa2
