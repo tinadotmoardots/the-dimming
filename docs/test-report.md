@@ -1,4 +1,10 @@
-# Test report — 0.10.4
+# Test report — 0.10.5
+
+- `node --test tests/game.test.cjs`: 145/145 passed. One test is new: a failed brew names the two herbs that belong together, names two pairs when there are two, says so when there are none, agrees with the recipes for every pair of ingredients, and adds nothing to the save.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file: dried valerian, dried mint and dried wormwood showed "Untried"; the brew failed with "Dried mint and dried valerian belong together, but not with dried wormwood."; the kettle then showed "Known to fail" with the same line, and the family book listed it under Failed brews. No page errors.
+- Not verified in the browser: a failed brew with two pairs or with none, and the checks listed as not verified for 0.10.4 below.
+
+# Earlier report — 0.10.4
 
 - `node --test tests/game.test.cjs`: 144/144 passed. Thirty-one of the 142 tests failed when the rules changed and were brought into line: brews take three processed ingredients, calming tea lists at 11 coins, and order friendship follows the new recipes. Two tests are new: a real 0.10.2 save and a real 0.10.3 save load with everything they hold and a rewritten book (`tests/fixtures/saves-before-0.10.4.json`), and tidying repeats while the cottage is untidy. One test brews all sixteen potions from the starting test herbs.
 - Chrome (headless, Playwright) on the standalone HTML opened as a local file: in a new game the kettle showed three pickers; dried valerian, dried mint and dried chamomile showed "Makes calming tea" and brewed it; swapping in dried rue gave a failed brew noted in the book; the broom tidied, a brew made the cottage untidy, the broom tidied again, and a third click on a tidy cottage cost nothing. The family book listed both family recipes with three ingredients each, and its Brew button made calming tea. The real 0.10.2 and 0.10.3 saves loaded as schema 17 with their unnamed potion, fresh herbs and drying rack kept and two recipes in the book. No page errors.
