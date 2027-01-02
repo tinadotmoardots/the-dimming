@@ -52,13 +52,13 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-33 | Are the third herbs right, and the new recipe for the bitter draught? (0.10.4; the table is in GDD section 29) | As built | T-103 |
 | Q-34 | What do the ward potion, nightmare draught, merry table potion and antidote do, and are those names right? (0.10.4) | Nothing yet; names as built | T-108, T-109, T-110 |
 | Q-35 | Stand-in numbers from 0.10.4: calming tea 11 coins, sleep potion 16, the four new potions 9 or 10, and friendship from orders (calming tea 27) | As built | T-62 |
-| Q-36 | Where is the river bank reached from? (0.11) | From the market square, by the east road to the bridge, as built | T-67 |
-| Q-37 | Is tackle bought, and are hooks ever used up? (0.11) | The rod from Corin and the hooks from Dell, as in 0.10.1; a hook is needed and never lost | T-67 |
-| Q-38 | Which bait catches which size? (0.11) | Worms small, bread medium, a small fish large, as built. Worms are dug in the garden, three for 5 energy | T-67 |
-| Q-39 | Are fish three items by size, and what are they worth? (0.11) | Small, medium and large at 1, 3 and 8 coins; sold to Dell or taken as a gift; not cooked yet | T-67, T-70 |
-| Q-40 | What does a quiet day show, and how many fish can a day give? (0.11) | Nothing on a quiet day; one to three outlines on a rising day, and those are the day's whole catch | T-67 |
-| Q-41 | Which flowers? (0.11) | Rose, lily, violet, iris, columbine and marigold, each sourced. Lavender, peony and primrose wait for a source | T-68 |
-| Q-42 | Do picked flowers wilt, and can one be given to a person outside a meal? (0.11) | No to both, as built | T-68, T-74 |
+| Q-36 | Where is the river bank reached from? (0.11) | From the market square, by the east road to the bridge, as built. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-67 |
+| Q-37 | Is tackle bought, and are hooks ever used up? (0.11) | The rod from Corin and the hooks from Dell, as in 0.10.1; a hook is needed and never lost. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-67 |
+| Q-38 | Which bait catches which size? (0.11) | Worms small, bread medium, a small fish large, as built. Worms are dug in the garden, three for 5 energy. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-67 |
+| Q-39 | Are fish three items by size, and what are they worth? (0.11) | Small, medium and large at 1, 3 and 8 coins; sold to Dell or taken as a gift; not cooked yet. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-67, T-70 |
+| Q-40 | What does a quiet day show, and how many fish can a day give? (0.11) | Nothing on a quiet day; one to three outlines on a rising day, and those are the day's whole catch. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-67 |
+| Q-41 | Which flowers? (0.11) | Rose, lily, violet, iris, columbine and marigold, each sourced. Lavender, peony and primrose wait for a source. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-68 |
+| Q-42 | Do picked flowers wilt, and can one be given to a person outside a meal? (0.11) | No to both, as built. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-68, T-74 |
 | Q-43 | When should the test rod, hooks, worms and bread leave the starting basket? (0.11; she asked for them on 2027-01-02, `docs/creator-notes/notes-after-0.10.5.md`, Entry 1) | Keep them until she says | T-111 |
 
 ### Answers, 2026-12-30
