@@ -127,8 +127,8 @@
     panel.append(detail);
   }
   const lower=id=>G.ITEMS[id].name.toLowerCase();
-  let brewA='',brewB='';
-  function pairNote(a,b){const key=G.pairKey(a,b);if(state.recipes.includes(key))return `Makes ${lower(G.brewResult(a,b).potion)}`;if(state.failures.includes(key))return 'Known to fail';return 'Untried';}
+  let brewPick=['','',''];
+  function pairNote(...ids){const key=G.pairKey(...ids);if(state.recipes.includes(key))return `Makes ${lower(G.brewResult(...ids).potion)}`;if(state.failures.includes(key))return 'Known to fail';return 'Untried';}
   function renderWorkbench(){
     const panel=$('workbench-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','',room==='main'?'Hearth':'Workbench'));panel.append(heading);
@@ -140,7 +140,7 @@
       if(p.overnight){const hung=Object.values(state.rack).reduce((a,b)=>a+b,0);line.append(element('span','',`${hung} / ${p.capacity} drying`));}
       box.append(line);
       if(!state.equipment.includes(p.equipment))box.append(element('p','muted','Not owned'));
-      else for(const id of Object.keys(p.outputs)){const action={type:'process',process:pid,item:id},why=G.available(state,action);box.append(checkedButton(`${p.name} ${lower(id)}`,action,why&&state.inventory[id]?why:`${state.inventory[id]} held · −${p.cost} energy`));}
+      else{const can=Object.keys(p.outputs).filter(id=>state.inventory[id]>0);if(!can.length)box.append(element('p','muted',p.overnight?'Nothing held to dry':'Nothing held to grind'));for(const id of can){const action={type:'process',process:pid,item:id},why=G.available(state,action);box.append(checkedButton(`${p.name} ${lower(id)}`,action,why||`${state.inventory[id]} held · −${p.cost} energy`));}}
       if(p.overnight)box.append(element('span','muted','Ready after a night'));
       grid.append(box);
     }
@@ -148,12 +148,13 @@
     const box=element('div','plot-detail'),line=element('div','garden-line');line.append(element('strong','',G.EQUIPMENT[G.BREW.equipment].name));box.append(line);
     const held=Object.keys(G.INGREDIENTS).filter(id=>state.inventory[id]>0);
     if(!state.equipment.includes(G.BREW.equipment))box.append(element('p','muted','Not owned'));
-    else if(held.length<2){const b=element('button','activity');b.type='button';b.disabled=true;b.append(element('span','','Brew'),element('span','cost','Needs two different ingredients'));box.append(b);}
+    else if(held.length<G.BREW_SIZE){const b=element('button','activity');b.type='button';b.disabled=true;b.append(element('span','','Brew'),element('span','cost','Needs three different dried or ground ingredients'));box.append(b);}
     else{
-      if(!held.includes(brewA))brewA=held[0];if(!held.includes(brewB)||brewB===brewA)brewB=held.find(id=>id!==brewA);
-      const pick=(value,other,label,set)=>{const select=element('select','seed-select');select.setAttribute('aria-label',label);for(const id of held){if(id===other)continue;const opt=element('option','',`${G.ITEMS[id].name} (${state.inventory[id]})`);opt.value=id;select.append(opt);}select.value=value;select.addEventListener('change',()=>{set(select.value);renderWorkbench();});return select;};
-      box.append(pick(brewA,brewB,'First ingredient',v=>{brewA=v;}),pick(brewB,brewA,'Second ingredient',v=>{brewB=v;}),element('span','muted',pairNote(brewA,brewB)));
-      const action={type:'brew',ingredients:[brewA,brewB]},why=G.available(state,action);box.append(checkedButton('Brew',action,why||`−${G.BREW.cost} energy`));
+      // Three pickers. Each offers what is held and not chosen in another, so the three always differ.
+      for(let i=0;i<G.BREW_SIZE;i++)if(!held.includes(brewPick[i])||brewPick.indexOf(brewPick[i])!==i)brewPick[i]=held.find(id=>!brewPick.includes(id));
+      const pick=(i,label)=>{const select=element('select','seed-select');select.setAttribute('aria-label',label);for(const id of held){if(brewPick.includes(id)&&brewPick[i]!==id)continue;const opt=element('option','',`${G.ITEMS[id].name} (${state.inventory[id]})`);opt.value=id;select.append(opt);}select.value=brewPick[i];select.addEventListener('change',()=>{brewPick[i]=select.value;renderWorkbench();});return select;};
+      box.append(pick(0,'First ingredient'),pick(1,'Second ingredient'),pick(2,'Third ingredient'),element('span','muted',pairNote(...brewPick)));
+      const action={type:'brew',ingredients:[...brewPick]},why=G.available(state,action);box.append(checkedButton('Brew',action,why||`−${G.BREW.cost} energy`));
     }
     grid.append(box);panel.append(grid);
   }
@@ -275,19 +276,19 @@
     const toggle=$('book-toggle');toggle.setAttribute('aria-pressed',String(bookOpen));
     if(!bookOpen)return;
     const heading=element('div','section-heading');heading.append(element('h2','','Family recipe book'));const close=element('button','secondary','Close');close.type='button';close.addEventListener('click',()=>{bookOpen=false;render();});heading.append(close);page.append(heading);
-    const byPotion={};for(const key of state.recipes){const [a,b]=key.split('+'),potion=G.brewResult(a,b).potion;(byPotion[potion]=byPotion[potion]||[]).push([a,b]);}
+    const byPotion={};for(const key of state.recipes){const ids=key.split('+'),potion=G.brewResult(...ids).potion;(byPotion[potion]=byPotion[potion]||[]).push(ids);}
     const recipes=bookSection('recipes',`Recipes (${state.recipes.length})`);
     if(!state.recipes.length)recipes.append(element('p','muted','No recipes recorded.'));
     for(const [potion,pairs] of Object.entries(byPotion)){
       const entry=element('div','book-entry');entry.append(element('strong','',G.ITEMS[potion].name),element('p','muted',G.POTIONS[potion].description));
-      for(const [a,b] of pairs){const ready=state.inventory[a]>0&&state.inventory[b]>0,missing=[a,b].filter(id=>!state.inventory[id]).map(lower);const row=element('div','book-recipe'),text=element('p','book-row');text.append(element('span','',`${G.ITEMS[a].name} + ${lower(b)}`),element('small',ready?'ready':'muted',ready?'Have the ingredients':`Need ${missing.join(' and ')}`));const action={type:'brew',ingredients:[a,b]},why=G.available(state,action);row.append(text,checkedButton('Brew',action,why||`−${G.BREW.cost} energy`));entry.append(row);}
+      for(const ids of pairs){const ready=ids.every(id=>state.inventory[id]>0),missing=ids.filter(id=>!state.inventory[id]).map(lower);const row=element('div','book-recipe'),text=element('p','book-row');text.append(element('span','',`${G.ITEMS[ids[0]].name} + ${ids.slice(1).map(lower).join(' + ')}`),element('small',ready?'ready':'muted',ready?'Have the ingredients':`Need ${missing.join(' and ')}`));const action={type:'brew',ingredients:ids},why=G.available(state,action);row.append(text,checkedButton('Brew',action,why||`−${G.BREW.cost} energy`));entry.append(row);}
       recipes.append(entry);
     }
     page.append(recipes);
     const ingredients=bookSection('ingredients',`Ingredients (${Object.keys(G.INGREDIENTS).length})`),known=G.knownProperties(state);
     for(const id of Object.keys(G.INGREDIENTS)){const row=element('p','book-row');row.append(element('span','',`${G.ITEMS[id].name} (${state.inventory[id]} held)`),element('small','muted',known[id].length?known[id].map(p=>G.PROPERTIES[p].name).join(', '):'Unknown'));ingredients.append(row);}
     page.append(ingredients);
-    if(state.failures.length){const failures=bookSection('failures',`Failed brews (${state.failures.length})`);for(const key of state.failures){const [a,b]=key.split('+');failures.append(element('p','book-row muted',`${G.ITEMS[a].name} + ${lower(b)}`));}page.append(failures);}
+    if(state.failures.length){const failures=bookSection('failures',`Failed brews (${state.failures.length})`);for(const key of state.failures){const ids=key.split('+');failures.append(element('p','book-row muted',`${G.ITEMS[ids[0]].name} + ${ids.slice(1).map(lower).join(' + ')}`));}page.append(failures);}
   }
   function render(){
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.locationInfo(state.location);

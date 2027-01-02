@@ -256,7 +256,11 @@ One coin is a farthing. **Checked** means the price converts a source in `docs/h
 | Herb seeds (sage, rue, wormwood, hyssop, fennel, mint, chamomile, mugwort, yarrow, comfrey) | one | 2 | Game, level with silverleaf seed |
 | Herb seeds (betony, poppy, henbane, valerian, vervain, St John's wort) | one | 3 | Game, level with emberroot seed |
 | Harvested herbs | handful or root | 1 to 4 | Game: leaves 1 or 2, roots and poppy heads 3 or 4 |
-| Calming tea | one | 6 | Creator (0.4 review) |
+| Dried herbs (0.10.2) | | 2 to 5 | Game: drying adds 1 to the fresh herb |
+| Ground valerian; ground comfrey (0.10.2) | | 6; 5 | Game: grinding adds 1 to the dried root |
+| Sleep potion; healing potion (0.10.2) | one | 16; 14 | Game. The sleep potion was 12; raised in 0.10.4 because its three ingredients list at 14 (stand-in) |
+| Ward potion; nightmare draught; merry table potion; antidote (0.10.4) | one | 10; 10; 9; 9 | Game: two coins over the three ingredients (stand-in) |
+| Calming tea | one | 11 | Game. Raised from 8 in 0.10.4 because its three ingredients list at 9 (stand-in). Before that it was 6, the creator's figure from the 0.4 review; raised in 0.10.2 because valerian and mint list at 6 together (stand-in) |
 | Warming draught, growth tonic | one | 8, 10 | Game, unchanged from 0.4 |
 | Dust; silverleaf seed; emberroot seed | one | 6; 2; 3 | Game, unchanged from 0.4 |
 | Wild herbs; silverleaf leaves | handful | 1 | Game |
@@ -268,8 +272,11 @@ One coin is a farthing. **Checked** means the price converts a source in `docs/h
 | Sight, scent, taste, touch and hearing potions | one | 40 | Game: five days' wages |
 | Repelling potion | one | 16 | Game |
 | Bitter draught | one | 3 | Game: it has no known use |
-| Unnamed potions UP1 to UP11 | one | 8 to 56 | Game: the two ingredients plus 2, until each is named |
+| Unnamed potions UP12 to UP629 (0.10.2) | one | 4 to 13 | Game: the two ingredients plus 2, until each is named |
+| Unnamed potions UP1 to UP11 | one | 8 to 56 | Game. Retired in 0.10.2: they were made from the invented ingredients and can no longer be brewed |
 | Love potion | | none | It does not exist |
+
+**Retired in 0.10.2 (creator, 2026-12-31):** silverleaf, emberroot, wild herbs, rare mushrooms and everything made from them keep the prices above so that a save holding some can sell them to Dell. They are not found, sold or made any more. Wardbush is now called Bearbane at the same prices.
 
 A named potion that customers order always lists for more than its two ingredients. Drying and grinding always raise the price. Tests check both.
 

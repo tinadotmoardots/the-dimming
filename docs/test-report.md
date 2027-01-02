@@ -1,4 +1,27 @@
-# Test report — 0.10.1
+# Test report — 0.10.4
+
+- `node --test tests/game.test.cjs`: 144/144 passed. Thirty-one of the 142 tests failed when the rules changed and were brought into line: brews take three processed ingredients, calming tea lists at 11 coins, and order friendship follows the new recipes. Two tests are new: a real 0.10.2 save and a real 0.10.3 save load with everything they hold and a rewritten book (`tests/fixtures/saves-before-0.10.4.json`), and tidying repeats while the cottage is untidy. One test brews all sixteen potions from the starting test herbs.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file: in a new game the kettle showed three pickers; dried valerian, dried mint and dried chamomile showed "Makes calming tea" and brewed it; swapping in dried rue gave a failed brew noted in the book; the broom tidied, a brew made the cottage untidy, the broom tidied again, and a third click on a tidy cottage cost nothing. The family book listed both family recipes with three ingredients each, and its Brew button made calming tea. The real 0.10.2 and 0.10.3 saves loaded as schema 17 with their unnamed potion, fresh herbs and drying rack kept and two recipes in the book. No page errors.
+- Not verified in the browser: brewing each of the other fifteen potions by hand, the scent potion, a narrow window, and every scene at night.
+- Not verified: Safari, and browser storage behaviour on the creator's Mac.
+- Not verified against sources: the third herb of nine recipes (`docs/historical-reference.md` section 13, T-107).
+
+# Earlier report — 0.10.3
+
+- `node --test tests/game.test.cjs`: 142/142 passed. Two tests are new: a new game holds 20 of each of the sixteen herbs and each can be hung to dry at once; and a save holding only silverleaf and emberroot seeds is given seeds it can plant. The older tests start from a game without the 20 test herbs.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file: in a new game valerian was chosen in the seed row and planted in a bed with real mouse clicks; a game begun in 0.10.1, both as 0.10.1 saved it and as 0.10.2 had rewritten it, loaded as schema 16 with the four starting seeds offered in the garden, mint planted, and its 12 silverleaf seeds kept. No page errors.
+- The planting fault the creator reported was not reproduced in a new 0.10.2 game. It was reproduced only with a game begun in 0.10.1. Whether that is what she met is not confirmed.
+- Not verified in the browser: foraging, the wilderness search, drinking a healing potion, brewing with each of the sixteen herbs, and every scene at night.
+- Not verified: Safari, and browser storage behaviour on the creator's Mac.
+
+# Earlier report — 0.10.2
+
+- `node --test tests/game.test.cjs`: 140/140 passed. The count fell from 148 because twelve tests that built an older save by cutting down a current one were replaced by three that load a real save of every schema from 1 to 14, made with the 0.10.1 source (`tests/fixtures/saves-before-0.10.2.json`). 53 tests were rewritten for the real herbs. New tests: fresh herbs brew and differ from dried; the sleep and healing potions; the recipe table; foraging by season; the retired ingredients; Bearbane at 10% and always by the fifth search.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file: a save written by 0.10.1 (schema 14) loaded with its silverleaf seeds kept, its beds cleared and the family book rewritten; in a new game mint was hung to dry, dried valerian was ground, calming tea was brewed from dried valerian and mint, and a sleep potion was brewed from poppy and betony and recorded in the book. No page errors.
+- Not verified in the browser: foraging, the wilderness search, drinking a healing potion, the garden with sixteen kinds of seed, and every scene at night.
+- Not verified: Safari, and browser storage behaviour on the creator's Mac.
+
+# Earlier report — 0.10.1
 
 - `node --test tests/game.test.cjs`: 148/148 passed. Two tests are new: tools and tackle on sale at the right place, with metal goods at Dell's and wooden goods at Corin's; and the schema 13 migration keeping every item, Dell's unpaid sales and his last receipt. The record test now allows a unit on things that are not food, and five version checks moved from 13 to 14.
 - Chrome (headless, Playwright) on the standalone HTML opened as a local file: a save written by 0.10 (schema 13) loaded; a rod, barrel and churn were bought from Corin, a knife, hooks, axe, brass pot and spit from Dell, and a pot, candles and quern from Petra; Dell's pop up drew the new shapes. No page errors.

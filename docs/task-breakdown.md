@@ -35,6 +35,22 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-22 | Who sells which food, and in which seasons? (0.10; the list is in `docs/items-and-economy.md` section 7) | As built. Answered in part 2026-12-30: the farm sells vegetables in season too, Dell sells what cannot be got in town, and each place sells what makes sense for the building (Entry 2) | T-62, T-63 |
 | Q-23 | Should storage and the basket limit (T-60) be their own patch? (0.10) | Yes. Agreed by the creator 2026-12-30 (Entry 3) | T-60 |
 | Q-17 | The word "brownie" is first found about 200 years after the game's period; the medieval English name is "portune". Keep "brownie"? Which chores do they do? | Keep "brownie"; chores are proposed when the secret is designed | T-98 |
+| Q-24 | "Remove the invented ingredients": does that include wild herbs and rare mushrooms as well as silverleaf and emberroot? (0.10.2) | Yes, as built. Rare mushrooms at the full moon were her idea in 0.5 and can come back when she adds fantasy | T-104 |
+| Q-25 | For which herbs should fresh and dried behave differently? (0.10.2) | Every herb, as built: the fresh and dried forms are different ingredients. The herbs whose sources differ by form are in GDD section 28 | T-101 |
+| Q-26 | Are the pairings right for the eleven potions she did not specify? (0.10.2; the table is in GDD section 28) | As built | T-103 |
+| Q-27 | What does the sleep potion do, and how much Health does the healing potion restore? (0.10.2) | Nothing yet; 25 Health | T-101 |
+| Q-28 | She asked for 2-3 herbs in the sleep and healing potions and the kettle takes two. Should a brew take a third ingredient? (0.10.2) | Not until potion making is redesigned | T-101 |
+| Q-29 | What should henbane, vervain and St John's wort make? (0.10.2; nine suggestions are in GDD section 28) | Dwale from henbane and poppy, a merry-table draught from vervain and mint, a ward from St John's wort and fennel | T-102, T-103 |
+| Q-30 | Stand-in numbers from 0.10.2: starting seeds (six each of mint, valerian, comfrey, chamomile), calming tea at 8 coins, what foraging finds and that winter finds nothing, and friendship from orders now that herbs take 6 to 12 days | As built | none |
+| Q-31 | When should the 20 test herbs leave the starting inventory, and should Bearbane leaves or dried herbs be added to them meanwhile? (0.10.3) | Keep the 20 fresh herbs until she says | T-106 |
+| T-107 | Check the third herb of each recipe against the period sources and correct the table (0.10.4) | S | Q-33 | Every line of historical-reference section 13 has a source or is marked as having none |
+| T-108 | A series of quests helping the town get ready for a festival, with the ward potion in it (creator 2027-01-02). Design first | L | The creator's say on the festival; Q-34 | The creator has accepted a written outline |
+| T-109 | Mitzie's nightmares return and this time the monster may be real, with the nightmare draught as the way in (creator 2027-01-02). Design first | M | The creator's say; Q-34 | The creator has accepted a written outline |
+| T-110 | Give the merry table potion its effect at a dinner party | S | Q-34 | Drinking or serving it changes a party's result |
+| Q-32 | With three ingredients there are 969 combinations. Should only the named recipes brew, with every other three failing? (0.10.4) | Yes, as built. The other way, an unnamed potion for every combination, gives 953 of them. On 2027-01-02 she agreed the count went up and left the fix undecided (notes after 0.10.3, Entry 2, with four suggestions) | T-101, T-103 |
+| Q-33 | Are the third herbs right, and the new recipe for the bitter draught? (0.10.4; the table is in GDD section 29) | As built | T-103 |
+| Q-34 | What do the ward potion, nightmare draught, merry table potion and antidote do, and are those names right? (0.10.4) | Nothing yet; names as built | T-108, T-109, T-110 |
+| Q-35 | Stand-in numbers from 0.10.4: calming tea 11 coins, sleep potion 16, the four new potions 9 or 10, and friendship from orders (calming tea 27) | As built | T-62 |
 
 ### Answers, 2026-12-30
 
@@ -62,6 +78,8 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | R-10 | What each building looked like inside and out: cruck cottage, tavern, forge, tannery, mill, bakehouse. Used to make picture prompts accurate | M | T-58 |
 | R-11 | Carriers and trade: carting costs, travel times, market days, fairs | S | T-66 |
 | R-12 | Household spirits in the period: were brownies known (creator's question, notes after 0.9 section 5). Done 2026-12-30, `docs/historical-reference.md` section 11; the date of Gervase's book is still unchecked | S | T-98, Q-17 |
+| R-13 | Where the sixteen herbs grow wild and in which months, for the foraging list | S | T-105 |
+| T-106 | Remove the 20 test herbs from a new game when the creator has finished testing (`TEST_HERBS`) | S | Q-31 | A new game starts with no herbs again and the tests use the real start |
 
 ## 3. Build tasks
 
@@ -159,6 +177,16 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | T-100 | More dynamic forest options: each woodland activity does something, and what is on offer changes (creator, Entry 3: "currently most of them don't actually do anything") | M | Creator's say on what each should do | No woodland activity only prints a line |
 
 Also from these notes: fishing (T-67) must use the day's `fishRising` roll that Observe the stream reports; the mine (T-69) opens from the cave on the mountain scene; the larger settlement lies down the south road through the wilderness and is not a place yet; unnamed potions UP1 to UP11 need names, effects and buyers; the bakehouse (id `eatery`) sells and bakes nothing until cooking (T-70 to T-72).
+
+### J. Potions from real herbs (creator notes after 0.10.1, Entry 1)
+
+| ID | Task | Size | Needs | Done when |
+|---|---|---|---|---|
+| T-101 | Potion making as a game of its own: a design proposal first, then a build. Easy basics, hours of experimenting (her words). Covers a third ingredient, steps such as steeping, boiling and stamping, and where fresh and dried matter | L | Q-25, Q-27, Q-28 | The creator has accepted a written design; then the kettle works that way |
+| T-102 | **On hold (creator 2027-01-02).** Poisons: what a poison is, what it is used on, who buys one and what the antidote is | M | The creator's say; Q-29 | At least one poison and its antidote exist and do something |
+| T-103 | Name, price and give an effect to unnamed potions, taken from period recipes | M | Q-26, Q-29 | The suggestions she accepts in GDD section 28 are potions with a use |
+| T-104 | Bring fantasy back in, one piece at a time and only where she chooses: candidates are rare mushrooms at the full moon, Dust in a brew, and herbs gathered at Midsummer | M | The creator's say | Each piece is logged in the creator notes before it is built |
+| T-105 | Check which herbs grow wild near woods and streams and when, and bring the foraging list into line (R-13) | S | R-13 | The foraging list cites a source in `docs/historical-reference.md` |
 
 ### I. Later, not sized
 

@@ -1,6 +1,40 @@
 # Development plan
 
-## Current milestone: 0.10.1 — Tools and tackle
+## Current milestone: 0.10.4 — Three-herb potions
+
+Built from the creator's notes of 2027-01-02 (`docs/creator-notes/notes-after-0.10.3.md`, Entry 1). Details and the recipe table are in GDD section 29.
+
+- The cottage can be tidied more than once a day.
+- Only dried and ground ingredients brew, and a potion takes three different ones.
+- Sixteen potions, one recipe each: the twelve there were, and a ward potion, a nightmare draught, a merry table potion and an antidote. Any other three ingredients fail.
+- Poisons are on hold.
+- Save schema 17; older saves keep everything they hold, and the book is rewritten.
+
+Not built, from the same notes: quests to help the town get ready for a festival (T-108), and Mitzie's nightmares returning with a real monster (T-109).
+
+Waiting on the creator: whether only named recipes should brew (Q-32), the third herbs (Q-33), what the four new potions do (Q-34), and the stand-in prices (Q-35).
+
+## Previous milestone: 0.10.2 and 0.10.3 — Real herbs
+
+
+Built from the creator's notes of 2026-12-31 (`docs/creator-notes/notes-after-0.10.1.md`, Entry 1). Details and the recipe table are in GDD section 28.
+
+- The invented ingredients are retired: silverleaf, emberroot, wild herbs and rare mushrooms. Wardbush stays and is called Bearbane.
+- Bearbane is found on 10% of searches and always by the fifth search.
+- The sixteen real herbs brew fresh or dried, and the two forms are different ingredients. Valerian and comfrey can be ground once dried.
+- Calming tea is dried valerian and mint. A sleep potion (poppy and betony) and a healing potion (ground comfrey and yarrow) are new. The other nine potions each have a pair of real herbs.
+- Foraging finds real herbs in season. Save schema 15; older saves keep everything they hold.
+- 0.10.3 (Entry 2): a save left with only silverleaf and emberroot seeds is given seeds it can plant (schema 16), and a new game starts with 20 of every herb for the creator's testing.
+
+Waiting on the creator: which ingredients count as invented (Q-24), where fresh and dried should differ (Q-25), the eleven pairings she did not name (Q-26), what the sleep potion does (Q-27), a third ingredient (Q-28), what to make of henbane, vervain and St John's wort (Q-29), and the stand-in numbers (Q-30).
+
+### Potion making, poisons and where the magic comes in (creator, 2026-12-31; not built)
+
+- **Potion making should feel like a mini game of its own:** easy to learn the basics, with hours of experimenting. Design first (T-101).
+- **Potions and poisons:** the game should have both. Poisons are not designed (T-102). On 2027-01-02 she put poisons on hold.
+- **The magic creeps out slowly and steadily:** start mundane and real; she chooses where fantasy is added (T-104). The 618 unnamed potions were the room for it (T-103); from 0.10.4 they can no longer be made.
+
+## Previous milestone: 0.10.1 — Tools and tackle
 
 Built: 23 tools and tackle items with prices, on sale at Petra's, Corin's workshop and Dell's stall (metal goods come with Dell until there is a smith). Nothing uses them yet, which the creator said is fine. Save schema 14. Details are in GDD section 27.
 

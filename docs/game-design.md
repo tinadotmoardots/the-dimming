@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.24 · Tools and tackle (prototype 0.10.1)  
-**Status:** Prototype 0.10.1 implemented (tools and tackle on sale; the creator's decisions on Dell and storage; see section 27). Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
+**Version:** 0.27 · Three-herb potions (prototype 0.10.4)  
+**Status:** Prototype 0.10.4 implemented (three processed ingredients to a potion, sixteen potions, tidying more than once; see section 29). Before it, 0.10.2 (the invented ingredients removed, potions made from the sixteen real herbs fresh or dried, Bearbane, a sleep potion and a healing potion; see section 28). Prototype 0.10.1 implemented (tools and tackle on sale; the creator's decisions on Dell and storage; see section 27). Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -561,6 +561,22 @@ From 2026-12-30 the creator's decisions are logged in her own words in `docs/cre
 | D-127 | Go-ahead for milestone 0.10, the item record (`docs/creator-notes/notes-after-0.9.1.md`, Entry 1): "confirm with me anything you need my decisions on, and use the research (or notes about it if you haven't yet) to decide what to include, how much it should cost, and how it's obtained." | Creator | Built in 0.10, with selling to Dell from D-126. Six defaults await her answer (section 26) |
 | D-128 | Notes given before she had seen the 0.10 pull request (`docs/creator-notes/notes-after-0.9.1.md`, Entry 2): the farm sells vegetables too, within season; Dell sells things that cannot be got in town yet; what each place sells makes sense for the building; add a bunch of items in preparation for system design, and it is fine to buy and sell items without any usage; start with the potion ingredients; seeds for alchemy and potions come from research into the lore and medicine of the period, giving what can be grown, when, how long it takes and what it is used for. | Creator | Built in 0.10 for stock and for sixteen medicinal herbs; later passes add other kinds of item |
 | D-129 | "yeah, I agree with all of that." (`docs/creator-notes/notes-after-0.9.1.md`, Entry 3), in reply to: Dell pays half price, his coins arrive at the cottage on waking, he buys anything with a price, storage with a carry limit gets its own patch, and the next passes of items are tools and tackle, then flowers, gems and animal parts. | Creator | The four were built in 0.10; tools and tackle built in 0.10.1 |
+| D-130 | "We should have potions and poisons" and "The potion making should feel like a mini game of it's own, easy to learn the basics, but you should be able to spend hours boiling and toiling, just figuring out what you can do." (`docs/creator-notes/notes-after-0.10.1.md`, Entry 1, section 2). | Creator | Planning notes, not built (section 28; T-101, T-102) |
+| D-131 | "Let's remove the invented ingredients. I'd like to start mundane and realistic, once the game is grounded, I can figure out where to strategically add the fantasy." (Entry 1, section 3). Built in 0.10.2: silverleaf, emberroot, wild herbs and rare mushrooms are retired. | Creator | Which ingredients count as invented is the assistant's reading (Q-24) |
+| D-132 | "Keep Wardbush but let's call it Bearbane." "Keep it at 10%, but then guarantee the player will find it within 5 attempts." (Entry 1, section 4). | Creator | Built in 0.10.2 |
+| D-133 | "Changing my mind on the ruling that all herbs must be dried first. For some, whether or not it's dried will change how it's used and the effect it has." (Entry 1, section 5). This replaces the 0.9.1 rule that a fresh ingredient fails in a brew. | Creator | Built in 0.10.2 with every herb's fresh and dried forms as different ingredients (Q-25) |
+| D-134 | "For the calming tea, we're going to make that Valerian and mint or some other spring herb" (Entry 1, section 6). | Creator | Built as dried valerian and mint |
+| D-135 | "Let's include a sleep potion, with 2-3 herbs that make sense for it." "A healing potion, with 2-3 herbs that make sense for it." "Let's use appropriate combinations for the existing potions, then tell me what we've got left unused, and make some history/legend accurate suggestions to use the rest up." (Entry 1, section 6). Built with two herbs each, since the kettle takes two. | Creator | The pairings are proposals (Q-26); the unused herbs and the suggestions are in section 28 |
+| D-136 | "I want this to feel like the magic creeps out at you, slowly and steadily." (Entry 1, section 3). | Creator | A planning note: no fantasy is added to herbs or potions without her say (section 28; T-104) |
+| D-137 | "I started with seeds, but I can't plant them." (`docs/creator-notes/notes-after-0.10.1.md`, Entry 2, section 1). | Creator | Fixed in 0.10.3: a game with nothing growing and no plantable seed is given the starting seeds (section 28) |
+| D-138 | "I'd like to begin the game with 20 of every herb so I can test that they work as intended." (Entry 2, section 2). | Creator | Built in 0.10.3 as a testing asset: 20 of each of the sixteen herbs in a new game (section 28) |
+| D-139 | "should be able to tidy multiple times" (`docs/creator-notes/notes-after-0.10.3.md`, Entry 1, section 1). | Creator | Built in 0.10.4 (section 29) |
+| D-140 | "I'm not so sure about poisons anymore, let's hold off on those for now." (Entry 1, section 2). This sets aside D-130's "potions and poisons" until she says. | Creator | Poisons on hold; T-102 parked |
+| D-141 | "I like the idea for the ward, we could do a series of quests where you help the town get ready for a festival." (Entry 1, section 3). | Creator | The ward potion is built in 0.10.4. The festival quests are a planning note (T-108) |
+| D-142 | "a nightmare draught for Mitzie could also lead into a quest, she starts having nightmares again and this time it really is a monster maybe?" (Entry 1, section 3). | Creator | The nightmare draught is built in 0.10.4. The quest is a planning note (T-109) |
+| D-143 | "merry table guest potion sounds great too" and "rue and wormwood antidote sounds good too." (Entry 1, section 3). | Creator | Both potions are built in 0.10.4, with no effect yet (Q-34) |
+| D-144 | "we have way too many potion combinations right now." "remove any potion combo that uses unprocessed ingredients" and "let's make potions require three ingredients total" (Entry 1, section 4). This replaces D-133's fresh herbs in the kettle and answers Q-28. | Creator | Built in 0.10.4. That only named recipes brew is the assistant's reading (Q-32) |
+| D-145 | "Keep all the potions we have currently, add the ones I've mentioned here." (Entry 1, section 4). | Creator | Built in 0.10.4: sixteen potions |
 
 ## 11. Brainstorm inbox
 
@@ -830,3 +846,109 @@ Built from D-128 ("add a bunch of items in preparation for system design and ref
 Next passes of items, in the order she agreed: flowers, gems, animal parts. Storage and the carry limit are their own patch (T-60).
 
 Open for the creator: which tools the player owns at the start (the proposal gave a cooking pot, a knife and board, and a pail); every price marked estimate.
+
+## 28. 0.10.2 — real herbs, Bearbane, fresh and dried, sleep and healing potions
+
+Built from the creator's notes of 2026-12-31 (`docs/creator-notes/notes-after-0.10.1.md`, Entry 1; D-130 to D-136). Read her words there before changing any of this.
+
+- **Invented ingredients removed (D-131):** silverleaf, emberroot, wild herbs and rare mushrooms are no longer found, sold, grown, dried, ground or brewed. Their item records stay, tagged `retired`, so an older save keeps what it holds and can sell it to Dell. Removing wild herbs and rare mushrooms is the assistant's reading of "the invented ingredients" and is open (Q-24).
+- **Bearbane (D-132):** Wardbush is called Bearbane wherever the player sees it. The ids `bushLeaf`, `driedBushLeaf` and `bushCutting` are unchanged. Each search of the wilderness has a 10% chance, and the fifth search in a row without a find always finds the bush. The count is `state.bushMisses` and starts again after a find.
+- **Fresh and dried (D-133):** a herb no longer has to be dried before it brews. Each herb's fresh form and dried form are two different ingredients. Valerian and comfrey roots can be ground once dried, and the ground root is a third ingredient. There are 36 ingredients: 16 fresh herbs, 16 dried, 2 ground roots, and bearbane leaves fresh and dried. Every pair brews, so there are 630 pairs: 12 named potions and 618 unnamed ones, UP12 to UP629. No brew fails any more.
+- **Foraging:** the woodland path gives one handful of a real herb that grows wild and is in season: mint, valerian, comfrey, betony, yarrow, mugwort, vervain or St John's wort. Rain doubles it and the sight potion adds one. Nothing is found in winter. The list is a stand-in (Q-30).
+- **New potions (D-135):** the sleep potion has no effect yet. The healing potion restores 25 Health and is refused at full Health. Nothing lowers Health yet.
+- **Starting seeds:** six each of mint, valerian, comfrey and chamomile, the herbs of the two inherited recipes (stand-in).
+- **Calming tea** lists at 8 coins, up from 6, because its two ingredients now list at 6 together (stand-in).
+- **Friendship from orders** still follows the 0.5.1 rule, so it rose with the real growing times: calming tea 19 (was 5), growth tonic 13 (was 9), warming draught 17 (was 6). Open (Q-30).
+- **Save:** schema 15. A schema 14 save loads with nothing thrown away: retired items stay in the inventory, retired herbs come back off the drying rack, a bed of silverleaf or emberroot is cleared with its seed returned, brewed potions are kept, and the family book is rewritten with the two inherited recipes as they now stand. Older schemas go through the same step. The tests load a real save of every older schema, made with the 0.10.1 source (`tests/fixtures/saves-before-0.10.2.json`).
+- **0.10.3 (D-137, D-138):** schema 16, the same shape as 15. A game begun in 0.10.1 and opened in 0.10.2 held only silverleaf and emberroot seeds, which cannot be planted. Any save with nothing growing and no plantable seed is now given the starting seeds on loading; the old seeds are kept. A new game also starts with 20 of each of the sixteen herbs so that the creator can test them. This is a testing asset (`TEST_HERBS` in `src/game.js`), to be removed when she says (Q-31).
+
+### Recipes
+
+Calming tea as valerian and mint is the creator's (D-134). Every other pairing, and which form each recipe takes, is the assistant's proposal. The source for each line is in `docs/historical-reference.md` section 13.
+
+| Potion | Recipe | Why these two |
+|---|---|---|
+| Calming tea | Dried valerian, mint | The creator's choice. Valerian was the period's root for calm and sleep |
+| Sleep potion | Poppy, betony | Poppy brings sleep in every herbal. Betony juice was drunk at bedtime against bad dreams |
+| Healing potion | Ground comfrey, yarrow | Comfrey root was packed round broken limbs. Yarrow was the plaster for wounds made by iron |
+| Warming draught | Sage, dried hyssop | Sage boiled in ale was a three-day tonic. Hyssop drunk "makes a man well-coloured" |
+| Growth tonic | Comfrey, chamomile | No medieval source. Comfrey leaf is a plant feed today, and chamomile was later called "the plant's physician" |
+| Bitter draught | Dried wormwood, rue | The two bitterest herbs in the garden. Both were given against worms and poison |
+| Sight potion | Dried fennel, dried rue | Serpents sharpened their sight on fennel. Rue steeped in ale was drunk for feeble sight |
+| Scent potion | Dried mint, dried hyssop | Both were strewn on floors and valued for their smell. No remedy for the sense of smell was found |
+| Taste potion | Mint, sage | Mint in a sauce "gives appetite". Sage was the kitchen's seasoning |
+| Touch potion | Dried sage, dried betony | The Salerno health poem says sage strengthens the nerves and takes away trembling of the hands |
+| Hearing potion | Betony, mugwort | Betony was the earache herb. Mugwort kept travellers from wild beasts, which the potion listens for |
+| Repelling potion | Dried bearbane, dried mugwort | Bearbane is the creator's plant. Mugwort protected travellers from wild beasts and evil spirits |
+
+### Left unused, and suggestions
+
+The creator asked what is left unused and for suggestions that fit history and legend. Three herbs are in no named recipe: **henbane, vervain and St John's wort**. Several others are used only once. None of the suggestions below is built, and each is hers to accept, change or drop.
+
+| Suggestion | Herbs | What the books say | Where it could fit |
+|---|---|---|---|
+| Dwale, a surgeon's sleeping draught | Henbane, poppy | A real English recipe of the 1100s to 1400s: opium and henbane with hemlock, bryony, lettuce, gall and vinegar in wine. The patient was woken with vinegar and salt | The first poison. Strong enough to put down an animal or a person, and deadly if misused |
+| A draught to make guests merry | Vervain, mint | "Four leaves and four roots of vervain in wine, sprinkled about the house, make folk merry at table" | A bonus at a dinner party |
+| Demon-flight, a ward | St John's wort, fennel | St John's wort was called fuga daemonum. It was hung over doors with fennel on Midsummer's Eve against evil | A potion with nothing to ward off yet. A quiet first place for the magic to show |
+| An antidote | Rue, wormwood | Rue was "the antidote of poisons". The ancients held wormwood an antidote to hemlock and toadstools | The bitter draught already is this pair and has no use. It could become the antidote once poisons exist |
+| A draught against nightmares | Betony, chamomile | Betony leaves round the neck or the juice at bedtime controlled dreams. A later herbal calls chamomile "the sole certain remedy for nightmare" | Mitzie's tea, as a second and better answer than calming her |
+| A draught for courage | Fennel, betony | Warriors drank fennel for courage. Betony powder in warm water and wine cures fearfulness | Facing a hostile animal, or a frightened townsperson |
+| A peace draught | Valerian, vervain | A 14th-century recipe uses valerian to stop men fighting | An order from Bram at the tavern |
+| A wound oil | St John's wort, yarrow | A red oil from the flowers was used on wounds, perhaps by the Knights Hospitaller | A stronger healing potion, once potions have levels |
+| A love philtre that does not work | Vervain, henbane | Vervain was held a love charm. Henbane seed was given as one in a witch trial of 1538 | Tobias's order. The creator's rule that love potions are not real stands, so this would be a fraud someone else sells |
+
+**Fresh or dried:** the sources treat a few herbs differently by form, which could decide where form matters (Q-25). Opium is the sap of the green poppy head, and the ripe seed holds very little. St John's wort gave its red oil from fresh flowers and buds, and the dried plant was hung on doors. Wormwood's dried flowers were powdered for worms, and the juice of the leaves was for jaundice. Valerian root was dried and kept. Yarrow was stamped fresh for a plaster.
+
+### Notes for planning, not built (D-130, D-136)
+
+- **Potions and poisons.** The game should have both. Poisons are not designed: what a poison is used on, who buys one, and what the antidote is are open (T-102).
+- **Potion making as a game of its own.** Easy to learn the basics, with hours of boiling and toiling to find out what can be done. The kettle is still two ingredients and one result. A design is owed before anything is built (T-101). The period books suggest what the steps could be: steeping in ale or wine, boiling, stamping into a plaster, mixing with grease, honey or milk, distilling a "fifth essence", and gathering at a set time such as Midsummer.
+- **The magic creeps out slowly and steadily.** The game starts mundane and real, and the creator adds fantasy where she chooses. Nothing fantastic should be added to herbs or potions without her say. Things removed in this patch that could return this way: rare mushrooms at the full moon, which were her idea in 0.5 (T-104).
+
+## 29. 0.10.4 — three processed ingredients, sixteen potions, tidying more than once
+
+Built from the creator's notes of 2027-01-02 (`docs/creator-notes/notes-after-0.10.3.md`, Entry 1; D-139 to D-145). Read her words there before changing any of this. Where this section and section 28 differ, this section is current.
+
+- **Tidying (D-139):** the cottage can be tidied again the same day whenever it is untidy. Each time costs 10 energy. When it is already tidy the action is refused with "The cottage is already tidy."
+- **Only processed ingredients brew (D-144):** fresh herbs and fresh bearbane leaves no longer go in the kettle. There are 19 ingredients: 16 dried herbs, ground valerian, ground comfrey and dried bearbane leaves.
+- **Three to a potion (D-144):** a brew takes three different ingredients.
+- **Only the named recipes make a potion (the assistant's reading, Q-32):** three from nineteen is 969 combinations, more than the 630 pairs of 0.10.2, and she asked for fewer. So the sixteen recipes below brew and any other three fail: the ingredients are used up, the brew is thrown out, and the failure is noted in the family book. This sets aside her rule after 0.9 that every other pair makes an unnamed potion.
+- **Unnamed potions:** UP12 to UP629 cannot be made. Their item records stay, tagged `retired`, so a save keeps what it holds and can sell it to Dell.
+- **Poisons (D-140):** on hold. Henbane is in no recipe. The antidote exists and does nothing.
+- **New potions (D-141 to D-143):** ward potion, nightmare draught, merry table potion and antidote. None has an effect yet; what each does waits for the quests and systems she named (Q-34). The names are stand-ins.
+- **Prices (stand-ins):** calming tea 11 (was 8) and sleep potion 16 (was 12), because three ingredients list for more than two. Ward potion 10, nightmare draught 10, merry table potion 9, antidote 9.
+- **Friendship from orders** follows the 0.5.1 rule and rose with the third ingredient: calming tea 27, growth tonic 24, warming draught 28 (Q-30).
+- **Test herbs (D-138, Q-31):** a new game also holds 20 of each dried herb, each ground root and dried bearbane, so that every recipe can be brewed at once. Still a testing asset.
+- **Save:** schema 17. A 0.10.2 or 0.10.3 save loads with everything it holds. No pair brews any more, so the book is rewritten with the family's two recipes as they now stand, and failed brews and notes about unnamed potions are cleared. The tests load a real save made with each of those builds (`tests/fixtures/saves-before-0.10.4.json`).
+
+### Recipes
+
+The herbs in **bold** are the creator's: she named them or accepted the suggestion that used them. The third herb in each recipe, the form of every herb, and the whole of the other recipes are the assistant's proposal (Q-33). Sources are in `docs/historical-reference.md` section 13.
+
+| Potion | Recipe | Why the herbs that were added |
+|---|---|---|
+| Calming tea | Dried **valerian**, dried **mint**, dried chamomile | She said "or some other spring herb". Chamomile is sown in spring, and a later herbal calls it a remedy for nightmare |
+| Sleep potion | Dried poppy, dried betony, ground valerian | Valerian was the root for sleep |
+| Healing potion | Ground comfrey, dried yarrow, dried St John's wort | A red oil of St John's wort was used on wounds |
+| Warming draught | Dried sage, dried hyssop, dried fennel | Warriors drank fennel for courage |
+| Growth tonic | Dried comfrey, dried chamomile, dried yarrow | No period source. Gardeners today add yarrow to compost |
+| Bitter draught | Dried wormwood, dried mugwort, dried yarrow | Rue moved to the antidote. Mugwort is wormwood's close relative and yarrow is bitter; no period source for the three together |
+| Sight potion | Dried fennel, dried rue, dried vervain | Not checked against a source |
+| Scent potion | Dried mint, dried hyssop, dried chamomile | Chamomile was a strewing herb with an apple scent. Not checked against a source |
+| Taste potion | Dried mint, dried sage, dried fennel | Fennel was a kitchen seasoning |
+| Touch potion | Dried sage, dried betony, ground comfrey | Comfrey root was packed round injured limbs |
+| Hearing potion | Dried betony, dried mugwort, dried hyssop | Not checked against a source |
+| Repelling potion | Dried **bearbane**, dried mugwort, dried wormwood | Wormwood was strewn against fleas and moths. Not checked against a source this pass |
+| Ward potion | Dried **St John's wort**, dried **fennel**, dried mugwort | Mugwort protected travellers from evil spirits |
+| Nightmare draught | Dried **betony**, dried **chamomile**, dried St John's wort | St John's wort was called fuga daemonum, and the night-mare was held to be a spirit |
+| Merry table potion | Dried **vervain**, dried **mint**, dried sage | Sage boiled in ale or wine was a tonic |
+| Antidote | Dried **rue**, dried **wormwood**, dried betony | Not checked against a source |
+
+Henbane is in no recipe. Every other herb is in at least one.
+
+### Notes for planning, not built (D-140 to D-142)
+
+- **A festival, and the ward.** Her idea: a series of quests where you help the town get ready for a festival. St John's wort and fennel were hung over doors on Midsummer's Eve, so Midsummer is the festival the ward's history points to; which festival it is is hers to choose (T-108).
+- **Mitzie's nightmares, again.** Her idea: Mitzie starts having nightmares again, and this time it may really be a monster. The nightmare draught would be the way in (T-109). The first questline ended with a bear and the bearbane bush, so a real monster would be the first of the magic showing itself (D-136).
+- **The merry table potion** was suggested as a bonus at a dinner party. How much, and whether it is drunk, poured or served, is open (Q-34).
+- **Finding recipes.** With 16 working recipes among 969 combinations, trial and error alone is slow. Today the player learns from the family book, from the scent potion, which reveals one property of an ingredient, and from the ingredient page, where three herbs that share a property make that potion. Whether a failed brew should give a hint belongs to the potion-making design (T-101).
