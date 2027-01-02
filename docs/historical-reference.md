@@ -253,6 +253,33 @@ Added for the creator's notes of 2026-12-31 (`docs/creator-notes/notes-after-0.1
 | Repelling potion | Bearbane | Invented for the game; the creator's | none | Game |
 | Repelling potion | Mugwort | Kept travellers from wild beasts and evil spirits | Grieve | Chart |
 
+### 0.10.4: three herbs to a potion
+
+From the creator's notes of 2027-01-02 (`docs/creator-notes/notes-after-0.10.3.md`, Entry 1) every recipe takes three dried or ground herbs. The table above still gives the source for the first two herbs of the twelve older potions, except that the bitter draught lost rue to the antidote. The rows below are the herbs added. No new reading was done for 0.10.4: "Chart" rests on a line already checked for the herb chart or this section, and **Not checked** is the assistant's general knowledge and must be verified before it is treated as history (T-107).
+
+| Potion | Herb added | What it rests on | Status |
+|---|---|---|---|
+| Calming tea | Chamomile | Grieve: "the sole certain remedy for nightmare", undated | Chart, **no period source** |
+| Sleep potion | Valerian root | In 11th-century English leech recipes | Chart |
+| Healing potion | St John's wort | A red oil from the flowers was used on wounds | Chart (the wound oil suggestion) |
+| Warming draught | Fennel | Warriors drank fennel for courage | Chart (the courage suggestion) |
+| Growth tonic | Yarrow | Added to compost by gardeners today | **Not checked**, modern |
+| Bitter draught | Mugwort, yarrow | Both are bitter; mugwort is of wormwood's genus | **Not checked** |
+| Sight potion | Vervain | Said to be used for the eyes | **Not checked** |
+| Scent potion | Chamomile | A strewing herb that smells of apples | **Not checked** |
+| Taste potion | Fennel | A seasoning, especially for fish | **Not checked** |
+| Touch potion | Comfrey root | Packed round a limb it dried into a hard cast | Chart |
+| Hearing potion | Hyssop | Said to ease troubles of the ears | **Not checked** |
+| Repelling potion | Wormwood | Strewn against fleas and moths | **Not checked** |
+| Ward potion | St John's wort, fennel | Called fuga daemonum; hung over doors with fennel on Midsummer's Eve against evil | Chart (the ward suggestion) |
+| Ward potion | Mugwort | Kept travellers from wild beasts and evil spirits (Grieve) | Chart |
+| Nightmare draught | Betony, chamomile | Betony juice at bedtime controlled dreams (Physicians of Myddfai, by way of Grieve); Grieve on chamomile | Chart |
+| Nightmare draught | St John's wort | Fuga daemonum | Chart. That the night-mare was held to be a spirit is **not checked** |
+| Merry table potion | Vervain, mint | "Four leaves and four roots of vervain in wine, sprinkled about the house, make folk merry at table" | Chart (the merry-table suggestion). Mint is the assistant's |
+| Merry table potion | Sage | Boiled in ale or wine as a tonic (Freeman, from Banckes) | Chart |
+| Antidote | Rue, wormwood | Rue "the antidote of poisons"; wormwood held an antidote to hemlock and toadstools | Chart |
+| Antidote | Betony | Said to be given against poison | **Not checked** |
+
 Also read this pass: Grieve calls chamomile "a preventive and the sole certain remedy for nightmare". She gives no date or source for it.
 
 **Unchecked:** which herbs grow wild along a woodland path and in which months. The foraging list (mint, valerian, comfrey, betony, yarrow, mugwort, vervain, St John's wort) comes from the assistant's general knowledge (R-13).

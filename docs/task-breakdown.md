@@ -43,6 +43,14 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-29 | What should henbane, vervain and St John's wort make? (0.10.2; nine suggestions are in GDD section 28) | Dwale from henbane and poppy, a merry-table draught from vervain and mint, a ward from St John's wort and fennel | T-102, T-103 |
 | Q-30 | Stand-in numbers from 0.10.2: starting seeds (six each of mint, valerian, comfrey, chamomile), calming tea at 8 coins, what foraging finds and that winter finds nothing, and friendship from orders now that herbs take 6 to 12 days | As built | none |
 | Q-31 | When should the 20 test herbs leave the starting inventory, and should Bearbane leaves or dried herbs be added to them meanwhile? (0.10.3) | Keep the 20 fresh herbs until she says | T-106 |
+| T-107 | Check the third herb of each recipe against the period sources and correct the table (0.10.4) | S | Q-33 | Every line of historical-reference section 13 has a source or is marked as having none |
+| T-108 | A series of quests helping the town get ready for a festival, with the ward potion in it (creator 2027-01-02). Design first | L | The creator's say on the festival; Q-34 | The creator has accepted a written outline |
+| T-109 | Mitzie's nightmares return and this time the monster may be real, with the nightmare draught as the way in (creator 2027-01-02). Design first | M | The creator's say; Q-34 | The creator has accepted a written outline |
+| T-110 | Give the merry table potion its effect at a dinner party | S | Q-34 | Drinking or serving it changes a party's result |
+| Q-32 | With three ingredients there are 969 combinations. Should only the named recipes brew, with every other three failing? (0.10.4) | Yes, as built. The other way, an unnamed potion for every combination, gives 953 of them | T-103 |
+| Q-33 | Are the third herbs right, and the new recipe for the bitter draught? (0.10.4; the table is in GDD section 29) | As built | T-103 |
+| Q-34 | What do the ward potion, nightmare draught, merry table potion and antidote do, and are those names right? (0.10.4) | Nothing yet; names as built | T-108, T-109, T-110 |
+| Q-35 | Stand-in numbers from 0.10.4: calming tea 11 coins, sleep potion 16, the four new potions 9 or 10, and friendship from orders (calming tea 27) | As built | T-62 |
 
 ### Answers, 2026-12-30
 
@@ -175,7 +183,7 @@ Also from these notes: fishing (T-67) must use the day's `fishRising` roll that 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
 | T-101 | Potion making as a game of its own: a design proposal first, then a build. Easy basics, hours of experimenting (her words). Covers a third ingredient, steps such as steeping, boiling and stamping, and where fresh and dried matter | L | Q-25, Q-27, Q-28 | The creator has accepted a written design; then the kettle works that way |
-| T-102 | Poisons: what a poison is, what it is used on, who buys one and what the antidote is | M | The creator's say; Q-29 | At least one poison and its antidote exist and do something |
+| T-102 | **On hold (creator 2027-01-02).** Poisons: what a poison is, what it is used on, who buys one and what the antidote is | M | The creator's say; Q-29 | At least one poison and its antidote exist and do something |
 | T-103 | Name, price and give an effect to unnamed potions, taken from period recipes | M | Q-26, Q-29 | The suggestions she accepts in GDD section 28 are potions with a use |
 | T-104 | Bring fantasy back in, one piece at a time and only where she chooses: candidates are rare mushrooms at the full moon, Dust in a brew, and herbs gathered at Midsummer | M | The creator's say | Each piece is logged in the creator notes before it is built |
 | T-105 | Check which herbs grow wild near woods and streams and when, and bring the foraging list into line (R-13) | S | R-13 | The foraging list cites a source in `docs/historical-reference.md` |

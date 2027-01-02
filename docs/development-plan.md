@@ -1,6 +1,21 @@
 # Development plan
 
-## Current milestone: 0.10.2 — Real herbs
+## Current milestone: 0.10.4 — Three-herb potions
+
+Built from the creator's notes of 2027-01-02 (`docs/creator-notes/notes-after-0.10.3.md`, Entry 1). Details and the recipe table are in GDD section 29.
+
+- The cottage can be tidied more than once a day.
+- Only dried and ground ingredients brew, and a potion takes three different ones.
+- Sixteen potions, one recipe each: the twelve there were, and a ward potion, a nightmare draught, a merry table potion and an antidote. Any other three ingredients fail.
+- Poisons are on hold.
+- Save schema 17; older saves keep everything they hold, and the book is rewritten.
+
+Not built, from the same notes: quests to help the town get ready for a festival (T-108), and Mitzie's nightmares returning with a real monster (T-109).
+
+Waiting on the creator: whether only named recipes should brew (Q-32), the third herbs (Q-33), what the four new potions do (Q-34), and the stand-in prices (Q-35).
+
+## Previous milestone: 0.10.2 and 0.10.3 — Real herbs
+
 
 Built from the creator's notes of 2026-12-31 (`docs/creator-notes/notes-after-0.10.1.md`, Entry 1). Details and the recipe table are in GDD section 28.
 
@@ -16,8 +31,8 @@ Waiting on the creator: which ingredients count as invented (Q-24), where fresh 
 ### Potion making, poisons and where the magic comes in (creator, 2026-12-31; not built)
 
 - **Potion making should feel like a mini game of its own:** easy to learn the basics, with hours of experimenting. Design first (T-101).
-- **Potions and poisons:** the game should have both. Poisons are not designed (T-102).
-- **The magic creeps out slowly and steadily:** start mundane and real; she chooses where fantasy is added (T-104). The 618 unnamed potions are the room for it (T-103).
+- **Potions and poisons:** the game should have both. Poisons are not designed (T-102). On 2027-01-02 she put poisons on hold.
+- **The magic creeps out slowly and steadily:** start mundane and real; she chooses where fantasy is added (T-104). The 618 unnamed potions were the room for it (T-103); from 0.10.4 they can no longer be made.
 
 ## Previous milestone: 0.10.1 — Tools and tackle
 

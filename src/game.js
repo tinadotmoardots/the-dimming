@@ -5,7 +5,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 16, MAX_ENERGY = 100;
+  const VERSION = 17, MAX_ENERGY = 100;
   // Creator (2026-12-30): the player has Energy and Health. Nothing lowers Health yet; what does is the creator's to decide with combat. The maximum is a stand-in.
   const MAX_HEALTH = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
@@ -34,7 +34,7 @@
     // 0.8: the mountains can be visited. The activity and its cost are stand-ins.
     trail:{label:'Walk the mountain trail', location:'mountains', cost:20, result:'You climb the trail above the town and look down on the stream and the mill.'},
     wash:{label:'Wash and brush your teeth', location:'home', room:'sleep', cost:0, once:true, result:'You wash up and feel ready for the day.'},
-    tidy:{label:'Tidy the cottage', location:'home', room:'main', cost:10, once:true, result:'You sweep the floor and put the cottage in order.'},
+    tidy:{label:'Tidy the cottage', location:'home', room:'main', cost:10, once:true, again:s=>s.mess>0, result:'You sweep the floor and put the cottage in order.'},
     water:{label:'Water the garden', location:'garden', cost:10, once:true, result:'You water the beds carefully.'},
     weed:{label:'Clear the garden beds', location:'garden', cost:20, once:true, result:'You pull weeds and clear the beds.'},
     // Retired in 0.5.2: talking is now the talk action, which asks which neighbor. The id stays so older saves that completed it still load.
@@ -98,7 +98,7 @@
     driedWildHerb:item('Dried wild herbs','ingredient',2,'leaf','#8fb56a',['herb','retired'],['dry'],rack),
     groundEmberroot:item('Ground emberroot','ingredient',5,'ground','#d9703f',['herb','retired'],['grind'],mortar),
     driedEmberroot:item('Dried emberroot','ingredient',4,'root','#d9703f',['herb','retired'],['dry'],rack),
-    bushLeaf:item('Bearbane leaves','ingredient',4,'leaf','#4f9a78',['herb','fresh','dryable','brewable'],['wilderness']),
+    bushLeaf:item('Bearbane leaves','ingredient',4,'leaf','#4f9a78',['herb','fresh','dryable'],['wilderness']),
     driedBushLeaf:item('Dried bearbane leaves','ingredient',5,'leaf','#4f9a78',['herb','dried','brewable'],['dry'],rack),
     bushCutting:item('Bearbane cuttings','material',12,'cutting','#4f9a78',['cutting'],['wilderness']),
     repellingPotion:item('Repelling potion','potion',16,'potion','#4f9a78',['potion'],['brew'],kettle),
@@ -112,7 +112,7 @@
     tastePotion:item('Taste potion','potion',40,'potion','#e68f7f',['potion'],['brew'],kettle),
     touchPotion:item('Touch potion','potion',40,'potion','#c9e67f',['potion'],['brew'],kettle),
     hearingPotion:item('Hearing potion','potion',40,'potion','#a08fe6',['potion'],['brew'],kettle),
-    calmingTea:item('Calming tea','potion',8,'potion','#9fd9c4',['potion'],['brew'],kettle),
+    calmingTea:item('Calming tea','potion',11,'potion','#9fd9c4',['potion'],['brew'],kettle),
     growthTonic:item('Growth tonic','potion',10,'potion','#7fd97f',['potion'],['brew'],kettle),
     warmingDraught:item('Warming draught','potion',8,'potion','#e6a04f',['potion'],['brew'],kettle),
     bitterDraught:item('Bitter draught','potion',3,'potion','#8f8a6a',['potion'],['brew'],kettle),
@@ -133,39 +133,39 @@
     turnip:item('Turnips','food',1,'bulb','#d8c7e0',['food','vegetable'],['farm','market'],{unit:'bunch'}),
     ale:item('Ale','food',4,'jug','#b9823f',['food','drink'],['tavern'],{unit:'gallon'}),
     pepper:item('Pepper','food',12,'spice','#a89a8a',['food','spice','import'],['dell'],{unit:'ounce'}),
-    // Medicinal herbs grown from seed (0.10). From 0.10.2 they are the potion ingredients: each brews fresh, and its dried form is a different ingredient.
+    // Medicinal herbs grown from seed (0.10). From 0.10.2 they are the potion ingredients. From 0.10.4 only the dried and ground forms go in the kettle.
     sageSeed:item('Sage seeds','seed',2,'seed','#a3b59a',['seed'],['supplies']),
-    sage:item('Sage','ingredient',1,'leaf','#a3b59a',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'A tonic for general health and a remedy for toothache; also a seasoning.'}),
+    sage:item('Sage','ingredient',1,'leaf','#a3b59a',['herb','medicinal','fresh','dryable'],['garden'],{lore:'A tonic for general health and a remedy for toothache; also a seasoning.'}),
     rueSeed:item('Rue seeds','seed',2,'seed','#7fa6a0',['seed'],['supplies']),
-    rue:item('Rue','ingredient',1,'leaf','#7fa6a0',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'Called the antidote of poisons; kept against disease, insects and witches, and given for headache and snakebite.'}),
+    rue:item('Rue','ingredient',1,'leaf','#7fa6a0',['herb','medicinal','fresh','dryable'],['garden'],{lore:'Called the antidote of poisons; kept against disease, insects and witches, and given for headache and snakebite.'}),
     wormwoodSeed:item('Wormwood seeds','seed',2,'seed','#b7c2b0',['seed'],['supplies']),
-    wormwood:item('Wormwood','ingredient',1,'leaf','#b7c2b0',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'Very bitter; given to drive out worms, and for the eyes and the heart.'}),
+    wormwood:item('Wormwood','ingredient',1,'leaf','#b7c2b0',['herb','medicinal','fresh','dryable'],['garden'],{lore:'Very bitter; given to drive out worms, and for the eyes and the heart.'}),
     hyssopSeed:item('Hyssop seeds','seed',2,'seed','#7c86c9',['seed'],['supplies']),
-    hyssop:item('Hyssop','ingredient',1,'leaf','#7c86c9',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'A bitter herb for the mouth and against worms; also a flavouring.'}),
+    hyssop:item('Hyssop','ingredient',1,'leaf','#7c86c9',['herb','medicinal','fresh','dryable'],['garden'],{lore:'A bitter herb for the mouth and against worms; also a flavouring.'}),
     fennelSeed:item('Fennel seeds','seed',2,'seed','#c9c45f',['seed'],['supplies']),
-    fennel:item('Fennel','ingredient',2,'seed','#c9c45f',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'For the stomach, dropsy and the eyes; one of the nine herbs of the old charm against venom.'}),
+    fennel:item('Fennel','ingredient',2,'seed','#c9c45f',['herb','medicinal','fresh','dryable'],['garden'],{lore:'For the stomach, dropsy and the eyes; one of the nine herbs of the old charm against venom.'}),
     mintSeed:item('Mint seeds','seed',2,'seed','#5fb58a',['seed'],['supplies']),
-    mint:item('Mint','ingredient',1,'leaf','#5fb58a',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'For toothache and sickness of the stomach; sweetens the breath and is strewn on floors.'}),
+    mint:item('Mint','ingredient',1,'leaf','#5fb58a',['herb','medicinal','fresh','dryable'],['garden'],{lore:'For toothache and sickness of the stomach; sweetens the breath and is strewn on floors.'}),
     betonySeed:item('Betony seeds','seed',3,'seed','#b58ab0',['seed'],['supplies']),
-    betony:item('Betony','ingredient',2,'leaf','#b58ab0',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'For ailments of the head, earache, toothache and cough, and against fearfulness; one of the nine herbs.'}),
+    betony:item('Betony','ingredient',2,'leaf','#b58ab0',['herb','medicinal','fresh','dryable'],['garden'],{lore:'For ailments of the head, earache, toothache and cough, and against fearfulness; one of the nine herbs.'}),
     chamomileSeed:item('Chamomile seeds','seed',2,'seed','#e8e0a0',['seed'],['supplies']),
-    chamomile:item('Chamomile','ingredient',1,'bulb','#e8e0a0',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'For headache, the liver and the stone; put in washing water and baths; one of the nine herbs.'}),
+    chamomile:item('Chamomile','ingredient',1,'bulb','#e8e0a0',['herb','medicinal','fresh','dryable'],['garden'],{lore:'For headache, the liver and the stone; put in washing water and baths; one of the nine herbs.'}),
     mugwortSeed:item('Mugwort seeds','seed',2,'seed','#8a9a7a',['seed'],['supplies']),
-    mugwort:item('Mugwort','ingredient',1,'leaf','#8a9a7a',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'Named first of the nine herbs in the old charm against venom.'}),
+    mugwort:item('Mugwort','ingredient',1,'leaf','#8a9a7a',['herb','medicinal','fresh','dryable'],['garden'],{lore:'Named first of the nine herbs in the old charm against venom.'}),
     yarrowSeed:item('Yarrow seeds','seed',2,'seed','#e6e6dc',['seed'],['supplies']),
-    yarrow:item('Yarrow','ingredient',2,'bulb','#e6e6dc',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'Stops bleeding from wounds; also for headache and heartburn.'}),
+    yarrow:item('Yarrow','ingredient',2,'bulb','#e6e6dc',['herb','medicinal','fresh','dryable'],['garden'],{lore:'Stops bleeding from wounds; also for headache and heartburn.'}),
     comfreySeed:item('Comfrey seeds','seed',2,'seed','#6a5a4a',['seed'],['supplies']),
-    comfrey:item('Comfrey','ingredient',3,'root','#6a5a4a',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'Known as knitbone: a poultice for broken bones, sprains and wounds.'}),
+    comfrey:item('Comfrey','ingredient',3,'root','#6a5a4a',['herb','medicinal','fresh','dryable'],['garden'],{lore:'Known as knitbone: a poultice for broken bones, sprains and wounds.'}),
     poppySeed:item('Poppy seeds','seed',3,'seed','#c9a0b0',['seed'],['supplies']),
-    poppy:item('Poppy','ingredient',4,'pot','#c9a0b0',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'Brings sleep, eases fever and dulls pain. One of the ingredients of dwale, the sleeping draught given before surgery.'}),
+    poppy:item('Poppy','ingredient',4,'pot','#c9a0b0',['herb','medicinal','fresh','dryable'],['garden'],{lore:'Brings sleep, eases fever and dulls pain. One of the ingredients of dwale, the sleeping draught given before surgery.'}),
     henbaneSeed:item('Henbane seeds','seed',3,'seed','#a0a05a',['seed'],['supplies']),
-    henbane:item('Henbane','ingredient',4,'leaf','#a0a05a',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'Poisonous. Dulls pain and brings sleep; one of the ingredients of dwale.'}),
+    henbane:item('Henbane','ingredient',4,'leaf','#a0a05a',['herb','medicinal','fresh','dryable'],['garden'],{lore:'Poisonous. Dulls pain and brings sleep; one of the ingredients of dwale.'}),
     valerianSeed:item('Valerian seeds','seed',3,'seed','#d9c9b0',['seed'],['supplies']),
-    valerian:item('Valerian','ingredient',4,'root','#d9c9b0',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'A root to calm and bring sleep.'}),
+    valerian:item('Valerian','ingredient',4,'root','#d9c9b0',['herb','medicinal','fresh','dryable'],['garden'],{lore:'A root to calm and bring sleep.'}),
     vervainSeed:item('Vervain seeds','seed',3,'seed','#9a8ac9',['seed'],['supplies']),
-    vervain:item('Vervain','ingredient',2,'leaf','#9a8ac9',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'For the stomach, liver, lungs and bites; believed to bring good luck and cheer at table.'}),
+    vervain:item('Vervain','ingredient',2,'leaf','#9a8ac9',['herb','medicinal','fresh','dryable'],['garden'],{lore:'For the stomach, liver, lungs and bites; believed to bring good luck and cheer at table.'}),
     stJohnsWortSeed:item('St John’s wort seeds','seed',3,'seed','#e6c84f',['seed'],['supplies']),
-    stJohnsWort:item('St John’s wort','ingredient',2,'bulb','#e6c84f',['herb','medicinal','fresh','dryable','brewable'],['garden'],{lore:'Gathered at midsummer; for wounds, and hung up against evil spirits.'}),
+    stJohnsWort:item('St John’s wort','ingredient',2,'bulb','#e6c84f',['herb','medicinal','fresh','dryable'],['garden'],{lore:'Gathered at midsummer; for wounds, and hung up against evil spirits.'}),
     // Goods that are not made or grown near the town; only Dell brings them (creator 2026-12-30).
     ginger:item('Ginger','food',6,'spice','#d9b56a',['food','spice','import'],['dell'],{unit:'ounce'}),
     cinnamon:item('Cinnamon','food',6,'spice','#b5723f',['food','spice','import'],['dell'],{unit:'ounce'}),
@@ -219,38 +219,54 @@
   // A dried herb is listed at one coin more than the fresh herb and a ground one at one more again (stand-in, as before 0.10.2).
   for(const id of HERBS){const f=ITEMS[id];ITEMS[driedId(id)]=item('Dried '+f.name.toLowerCase().replace('st john','St John'),'ingredient',f.value+1,f.shape,f.color,['herb','medicinal','dried','brewable',...(GROUND_HERBS.includes(id)?['grindable']:[])],['dry'],rack);}
   for(const id of GROUND_HERBS){const f=ITEMS[id];ITEMS[groundId(id)]=item('Ground '+f.name.toLowerCase(),'ingredient',f.value+2,'ground',f.color,['herb','medicinal','ground','brewable'],['grind'],mortar);}
-  ITEMS.sleepPotion=item('Sleep potion','potion',12,'potion','#8f9ad9',['potion'],['brew'],kettle);
+  ITEMS.sleepPotion=item('Sleep potion','potion',16,'potion','#8f9ad9',['potion'],['brew'],kettle);
   ITEMS.healingPotion=item('Healing potion','potion',14,'potion','#d98f8f',['potion'],['brew'],kettle);
-  // Creator (after 0.9): every potion has only one recipe, and every other pair of ingredients makes an unnamed potion (UP12, UP13 and so on) until it is named.
-  // Creator (2026-12-31): fresh herbs brew, and fresh and dried may behave differently, so each form is its own ingredient here.
-  const BREWABLE = [...HERBS.flatMap(id=>[id,driedId(id),...(GROUND_HERBS.includes(id)?[groundId(id)]:[])]),'bushLeaf','driedBushLeaf'];
-  const pairKey=(a,b)=>[a,b].sort().join('+');
-  // Calming tea as valerian and mint is the creator's, and so are the sleep and healing potions and bearbane in the repelling potion.
-  // Which herbs and which forms make each of the others is the assistant's proposal from the sourced uses in docs/historical-reference.md section 13.
-  const NAMED_RECIPES = {[pairKey('driedValerian','mint')]:'calmingTea',[pairKey('poppy','betony')]:'sleepPotion',[pairKey('groundComfrey','yarrow')]:'healingPotion',
-    [pairKey('sage','driedHyssop')]:'warmingDraught',[pairKey('comfrey','chamomile')]:'growthTonic',[pairKey('driedWormwood','rue')]:'bitterDraught',
-    [pairKey('driedFennel','driedRue')]:'sightPotion',[pairKey('driedMint','driedHyssop')]:'scentPotion',[pairKey('mint','sage')]:'tastePotion',
-    [pairKey('driedSage','driedBetony')]:'touchPotion',[pairKey('betony','mugwort')]:'hearingPotion',[pairKey('driedBushLeaf','driedMugwort')]:'repellingPotion'};
+  // Creator (2027-01-02, docs/creator-notes/notes-after-0.10.3.md Entry 1): "remove any potion combo that uses unprocessed ingredients" and
+  // "let's make potions require three ingredients total". So only dried and ground ingredients go in the kettle, and a brew takes three different ones.
+  // She also asked for fewer combinations, so only the named recipes make a potion; any other three fail. That last reading is the assistant's (Q-32).
+  const BREWABLE = [...HERBS.flatMap(id=>[driedId(id),...(GROUND_HERBS.includes(id)?[groundId(id)]:[])]),'driedBushLeaf'];
+  const BREW_SIZE = 3;
+  const pairKey=(...ids)=>[...ids].sort().join('+');
+  // The four potions the creator accepted on 2027-01-02: the ward, the nightmare draught, the merry table potion and the antidote. None has an effect yet.
+  ITEMS.wardPotion=item('Ward potion','potion',10,'potion','#d9c98f',['potion'],['brew'],kettle);
+  ITEMS.nightmareDraught=item('Nightmare draught','potion',10,'potion','#9a8fd9',['potion'],['brew'],kettle);
+  ITEMS.merryTablePotion=item('Merry table potion','potion',9,'potion','#d9a98f',['potion'],['brew'],kettle);
+  ITEMS.antidote=item('Antidote','potion',9,'potion','#8fd9a9',['potion'],['brew'],kettle);
+  const GOODS_17 = ['wardPotion','nightmareDraught','merryTablePotion','antidote'];
+  // Valerian and mint in the calming tea are the creator's, and so are rue and wormwood in the antidote, the sleep, healing, ward, nightmare and merry table potions, and bearbane in the repelling potion.
+  // Which herbs fill each recipe out to three, and which form each takes, is the assistant's proposal (docs/historical-reference.md section 13).
+  const NAMED_RECIPES = {[pairKey('driedValerian','driedMint','driedChamomile')]:'calmingTea',[pairKey('driedPoppy','driedBetony','groundValerian')]:'sleepPotion',[pairKey('groundComfrey','driedYarrow','driedStJohnsWort')]:'healingPotion',
+    [pairKey('driedSage','driedHyssop','driedFennel')]:'warmingDraught',[pairKey('driedComfrey','driedChamomile','driedYarrow')]:'growthTonic',[pairKey('driedWormwood','driedMugwort','driedYarrow')]:'bitterDraught',
+    [pairKey('driedFennel','driedRue','driedVervain')]:'sightPotion',[pairKey('driedMint','driedHyssop','driedChamomile')]:'scentPotion',[pairKey('driedMint','driedSage','driedFennel')]:'tastePotion',
+    [pairKey('driedSage','driedBetony','groundComfrey')]:'touchPotion',[pairKey('driedBetony','driedMugwort','driedHyssop')]:'hearingPotion',[pairKey('driedBushLeaf','driedMugwort','driedWormwood')]:'repellingPotion',
+    [pairKey('driedStJohnsWort','driedFennel','driedMugwort')]:'wardPotion',[pairKey('driedBetony','driedChamomile','driedStJohnsWort')]:'nightmareDraught',[pairKey('driedVervain','driedMint','driedSage')]:'merryTablePotion',
+    [pairKey('driedRue','driedWormwood','driedBetony')]:'antidote'};
   const PROPERTIES = {soothing:{name:'Soothing',potion:'calmingTea'},drowsing:{name:'Drowsing',potion:'sleepPotion'},mending:{name:'Mending',potion:'healingPotion'},quickening:{name:'Quickening',potion:'growthTonic'},warming:{name:'Warming',potion:'warmingDraught'},bitter:{name:'Bitter',potion:'bitterDraught'},
-    sight:{name:'Sight',potion:'sightPotion'},scent:{name:'Scent',potion:'scentPotion'},taste:{name:'Taste',potion:'tastePotion'},touch:{name:'Touch',potion:'touchPotion'},hearing:{name:'Hearing',potion:'hearingPotion'},warding:{name:'Warding',potion:'repellingPotion'}};
-  // An unnamed potion is listed at what its two ingredients cost plus this much, until it is named and priced (stand-in).
+    sight:{name:'Sight',potion:'sightPotion'},scent:{name:'Scent',potion:'scentPotion'},taste:{name:'Taste',potion:'tastePotion'},touch:{name:'Touch',potion:'touchPotion'},hearing:{name:'Hearing',potion:'hearingPotion'},warding:{name:'Warding',potion:'repellingPotion'},
+    hallowing:{name:'Hallowing',potion:'wardPotion'},dreamGuarding:{name:'Dream-guarding',potion:'nightmareDraught'},merry:{name:'Merry',potion:'merryTablePotion'},cleansing:{name:'Cleansing',potion:'antidote'}};
+  // An unnamed potion was listed at what its two ingredients cost plus this much (stand-in). None can be made from 0.10.4.
   const UNNAMED_MARKUP = 2;
-  const unnamedItem=(n,a,b)=>item('UP'+n,'potion',ITEMS[a].value+ITEMS[b].value+UNNAMED_MARKUP,'potion',`hsl(${(n*47)%360} 45% 62%)`,['potion','unnamed'],['brew'],kettle);
+  const unnamedItem=(n,a,b)=>({...item('UP'+n,'potion',ITEMS[a].value+ITEMS[b].value+UNNAMED_MARKUP,'potion',`hsl(${(n*47)%360} 45% 62%)`,['potion','unnamed','retired'],['brew'],kettle)});
   // Before 0.10.2 the ingredients were invented ones. Their ids, and the eleven unnamed potions they made (UP1 to UP11), stay so that older saves load; none can be made now.
   const OLD_RAW = ['silverleafLeaf','wildHerb','emberrootRoot','rareMushroom'], OLD_BREWABLE = ['driedSilverleaf','driedWildHerb','driedEmberroot','groundEmberroot','driedMushroom','groundMushroom','driedBushLeaf'];
   const OLD_NAMED = ['driedSilverleaf+driedWildHerb','driedSilverleaf+groundEmberroot','driedWildHerb+groundEmberroot','driedEmberroot+driedWildHerb','driedSilverleaf+groundMushroom','driedMushroom+driedSilverleaf','driedMushroom+driedWildHerb','groundEmberroot+groundMushroom','driedWildHerb+groundMushroom','driedBushLeaf+driedEmberroot'];
-  const OLD_INGREDIENTS = [...OLD_RAW,...OLD_BREWABLE,'bushLeaf'], OLD_UNNAMED = [];
+  const OLD_UNNAMED = [];
   for(let i=0;i<OLD_BREWABLE.length;i++)for(let j=i+1;j<OLD_BREWABLE.length;j++){if(OLD_NAMED.includes(pairKey(OLD_BREWABLE[i],OLD_BREWABLE[j])))continue;
-    const n=OLD_UNNAMED.length+1;ITEMS['up'+n]={...unnamedItem(n,OLD_BREWABLE[i],OLD_BREWABLE[j]),tags:['potion','unnamed','retired']};OLD_UNNAMED.push('up'+n);}
-  // Every pair of ingredients shares exactly one property, and each property belongs to one pair, so each potion has one recipe.
+    const n=OLD_UNNAMED.length+1;ITEMS['up'+n]=unnamedItem(n,OLD_BREWABLE[i],OLD_BREWABLE[j]);OLD_UNNAMED.push('up'+n);}
+  // In 0.10.2 and 0.10.3 every pair of 36 ingredients brewed, fresh herbs included: 12 named pairs and 618 unnamed potions (UP12 to UP629).
+  // Their ids stay, numbered exactly as they were, so that a save holding some loads and can sell them; none can be made now.
+  const PAIR_BREWABLE = [...HERBS.flatMap(id=>[id,driedId(id),...(GROUND_HERBS.includes(id)?[groundId(id)]:[])]),'bushLeaf','driedBushLeaf'];
+  const PAIR_NAMED = [['driedValerian','mint'],['poppy','betony'],['groundComfrey','yarrow'],['sage','driedHyssop'],['comfrey','chamomile'],['driedWormwood','rue'],['driedFennel','driedRue'],['driedMint','driedHyssop'],['mint','sage'],['driedSage','driedBetony'],['betony','mugwort'],['driedBushLeaf','driedMugwort']].map(p=>pairKey(...p));
+  const PAIR_UNNAMED = [];
+  for(let i=0;i<PAIR_BREWABLE.length;i++)for(let j=i+1;j<PAIR_BREWABLE.length;j++){if(PAIR_NAMED.includes(pairKey(PAIR_BREWABLE[i],PAIR_BREWABLE[j])))continue;
+    const n=OLD_UNNAMED.length+PAIR_UNNAMED.length+1;ITEMS['up'+n]=unnamedItem(n,PAIR_BREWABLE[i],PAIR_BREWABLE[j]);PAIR_UNNAMED.push('up'+n);}
+  // Ingredients an older save may name in its book: the invented ones, and the fresh herbs that brewed in 0.10.2 and 0.10.3.
+  const OLD_INGREDIENTS = [...OLD_RAW,...OLD_BREWABLE,...PAIR_BREWABLE];
+  // Each recipe is three ingredients that share one property, and each property belongs to one recipe, so each potion has one recipe.
   const RECIPES = {}, UNNAMED = [], INGREDIENTS = Object.fromEntries(BREWABLE.map(id=>[id,[]]));
-  for(let i=0;i<BREWABLE.length;i++)for(let j=i+1;j<BREWABLE.length;j++){
-    const key=pairKey(BREWABLE[i],BREWABLE[j]);let property=Object.keys(PROPERTIES).find(id=>PROPERTIES[id].potion===NAMED_RECIPES[key]);
-    if(!property){const n=OLD_UNNAMED.length+UNNAMED.length+1;property='unnamed'+n;PROPERTIES[property]={name:'Unnamed '+n,potion:'up'+n};ITEMS['up'+n]=unnamedItem(n,BREWABLE[i],BREWABLE[j]);UNNAMED.push('up'+n);}
-    RECIPES[key]=property;INGREDIENTS[BREWABLE[i]].push(property);INGREDIENTS[BREWABLE[j]].push(property);
-  }
+  for(const [key,potion] of Object.entries(NAMED_RECIPES)){const property=Object.keys(PROPERTIES).find(id=>PROPERTIES[id].potion===potion);RECIPES[key]=property;for(const id of key.split('+'))INGREDIENTS[id].push(property);}
   // The items added in 0.10.2; a schema 14 save has none of them.
-  const GOODS_15 = [...HERBS.map(driedId),...GROUND_HERBS.map(groundId),'sleepPotion','healingPotion',...UNNAMED];
+  const GOODS_15 = [...HERBS.map(driedId),...GROUND_HERBS.map(groundId),'sleepPotion','healingPotion',...PAIR_UNNAMED];
   const PROCESSES = {
     dry:{name:'Dry',equipment:'dryingRack',cost:2,overnight:true,capacity:6,outputs:{...Object.fromEntries(HERBS.map(id=>[id,driedId(id)])),bushLeaf:'driedBushLeaf'}},
     // Creator rule (0.7): herbs must be dried before they are ground, so the mortar only takes dried ingredients.
@@ -271,12 +287,17 @@
     tastePotion:{description:'Adds 5 to a dinner party’s success when you cook the food yourself. Cooking is not in the game yet.'},
     touchPotion:{description:'Steadies your hands for the day. Panning sometimes yields extra Dust.',use:'sense',sense:'touch',chance:0.5},
     hearingPotion:{description:'Drunk in the woods at night, the mountains or the wilderness, it tells you how many animals are near, in which direction, and whether they are large or small.',use:'scout'},
-    repellingPotion:{description:'Keeps hostile animals away from you until you sleep.',use:'sense',sense:'repel'}
+    repellingPotion:{description:'Keeps hostile animals away from you until you sleep.',use:'sense',sense:'repel'},
+    // Creator (2027-01-02). What each does waits for the quests and systems she named; the descriptions are stand-ins.
+    wardPotion:{description:'A ward of Midsummer herbs against ill things. It has no use yet.'},
+    nightmareDraught:{description:'A draught against bad dreams. It has no use yet.'},
+    merryTablePotion:{description:'Said to make guests merry at table. It has no use yet.'},
+    antidote:{description:'Rue and wormwood against poison. It has no use yet.'}
   };
   // Unnamed potions are held, given and counted like any other potion (creator: "use them the same as the named ones"). They have no effect and no buyer until they are named.
-  for(const id of UNNAMED)POTIONS[id]={description:'An unnamed potion. What it does is not known yet.'};
+  for(const id of PAIR_UNNAMED)POTIONS[id]={description:'An unnamed potion from when any two ingredients brewed. It can no longer be made.'};
   for(const id of OLD_UNNAMED)POTIONS[id]={description:'An unnamed potion from before the garden changed. It can no longer be made.'};
-  const INHERITED_RECIPES = [pairKey('driedValerian','mint'),pairKey('comfrey','chamomile')];
+  const INHERITED_RECIPES = [pairKey('driedValerian','driedMint','driedChamomile'),pairKey('driedComfrey','driedChamomile','driedYarrow')];
   // What grows wild along the woodland path (0.10.2, stand-in). Foraging finds one of these that is in season; nothing is found in winter.
   const FORAGE = {wild:['mint','valerian','comfrey','betony','yarrow','mugwort','vervain','stJohnsWort']};
   for(const id of FORAGE.wild)ITEMS[id].source.push('forage');
@@ -291,7 +312,7 @@
   // Creator rule (0.7): the tea for Mitzie is requested once, as the first request. Later calming tea requests carry no note.
   const FIRST_ORDER = {customer:'farmFamily',item:'calmingTea',quantity:1,note:'For Mitzie’s nightmares. She is convinced she has seen a monster.'};
   const orderNote=o=>o.id===0&&o.customer===FIRST_ORDER.customer&&o.item===FIRST_ORDER.item?FIRST_ORDER.note:'';
-  const PRICES = {calmingTea:8,warmingDraught:8,growthTonic:10,lovePotion:0};
+  const PRICES = {calmingTea:11,warmingDraught:8,growthTonic:10,lovePotion:0};
   const ORDERS = {capacity:3,history:10,maxQuantity:9};
   // A new request arrives overnight while the box has room. Requests follow this fixed rotation so the rules stay deterministic.
   const ORDER_ROTATION = [
@@ -525,7 +546,7 @@
   function potionDifficulty(potion){
     const makes=key=>{const r=brewResult(...key.split('+'));return !!r&&r.potion===potion;};
     const inherited=INHERITED_RECIPES.find(makes);if(inherited)return pairDifficulty(inherited);
-    const ids=Object.keys(INGREDIENTS),all=[];for(const a of ids)for(const b of ids)if(a<b&&makes(pairKey(a,b)))all.push(pairDifficulty(pairKey(a,b)));
+    const all=Object.keys(RECIPES).filter(makes).map(pairDifficulty);
     return all.length?Math.min(...all):0;
   }
   const orderFriendship=o=>CUSTOMERS[o.customer].people?potionDifficulty(o.item)*o.quantity:0;
@@ -574,14 +595,16 @@
   const initialStory = () => ({quests:{mitzie:0,love:0,dinner:0},heard:[],senses:[],hints:[],greenhouse:'none',ventures:0,bush:false,bushMisses:0});
   // `old` also accepts the invented ingredients of saves from before 0.10.2.
   const knownIngredient=(id,old)=>hasOwn(INGREDIENTS,id)||!!old&&OLD_INGREDIENTS.includes(id);
-  const validPair=(key,old)=>{if(typeof key!=='string')return false;const p=key.split('+');return p.length===2&&p[0]<p[1]&&knownIngredient(p[0],old)&&knownIngredient(p[1],old);};
-  function brewResult(a,b){const shared=hasOwn(RECIPES,pairKey(a,b))?RECIPES[pairKey(a,b)]:null;return shared?{property:shared,potion:PROPERTIES[shared].potion}:null;}
-  // Properties the player has learned: one per recorded recipe, for both of its ingredients.
-  function knownProperties(s){const known={};for(const id of Object.keys(INGREDIENTS))known[id]=[];for(const key of s.recipes){const [a,b]=key.split('+'),r=brewResult(a,b);for(const id of [a,b])if(!known[id].includes(r.property))known[id].push(r.property);}for(const h of s.hints||[]){const [id,prop]=h.split(':');if(!known[id].includes(prop))known[id].push(prop);}return known;}
+  // A note in the book is three different ingredients in order. `old` is a save from before 0.10.4, whose notes are pairs.
+  const validPair=(key,old)=>{if(typeof key!=='string')return false;const p=key.split('+');return p.length===(old?2:BREW_SIZE)&&p.every((id,i)=>knownIngredient(id,old)&&(i===0||p[i-1]<id));};
+  function brewResult(...ids){const key=pairKey(...ids),shared=ids.length===BREW_SIZE&&hasOwn(RECIPES,key)?RECIPES[key]:null;return shared?{property:shared,potion:PROPERTIES[shared].potion}:null;}
+  // Properties the player has learned: one per recorded recipe, for each of its ingredients.
+  function knownProperties(s){const known={};for(const id of Object.keys(INGREDIENTS))known[id]=[];for(const key of s.recipes){const ids=key.split('+'),r=brewResult(...ids);for(const id of ids)if(!known[id].includes(r.property))known[id].push(r.property);}for(const h of s.hints||[]){const [id,prop]=h.split(':');if(!known[id].includes(prop))known[id].push(prop);}return known;}
   // Starting seeds and Dust are provisional starting assets. From 0.10.2 the seeds are those of the two inherited recipes (stand-in). From 0.6 more seeds must be bought in town.
   // From 0.10.3 a new game also holds 20 of every herb, so that each can be tested (creator 2026-12-31, docs/creator-notes/notes-after-0.10.1.md Entry 2). A testing asset, to be removed when she says.
+  // From 0.10.4 only processed herbs brew, so the test asset also holds 20 of each dried herb, ground root and dried bearbane (the assistant's addition).
   const TEST_HERBS = 20;
-  const initialInventory = () => ({...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...Object.fromEntries(HERBS.map(id=>[id,TEST_HERBS])),dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});
+  const initialInventory = () => ({...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...Object.fromEntries([...HERBS,...BREWABLE].map(id=>[id,TEST_HERBS])),dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});
   // A save with nothing growing and no seed that can still be planted is given today's starting seeds. Seeds of the retired plants do not count: they cannot be planted.
   const plantable = n => Object.values(PLANTS).some(p=>n.inventory[p.seed]>0);
   const starterSeeds = n => {if(!n.garden.plots.some(Boolean)&&!plantable(n))for(const [id,q] of Object.entries(initialInventory()))if(ITEMS[id].type==='seed'&&q>0)n.inventory[id]=q;return n;};
@@ -677,10 +700,10 @@
   const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
   const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
   // The items and rack hooks a save had up to 0.9 (schema 11).
-  const V14_ITEMS=Object.keys(ITEMS).filter(id=>!GOODS_15.includes(id)),V14_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot','bushLeaf'],V13_ITEMS=V14_ITEMS.filter(id=>!GOODS_14.includes(id)),V12_ITEMS=V13_ITEMS.filter(id=>!GOODS_13.includes(id)),V11_ITEMS=V12_ITEMS.filter(id=>id!=='driedBushLeaf'&&!OLD_UNNAMED.includes(id)),V11_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot'],oldRack=()=>Object.fromEntries(V11_RACK.map(id=>[id,0]));
+  const V16_ITEMS=Object.keys(ITEMS).filter(id=>!GOODS_17.includes(id)),V14_ITEMS=V16_ITEMS.filter(id=>!GOODS_15.includes(id)),V14_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot','bushLeaf'],V13_ITEMS=V14_ITEMS.filter(id=>!GOODS_14.includes(id)),V12_ITEMS=V13_ITEMS.filter(id=>!GOODS_13.includes(id)),V11_ITEMS=V12_ITEMS.filter(id=>id!=='driedBushLeaf'&&!OLD_UNNAMED.includes(id)),V11_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot'],oldRack=()=>Object.fromEntries(V11_RACK.map(id=>[id,0]));
   const V9_ITEMS=V11_ITEMS.filter(id=>id!=='lovePotion'),V9_PEOPLE=['asher','fran','mitzie','hale','odette','bram','petra','corin','garrick','lise','nell','ansel','tobias'];
   // A save from before 0.10.2 is checked against the plants, rack hooks and ingredients it could hold then; its recipes and notes are only checked for shape.
-  const validFull=(s,version,scenes=true)=>{const now=version===VERSION,v14=version>=14,v13=version>=13,v12=version>=12;return validCore(s,version)&&validInventory(s.inventory,now?Object.keys(ITEMS):v14?V14_ITEMS:v13?V13_ITEMS:v12?V12_ITEMS:V11_ITEMS)&&validGarden(s.garden,now?PLANTS:OLD_PLANTS)&&(now?validHerbalism(s):validHerbalism(s,v12?V14_RACK:V11_RACK,false))&&validTrade(s)&&validWorld(s)&&validStory(s,false,!now)&&validWild(s,now)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'))&&(v12?validMess(s):!hasOwn(s,'mess'))&&(v13?validSales(s):!hasOwn(s,'sales')&&!hasOwn(s,'receipt'));};
+  const validFull=(s,version,scenes=true)=>{const now=version===VERSION,v15=version>=15,v14=version>=14,v13=version>=13,v12=version>=12;return validCore(s,version)&&validInventory(s.inventory,now?Object.keys(ITEMS):v15?V16_ITEMS:v14?V14_ITEMS:v13?V13_ITEMS:v12?V12_ITEMS:V11_ITEMS)&&validGarden(s.garden,v15?PLANTS:OLD_PLANTS)&&(now?validHerbalism(s):validHerbalism(s,v15?Object.keys(PROCESSES.dry.outputs):v12?V14_RACK:V11_RACK,false))&&validTrade(s)&&validWorld(s)&&validStory(s,false,!now)&&validWild(s,v15)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'))&&(v12?validMess(s):!hasOwn(s,'mess'))&&(v13?validSales(s):!hasOwn(s,'sales')&&!hasOwn(s,'receipt'));};
   // 9 → 10 (0.8): new townspeople, the love potion order, furniture and planned meals. Everything new starts empty; a love letter already received becomes the order.
   function to10(n){
     // Only what a save of that time could hold is carried here; the steps before this one add today's empty items and hooks, and 11 → 12 adds them back.
@@ -721,22 +744,30 @@
   function to15(n){
     if(!validFull(n,14))return null;
     const add=(id,q)=>{n.inventory[id]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[id]+q);};
-    n={...n,version:VERSION,bushMisses:0,inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory}};
+    n={...n,version:15,bushMisses:0,inventory:{...Object.fromEntries(V16_ITEMS.map(id=>[id,0])),...n.inventory}};
     const rack=initialRack();for(const [id,q] of Object.entries(n.rack)){if(hasOwn(rack,id))rack[id]=q;else add(id,q);}n.rack=rack;
     n.garden.plots=n.garden.plots.map(plot=>{if(plot&&hasOwn(RETIRED_PLANTS,plot.plant)){add(RETIRED_PLANTS[plot.plant].seed,1);return null;}return plot;});
-    n.recipes=n.recipes.filter(key=>validPair(key)&&!!brewResult(...key.split('+')));for(const key of INHERITED_RECIPES)if(!n.recipes.includes(key))n.recipes.push(key);
-    n.failures=[];n.hints=n.hints.filter(h=>{const [id,prop]=h.split(':');return hasOwn(INGREDIENTS,id)&&INGREDIENTS[id].includes(prop);});
-    starterSeeds(n);
-    return validState(n)?n:null;
+    // The book is rewritten in 16 → 17, where the recipes are settled.
+    return to16(n);
   }
   // 15 → 16 (0.10.3): nothing changes shape. A 0.10.1 game opened in 0.10.2 kept only silverleaf and emberroot seeds, which can no longer be planted,
   // and was given no others (creator 2026-12-31: "I started with seeds, but I can't plant them."). Such a save is given the starting seeds here.
-  function to16(n){n.version=VERSION;if(!validState(n))return null;return starterSeeds(n);}
+  function to16(n){n.version=16;if(!validFull(n,16))return null;return to17(starterSeeds(n));}
+  // 16 → 17 (0.10.4): a brew takes three processed ingredients and only the named recipes work (creator 2027-01-02). Nothing held is thrown away:
+  // herbs, brewed potions and unnamed potions stay and can be sold. No older recipe still brews, so the book is rewritten with the family's two
+  // recipes as they now stand, the failed brews are cleared, and a note on an ingredient is kept only if it is still true.
+  function to17(n){
+    if(!validFull(n,16))return null;
+    n={...n,version:VERSION,inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory}};
+    n.recipes=[...INHERITED_RECIPES];n.failures=[];n.hints=n.hints.filter(h=>{const [id,prop]=h.split(':');return hasOwn(INGREDIENTS,id)&&INGREDIENTS[id].includes(prop);});
+    return validState(n)?n:null;
+  }
   function validState(s) {return validFull(s,VERSION);}
   // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations), 8 → 9 (wilderness and dried emberroot). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
-    if(s&&typeof s==='object'&&s.version===15)return to16(clone(s));
+    if(validFull(s,16))return to17(clone(s));
+    if(validFull(s,15))return to16(clone(s));
     if(validFull(s,14))return to15(clone(s));
     if(validFull(s,13))return to14(clone(s));
     if(validFull(s,12))return to13(clone(s));
@@ -752,7 +783,8 @@
     let n=null;
     if((validCore(s,1)&&!hasOwn(s,'inventory')||validCore(s,2)&&validInventory(s.inventory,['wildHerb']))&&!hasOwn(s,'garden'))n={...clone(s),inventory:{...initialInventory(),wildHerb:s.inventory?s.inventory.wildHerb:0},garden:initialGarden()};
     else if(validCore(s,3)&&validInventory(s.inventory,V3_ITEMS)&&validGarden(s.garden)&&!hasOwn(s,'recipes')){n=clone(s);n.inventory={...initialInventory(),...n.inventory};n.garden={dust:n.garden.dust,tonic:false,plots:n.garden.plots};}
-    if(n)n={...n,...initialHerbalism()};
+    // A save from before herbalism has no book; the last migration writes today's inherited recipes into it.
+    if(n)n={...n,...initialHerbalism(),recipes:[]};
     else if(validV4(s)&&!hasOwn(s,'orders')&&!hasOwn(s,'money'))n=clone(s);
     if(n)n={...n,...initialTrade(n.absoluteDay)};
     else if(validV5(s)&&!hasOwn(s,'weather')&&!hasOwn(s,'seed')){n=clone(s);for(const o of n.orders)if(hasOwn(LEGACY_CUSTOMERS,o.customer))o.customer=LEGACY_CUSTOMERS[o.customer];}
@@ -779,7 +811,7 @@
         if(!a||a.retired) return 'Unknown activity.';
         if(a.location!==s.location) return 'You need to be in the right location.';
         if(action.id==='venture'&&s.bush) return 'You have found a bush. Harvest it first.';
-        if(a.once&&s.completed.includes(action.id)) return 'Already done today.';
+        if(a.once&&s.completed.includes(action.id)&&!(a.again&&a.again(s))) return action.id==='tidy'?'The cottage is already tidy.':'Already done today.';
         if(a.item&&s.inventory[a.item]>Number.MAX_SAFE_INTEGER-WEATHER.rainForage-1) return 'Inventory is full.';
         if(s.energy<a.cost) return 'Not enough energy. You can still travel, socialize and eat.';
         return null;
@@ -827,11 +859,11 @@
         if(s.location!=='home')return 'Your workbench is at home.';
         if(!s.equipment.includes(BREW.equipment))return `You need a ${EQUIPMENT[BREW.equipment].name.toLowerCase()}.`;
         const list=action.ingredients;
-        if(!Array.isArray(list)||list.length!==2||!list.every(id=>typeof id==='string'&&hasOwn(INGREDIENTS,id)))return 'Choose two ingredients.';
-        if(list[0]===list[1])return 'Choose two different ingredients.';
+        if(!Array.isArray(list)||list.length!==BREW_SIZE||!list.every(id=>typeof id==='string'&&hasOwn(INGREDIENTS,id)))return 'Choose three dried or ground ingredients.';
+        if(new Set(list).size!==BREW_SIZE)return 'Choose three different ingredients.';
         const missing=list.find(id=>!s.inventory[id]);
         if(missing)return `No ${ITEMS[missing].name.toLowerCase()}.`;
-        const r=brewResult(list[0],list[1]);
+        const r=brewResult(...list);
         if(r&&s.inventory[r.potion]>=Number.MAX_SAFE_INTEGER)return 'Inventory is full.';
         return s.energy<BREW.cost?'Not enough energy.':null;
       }
@@ -986,7 +1018,7 @@
           if(c.hostile&&!n.senses.includes('repel')){n.energy=Math.max(0,n.energy-CREATURES.energy);n.location='home';message=`A ${c.name} comes at you out of the ${n.phase===4?'dark':'brush'}. You run and do not stop until you reach your cottage.`;break;}
           met=c.hostile?` A ${c.name} catches the smell of the repelling potion and turns away.`:` A ${c.name} watches you for a moment and moves off.`;
         }
-        n.energy-=a.cost; if(a.once)n.completed.push(action.id); message=a.result;
+        n.energy-=a.cost; if(a.once&&!n.completed.includes(action.id))n.completed.push(action.id); message=a.result;
         if(action.id==='tidy'){if(n.mess>0)message='You sweep up the scraps and the tracked-in dirt and put the cottage in order.';n.mess=0;}
         if(action.id==='observe')message+=' '+(fishRising(n)?FISH.rising:FISH.quiet);
         if(action.id==='forage'){const wild=wildNow(n.absoluteDay);n.foraged++;
@@ -1015,9 +1047,9 @@
       case 'process': {const p=PROCESSES[action.process],out=p.outputs[action.item];n.inventory[action.item]--;n.energy-=p.cost;n.mess=Math.min(MESS.max,n.mess+MESS.process);
         if(p.overnight){n.rack[action.item]++;message=`You hang ${ITEMS[action.item].name.toLowerCase()} on the drying rack. They will be ready in the morning.`;}
         else{n.inventory[out]++;message=`You grind the ${ITEMS[action.item].name.toLowerCase()} into ${ITEMS[out].name.toLowerCase()}.`;}break;}
-      case 'brew': {const [a,b]=action.ingredients,key=pairKey(a,b),r=brewResult(a,b);n.inventory[a]--;n.inventory[b]--;n.energy-=BREW.cost;n.mess=Math.min(MESS.max,n.mess+MESS.brew);
-        if(!r){const first=!n.failures.includes(key);if(first)n.failures.push(key);message='The brew turns murky and has to be thrown out. These two have nothing in common.'+(first?' You note it in the family book.':'');}
-        else{const first=!n.recipes.includes(key);if(first)n.recipes.push(key);n.inventory[r.potion]++;message=`You brew ${ITEMS[r.potion].name.toLowerCase()}.`+(first?` Both ingredients share the ${PROPERTIES[r.property].name.toLowerCase()} property. You record the recipe in the family book.`:'');}break;}
+      case 'brew': {const list=action.ingredients,key=pairKey(...list),r=brewResult(...list);for(const id of list)n.inventory[id]--;n.energy-=BREW.cost;n.mess=Math.min(MESS.max,n.mess+MESS.brew);
+        if(!r){const first=!n.failures.includes(key);if(first)n.failures.push(key);message='The brew turns murky and has to be thrown out. These three have nothing in common.'+(first?' You note it in the family book.':'');}
+        else{const first=!n.recipes.includes(key);if(first)n.recipes.push(key);n.inventory[r.potion]++;message=`You brew ${ITEMS[r.potion].name.toLowerCase()}.`+(first?` All three ingredients share the ${PROPERTIES[r.property].name.toLowerCase()} property. You record the recipe in the family book.`:'');}break;}
       case 'usePotion': {const p=POTIONS[action.item];n.inventory[action.item]--;
         if(p.use==='garden'){n.garden.tonic=true;message='You pour growth tonic over the beds. Tended plants will grow faster tonight.';}
         else if(p.use==='scout')message=scoutReport(n);
@@ -1072,5 +1104,5 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,GOODS_14,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,HERBS,GROUND_HERBS,GOODS_15,FORAGE,TEST_HERBS,OLD_UNNAMED,RETIRED_PLANTS,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,GOODS_14,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,HERBS,GROUND_HERBS,GOODS_15,GOODS_17,PAIR_UNNAMED,BREW_SIZE,FORAGE,TEST_HERBS,OLD_UNNAMED,RETIRED_PLANTS,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });

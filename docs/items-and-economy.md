@@ -258,8 +258,9 @@ One coin is a farthing. **Checked** means the price converts a source in `docs/h
 | Harvested herbs | handful or root | 1 to 4 | Game: leaves 1 or 2, roots and poppy heads 3 or 4 |
 | Dried herbs (0.10.2) | | 2 to 5 | Game: drying adds 1 to the fresh herb |
 | Ground valerian; ground comfrey (0.10.2) | | 6; 5 | Game: grinding adds 1 to the dried root |
-| Sleep potion; healing potion (0.10.2) | one | 12; 14 | Game |
-| Calming tea | one | 8 | Game. It was 6, the creator's figure from the 0.4 review; raised in 0.10.2 because valerian and mint list at 6 together (stand-in) |
+| Sleep potion; healing potion (0.10.2) | one | 16; 14 | Game. The sleep potion was 12; raised in 0.10.4 because its three ingredients list at 14 (stand-in) |
+| Ward potion; nightmare draught; merry table potion; antidote (0.10.4) | one | 10; 10; 9; 9 | Game: two coins over the three ingredients (stand-in) |
+| Calming tea | one | 11 | Game. Raised from 8 in 0.10.4 because its three ingredients list at 9 (stand-in). Before that it was 6, the creator's figure from the 0.4 review; raised in 0.10.2 because valerian and mint list at 6 together (stand-in) |
 | Warming draught, growth tonic | one | 8, 10 | Game, unchanged from 0.4 |
 | Dust; silverleaf seed; emberroot seed | one | 6; 2; 3 | Game, unchanged from 0.4 |
 | Wild herbs; silverleaf leaves | handful | 1 | Game |

@@ -1,4 +1,4 @@
-# The Dimming — Real herbs prototype 0.10.3
+# The Dimming — Three-herb potions prototype 0.10.4
 
 A text-first, single-player cozy fantasy life simulation. This build removes the invented ingredients and makes every potion from real medieval herbs, fresh or dried. It adds a sleep potion and a healing potion, and renames the wardbush to bearbane.
 
@@ -139,6 +139,18 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.10.4 — Three-herb potions
+
+This replaces what the sections below say about brewing fresh herbs, brewing two ingredients and unnamed potions.
+
+- **Tidying:** you can tidy the cottage again whenever it is untidy.
+- **The kettle:** it takes three different ingredients, and only dried or ground ones. Fresh herbs go on the drying rack first.
+- **Potions:** sixteen, each with one recipe. Calming tea is dried valerian, dried mint and dried chamomile. Growth tonic is dried comfrey, dried chamomile and dried yarrow. New: a ward potion, a nightmare draught, a merry table potion and an antidote, which do nothing yet.
+- **Failed brews:** any other three ingredients make a murky brew that is thrown out and noted in the family book.
+- **Finding recipes:** the family book lists what you know of each ingredient. Three ingredients that share a property make that potion. The scent potion reveals a property.
+- **Test herbs:** a new game starts with 20 of each herb, fresh, dried and ground.
+- **Save:** older saves load as schema 17. Unnamed potions you hold are kept and can be sold to Dell. The recipe book is rewritten with the two family recipes.
 
 ## 0.10.3 — Seeds you can plant, and herbs to test with
 
