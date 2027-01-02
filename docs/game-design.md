@@ -579,6 +579,7 @@ From 2026-12-30 the creator's decisions are logged in her own words in `docs/cre
 | D-145 | "Keep all the potions we have currently, add the ones I've mentioned here." (Entry 1, section 4). | Creator | Built in 0.10.4: sixteen potions |
 | D-146 | "Let’s go with option 1 for the potions, then move on to the next task." (`docs/creator-notes/notes-after-0.10.3.md`, Entry 3). Option 1 as put to her: keep only the sixteen recipes, and a failed brew tells you when two of its three herbs belong together. This answers Q-32. | Creator | Built in 0.10.5 (section 29) |
 | D-147 | "yes please, on the starting basket" (`docs/creator-notes/notes-after-0.10.5.md`, Entry 1), in answer to the assistant's question whether a rod, hooks and some bait should be in the starting basket for testing, the way the 20 herbs are. | Creator | Built in 0.11 (section 30): one rod, one lot of hooks, 10 worms, 5 bread. Which bait and how much are stand-ins |
+| D-148 | "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1, section 1), on the seven stand-ins 0.11 was built on (Q-36 to Q-42): the river bank reached from the market square; tackle bought and hooks kept; worms, bread and a small fish as the baits for small, medium and large; fish as three items at 1, 3 and 8 coins; no fish on a quiet day and one to three on a rising day; the six flowers; flowers that do not wilt and no gift action outside meals. The same message gives her direction for cooking (sections 2 to 4), which is not summarized here. | Creator | Accepted as built in 0.11 (section 30), for now |
 
 ## 11. Brainstorm inbox
 
@@ -958,7 +959,7 @@ Henbane is in no recipe. Every other herb is in at least one.
 
 ## 30. 0.11 — fishing and flowers
 
-Built on the creator's word of 2027-01-02 to move on to the next task (D-146), which by the accepted milestone order is 0.11 (T-67, T-68). The creator's own rules here are D-104 (flowers, fishing, fish and tools for fishing are needed), D-106 (a river with the outlines of small, medium or large fish, at random, clicked to catch; with the right bait they bite), D-75 (seeds are bought from the town store), D-125 (fishing reads the roll that Observe the stream reports) and D-147 (tackle and bait in the starting basket for testing). Everything else in this section is a stand-in that was sent to her and not yet answered (Q-36 to Q-42).
+Built on the creator's word of 2027-01-02 to move on to the next task (D-146), which by the accepted milestone order is 0.11 (T-67, T-68). The creator's own rules here are D-104 (flowers, fishing, fish and tools for fishing are needed), D-106 (a river with the outlines of small, medium or large fish, at random, clicked to catch; with the right bait they bite), D-75 (seeds are bought from the town store), D-125 (fishing reads the roll that Observe the stream reports) and D-147 (tackle and bait in the starting basket for testing). Everything else in this section was a stand-in sent to her. On 2027-01-02 she answered "those are all fine for now." (D-148), so the seven stand-ins (Q-36 to Q-42) are accepted as built, for now. The lines below that say stand-in were written before her answer.
 
 ### Fishing
 

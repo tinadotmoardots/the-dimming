@@ -11,7 +11,9 @@ Built on the creator's word of 2027-01-02 to move on to the next task (T-67, T-6
 - A new game holds a rod, hooks, worms and bread for testing (her answer of 2027-01-02, `docs/creator-notes/notes-after-0.10.5.md`, Entry 1).
 - Save schema 18; older saves keep everything they hold.
 
-Waiting on the creator: the seven stand-ins 0.11 was built on (Q-36 to Q-42), and when the test tackle leaves the starting basket (Q-43).
+The seven stand-ins 0.11 was built on (Q-36 to Q-42) are accepted for now: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1). Waiting on the creator: when the test tackle leaves the starting basket (Q-43).
+
+Her direction for cooking is in the same entry, sections 2 to 4.
 
 Next in the accepted order: 0.12, cooking (T-70 to T-72). The item passes still to come, in her order, are gems and animal parts. Storage (T-60) is its own patch.
 
