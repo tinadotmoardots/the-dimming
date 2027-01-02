@@ -33,6 +33,7 @@
     else if(kind==='bed')goToBed();
     else if(kind==='orders'||kind==='rack'||kind==='mortar'||kind==='mailbox'){modal={kind};renderModal();}
     else if(kind==='order'){modal={kind,id:Number(arg)};renderModal();}
+    else if(kind==='fish'){modal={kind,spot:Number(arg)};renderModal();}
     else if(kind==='plot')plotClick(Number(arg));
     else if(kind==='book'){bookOpen=true;mapOpen=false;render();}
     else if(kind==='panel'){const p=$(arg);if(p&&!p.hidden){p.scrollIntoView({block:'nearest',behavior:'smooth'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');}}
@@ -46,7 +47,8 @@
   const SHAPES={seed:'M16 8 a8 8 0 1 0 0.01 0 z',leaf:'M16 29 C3 21 5 6 16 3 C27 6 29 21 16 29 Z',root:'M9 5 h14 l-7 24 z',mushroom:'M3 17 a13 11 0 0 1 26 0 z M13 17 h6 v11 h-6 z',potion:'M13 3 h6 v8 l7 12 a3 3 0 0 1 -3 5 h-14 a3 3 0 0 1 -3 -5 l7 -12 z',dust:'M16 4 l10 6 v12 l-10 6 l-10 -6 v-12 z',cutting:'M15 29 v-12 l-8 -10 M16 17 l9 -11 M15 22 l8 -4',ground:'M3 27 Q16 2 29 27 Z',
     egg:'M16 3 C23 3 27 13 27 19 a11 10 0 0 1 -22 0 C5 13 9 3 16 3 Z',jug:'M8 5 h12 v5 q4 2 4 6 v10 a3 3 0 0 1 -3 3 h-12 a3 3 0 0 1 -3 -3 v-10 q0 -4 2 -6 z M24 14 h4 v9 h-4',wedge:'M3 25 L26 7 L29 25 Z',pot:'M10 5 h12 v5 q6 4 6 10 q0 8 -12 8 q-12 0 -12 -8 q0 -6 6 -10 z',
     sack:'M11 3 h10 l-2 6 q9 5 8 13 q-1 7 -11 7 q-10 0 -11 -7 q-1 -8 8 -13 z',bulb:'M16 30 q-11 0 -11 -9 q0 -8 9 -11 q1 -4 -2 -7 h8 q-3 3 -2 7 q9 3 9 11 q0 9 -11 9 z',meat:'M4 13 q0 -9 12 -9 q12 0 12 9 q0 8 -8 10 l-4 7 l-4 -7 q-8 -2 -8 -10 z',spice:'M16 3 l11 13 l-11 13 l-11 -13 z',
-    blade:'M5 27 L22 4 q5 6 3 12 L13 29 z M5 27 l-3 3',cask:'M9 4 h14 q5 12 0 24 h-14 q-5 -12 0 -24 z M6 12 h20 M6 20 h20',rod:'M4 29 L27 3 l2 2 L7 30 z',hook:'M19 3 v15 a7 7 0 1 1 -12 -4 l3 3 a3 3 0 1 0 5 1 v-15 z',tool:'M14 12 h4 v18 h-4 z M6 4 h20 v8 h-20 z',candle:'M12 12 h8 v17 h-8 z M16 3 q4 4 0 8 q-4 -4 0 -8 z'};
+    blade:'M5 27 L22 4 q5 6 3 12 L13 29 z M5 27 l-3 3',cask:'M9 4 h14 q5 12 0 24 h-14 q-5 -12 0 -24 z M6 12 h20 M6 20 h20',rod:'M4 29 L27 3 l2 2 L7 30 z',hook:'M19 3 v15 a7 7 0 1 1 -12 -4 l3 3 a3 3 0 1 0 5 1 v-15 z',tool:'M14 12 h4 v18 h-4 z M6 4 h20 v8 h-20 z',candle:'M12 12 h8 v17 h-8 z M16 3 q4 4 0 8 q-4 -4 0 -8 z',
+    fish:'M3 16 q9 -10 19 0 l7 -6 v12 l-7 -6 q-10 10 -19 0 z',flower:'M16 12 a4 4 0 1 1 0.01 0 z M22 16 a4 4 0 1 1 0.01 0 z M16 22 a4 4 0 1 1 0.01 0 z M10 16 a4 4 0 1 1 0.01 0 z M16 22 v8',worm:'M5 22 q4 -12 9 -4 q4 7 8 -2 q2 -6 6 -5 l1 3 q-3 0 -4 4 q-5 12 -12 2 q-3 -5 -5 3 z'};
   function itemIcon(id){const it=G.ITEMS[id],open=it.shape==='cutting',root=svg('svg',{viewBox:'0 0 32 32',class:'item-icon','aria-hidden':'true'});svg('path',{d:SHAPES[it.shape],fill:open?'none':it.color,stroke:open?it.color:'#1d2027','stroke-width':open?3:1.5,'stroke-linecap':'round','stroke-dasharray':it.tags.includes('dried')?'3 2':'none'},root);return root;}
   function itemTile(id,usable,action,note){const name=G.ITEMS[id].name+(note?' · '+note:''),b=element('button','item-tile'+(usable?' usable':''));b.type='button';b.title=name;b.setAttribute('aria-label',`${name}, ${state.inventory[id]} held${usable?', can be used here':''}`);b.append(itemIcon(id),element('span','item-count',String(state.inventory[id])));if(usable)b.addEventListener('click',()=>dispatch(action));else b.setAttribute('aria-disabled','true');return b;}
   function orderCard(o){
@@ -72,13 +74,18 @@
   }
   function renderModal(){
     const wrap=$('modal'),box=$('modal-box');
-    if(modal&&(state.party||(modal.kind==='dell'?!G.dellHere(state):state.location!==(modal.kind==='mailbox'?'town':'home'))))modal=null;
+    if(modal&&(state.party||(modal.kind==='dell'?!G.dellHere(state):state.location!==(modal.kind==='mailbox'?'town':modal.kind==='fish'?'river':'home'))))modal=null;
+    if(modal&&modal.kind==='fish'&&!G.fishLeft(state).some(f=>f.spot===modal.spot))modal=null;
     if(modal&&modal.kind==='order'&&!G.pendingOrders(state).some(o=>o.id===modal.id&&o.status==='accepted'))modal=null;
     wrap.hidden=!modal;box.replaceChildren();if(!modal)return;
-    const title={dell:G.PEOPLE[G.SELL.buyer].name,mailbox:'Mailbox',orders:'Order box',order:'Request on the hearth',rack:'Drying rack',mortar:'Mortar and pestle',bed:'Go to bed now?'}[modal.kind],heading=element('div','section-heading'),h=element('h2','',title),close=element('button','secondary',modal.kind==='bed'?'Stay up':'Close');h.id='modal-title';close.type='button';close.addEventListener('click',closeModal);heading.append(h,close);box.append(heading);
+    const title={dell:G.PEOPLE[G.SELL.buyer].name,mailbox:'Mailbox',orders:'Order box',order:'Request on the hearth',rack:'Drying rack',mortar:'Mortar and pestle',bed:'Go to bed now?',fish:'Cast a line'}[modal.kind],heading=element('div','section-heading'),h=element('h2','',title),close=element('button','secondary',modal.kind==='bed'?'Stay up':'Close');h.id='modal-title';close.type='button';close.addEventListener('click',closeModal);heading.append(h,close);box.append(heading);
     if(modal.kind==='mailbox')box.append(mailboxBox());
     else if(modal.kind==='dell')dellBox(box);
     else if(modal.kind==='orders'){const open=G.pendingOrders(state).filter(o=>o.status==='open'),pinned=G.pendingOrders(state).length-open.length;box.append(element('p','muted',`${G.boxCount(state)} / ${G.ORDERS.capacity} requests · ${pinned} on the hearth`));if(!open.length)box.append(element('p','muted','The box is empty.'));const grid=element('div','workbench');for(const o of open)grid.append(orderCard(o));if(state.receipt)grid.append(receiptCard(`${G.PEOPLE[G.SELL.buyer].name}’s receipt · ${dayLabel(state.receipt.day)}`,state.receipt.lines));box.append(grid);}
+    else if(modal.kind==='fish'){const f=G.fishLeft(state).find(x=>x.spot===modal.spot),F=G.FISHING;
+      box.append(element('p','',`A ${f.size} fish holds in the current.`),element('p','muted',`Each cast uses one bait · −${F.cost} energy`));
+      const missing=[F.rod,F.hook].filter(id=>!state.inventory[id]).map(id=>G.ITEMS[id].name.toLowerCase());if(missing.length)box.append(element('p','muted',`You need ${missing.join(' and ')}.`));
+      for(const id of Object.keys(F.bait))box.append(checkedButton(`Bait with ${G.ITEMS[id].name.toLowerCase()}`,{type:'fish',spot:modal.spot,bait:id},`${state.inventory[id]} held`));}
     else if(modal.kind==='order')box.append(orderCard(G.pendingOrders(state).find(o=>o.id===modal.id)));
     else if(modal.kind==='bed'){box.append(element('p','','The rest of the day will be skipped. Still to do today:'));const list=element('ul','task-list');for(const t of G.tasksLeft(state))list.append(element('li','',t));box.append(list);const go=element('button','primary');go.type='button';go.append(element('span','','Go to bed'),element('span','cost','Next day'));go.addEventListener('click',()=>{modal=null;dispatch({type:'sleep'});});box.append(go);}
     else{
@@ -314,7 +321,7 @@
     if(state.location==='farm'&&state.quests.mitzie===3){const action={type:'giveCutting'};activities.append(checkedButton('Give Asher a cutting',action,G.available(state,action)||`${state.inventory.bushCutting} held`));}
     if(state.location==='workshop'&&state.greenhouse==='offered'){const action={type:'buildGreenhouse'},why=G.available(state,action);const b=button(`Have ${G.PEOPLE[G.GREENHOUSE.builder].name} build a greenhouse`,'activity',action,why||`${G.GREENHOUSE.price} coins`);b.disabled=!!why;if(why)b.title=why;activities.append(b);}
     if(state.location==='workshop'){const t={type:'buyFurniture',item:'table'},c={type:'buyFurniture',item:'chair'};activities.append(checkedButton('Order a big table',t,G.available(state,t)||`${coins(G.PARTY.bigTable)} · seats ${G.PARTY.bigSeats}`),checkedButton('Order a chair',c,G.available(state,c)||`${coins(G.PARTY.chair)} · ${state.chairs} owned`));}
-    renderTalk(activities);if(!activities.children.length)activities.append(element('p','muted','Nothing to do here.'));renderGarden();renderOrders();renderMap();$('map-page').classList.toggle('map-open',mapOpen);renderShop();renderWorkbench();renderBook();renderParty();renderModal();
+    renderTalk(activities);if(!activities.children.length)activities.append(element('p','muted',state.location==='river'&&G.fishLeft(state).length?'Fish are showing in the pools.':'Nothing to do here.'));renderGarden();renderOrders();renderMap();$('map-page').classList.toggle('map-open',mapOpen);renderShop();renderWorkbench();renderBook();renderParty();renderModal();
     if(state.party){activities.replaceChildren(element('p','muted','You are at the table.'));for(const id of ['garden-panel','orders-panel','shop-panel','workbench-panel'])$(id).hidden=true;}
     const next=$('next-actions');next.replaceChildren();
     if(state.party)next.append(element('p','muted','The day waits until the meal ends.'));

@@ -1,6 +1,6 @@
-# The Dimming — Three-herb potions prototype 0.10.5
+# The Dimming — Fishing and flowers prototype 0.11
 
-A text-first, single-player cozy fantasy life simulation. This build removes the invented ingredients and makes every potion from real medieval herbs, fresh or dried. It adds a sleep potion and a healing potion, and renames the wardbush to bearbane.
+A text-first, single-player cozy fantasy life simulation. This build adds fishing at the river bank and six flowers for the garden. Potions are made from real medieval herbs, three processed ingredients to a brew.
 
 ## Play on your Mac
 
@@ -139,6 +139,15 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.11 — Fishing and flowers
+
+- **River bank:** a new place, reached from the market square. On a day when the fish are rising it shows one to three outlines, small, medium or large. Click one to cast for it.
+- **Bait:** worms catch a small fish, bread a medium fish, and a small fish a large one. The wrong bait is lost and the fish stays. A cast needs the rod and the hooks and costs 10 energy.
+- **Worms:** Dig for worms in the garden, three for 5 energy.
+- **Flowers:** rose, lily, violet, iris, columbine and marigold grow in the garden from seed sold by Petra. Picked flowers can be sold to Dell or taken as the gift to a meal.
+- **For testing:** a new game holds a rod, hooks, 10 worms and 5 bread.
+- **Save:** schema 18. Older saves load with everything they hold.
 
 ## 0.10.5 — Failed brews that teach
 

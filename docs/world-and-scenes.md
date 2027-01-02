@@ -142,7 +142,7 @@ Rules proposed for the scene system:
 | Mountain stream | `stream` | Yes | | Runs from the mountains to the mill; carries Dust; people pan here | Pan |
 | Mountains | `mountains` | Yes | | The trail climbs out of the trees onto bare rock; the stream starts above; the mill is in view below | Trail, exits |
 | Wilderness | `wilderness` | Yes | | The road gives out; thickets close in; nothing has been tended | Search |
-| River bank | `riverbank` | Yes | | New. The river is the stream widened below the mill | Fish outlines, tackle, bait |
+| River bank | `river` | Yes | | Built 0.11. The river slides past under the bridge, slow and green over its pools; the bank is trodden flat | Fish outlines, exit to the market square |
 | Mining area, hot springs, forge, tannery, bakehouse, woodcutter's hut, hunter's house | new | Yes | Some | New | To be set when each is built |
 | Close-up screens | | | | New | Cutting board, hearth and pot, creature encounter, field dressing |
 

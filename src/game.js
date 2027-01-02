@@ -5,7 +5,7 @@
   else root.Dimming = rules;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 17, MAX_ENERGY = 100;
+  const VERSION = 18, MAX_ENERGY = 100;
   // Creator (2026-12-30): the player has Energy and Health. Nothing lowers Health yet; what does is the creator's to decide with combat. The maximum is a stand-in.
   const MAX_HEALTH = 100;
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
@@ -26,6 +26,8 @@
     woods: {name:'Woodland path', subtitle:'A safe path near town', day:'Tall trees rise above the path. Their leaves are unusually lush near the stream. You can wander here without worrying about danger.', night:'The trees frame a clear, star-filled sky. You follow the familiar path. The woods are not safe after dark.'},
     // 0.9: the road between the garden gate and the market square (creator: "set out on the road to town"). The wording is a stand-in.
     lane: {name:'Road to town', subtitle:'From the garden gate', day:'The lane runs from your garden gate toward the market square. A path turns off toward the woods, and a road climbs toward the Dust mill and the mountains.', night:'The lane is dark between the hedges. Lamplight shows ahead in the market square.'},
+    // 0.11: the river bank, where the player fishes (creator D-106). Where it is reached from and the wording are stand-ins.
+    river: {name:'River bank', subtitle:'Below the bridge', day:'The river slides past under the bridge, slow and green over its pools. The bank is trodden flat where people stand to fish.', night:'The river is a dark band under the bridge. Now and then something breaks the surface.'},
     mountains: {name:'Mountains', subtitle:'Above the town', day:'The trail climbs out of the trees onto bare rock. The stream starts somewhere above you.', night:'The mountains are black against the stars. Loose stones shift somewhere above the trail.'}
   };
   const ACTIVITIES = {
@@ -35,6 +37,8 @@
     trail:{label:'Walk the mountain trail', location:'mountains', cost:20, result:'You climb the trail above the town and look down on the stream and the mill.'},
     wash:{label:'Wash and brush your teeth', location:'home', room:'sleep', cost:0, once:true, result:'You wash up and feel ready for the day.'},
     tidy:{label:'Tidy the cottage', location:'home', room:'main', cost:10, once:true, again:s=>s.mess>0, result:'You sweep the floor and put the cottage in order.'},
+    // 0.11: worms are bait for small fish. The cost and the number dug are stand-ins.
+    dig:{label:'Dig for worms', location:'garden', cost:5, result:'You turn over the soil beside the beds and pick out three red worms.', item:'worms', quantity:3},
     water:{label:'Water the garden', location:'garden', cost:10, once:true, result:'You water the beds carefully.'},
     weed:{label:'Clear the garden beds', location:'garden', cost:20, once:true, result:'You pull weeds and clear the beds.'},
     // Retired in 0.5.2: talking is now the talk action, which asks which neighbor. The id stays so older saves that completed it still load.
@@ -80,10 +84,10 @@
   //   tags   what it counts as: dryable, grindable and brewable follow PROCESSES and BREWABLE (a test checks it); food and its kinds are for cooking and likes
   //   source where it comes from (ITEM_SOURCES); needs is the equipment that makes it
   // Ids from before 0.10 are unchanged. Every value, shape, colour and tag is provisional; the basis of each price is in docs/items-and-economy.md.
-  const ITEM_TYPES = {seed:'Seed',ingredient:'Potion ingredient',potion:'Potion',material:'Material',food:'Food',tool:'Tool',tackle:'Tackle'};
-  const ITEM_SHAPES = ['seed','leaf','root','mushroom','ground','potion','dust','cutting','egg','jug','wedge','pot','sack','bulb','meat','spice','blade','cask','rod','hook','tool','candle'];
+  const ITEM_TYPES = {seed:'Seed',ingredient:'Potion ingredient',potion:'Potion',material:'Material',food:'Food',tool:'Tool',tackle:'Tackle',bait:'Bait',fish:'Fish',flower:'Flower'};
+  const ITEM_SHAPES = ['seed','leaf','root','mushroom','ground','potion','dust','cutting','egg','jug','wedge','pot','sack','bulb','meat','spice','blade','cask','rod','hook','tool','candle','fish','flower','worm'];
   const ITEM_SOURCES = {forage:'Foraged on the woodland path',pan:'Panned from the stream',garden:'Grown in the garden',wilderness:'Cut from a bearbane bush in the wilderness',dry:'Dried on the drying rack',grind:'Ground in the mortar',brew:'Brewed in the kettle',
-    supplies:'Bought from Petra',farm:'Bought at Asher and Fran’s farm',market:'Bought at a market stall',tavern:'Bought at the tavern',bakehouse:'Bought at the bakehouse',workshop:'Bought at the carpenter’s workshop',dell:'Brought from away by Dell'};
+    supplies:'Bought from Petra',farm:'Bought at Asher and Fran’s farm',market:'Bought at a market stall',tavern:'Bought at the tavern',bakehouse:'Bought at the bakehouse',workshop:'Bought at the carpenter’s workshop',dell:'Brought from away by Dell',river:'Caught at the river bank',dig:'Dug in the garden'};
   const item=(name,type,value,shape,color,tags,source,more)=>({name,type,value,shape,color,tags,source,...more});
   const rack={needs:'dryingRack'},mortar={needs:'mortar'},kettle={needs:'kettle'};
   // Tag `retired` (0.10.2): an invented ingredient that is no longer found, grown, dried, ground or brewed. A save that holds some keeps them and can sell them to Dell.
@@ -213,6 +217,32 @@
   // potions are made from the real herbs, and a herb no longer has to be dried first. A fresh herb and its dried form are two different ingredients.
   const EQUIPMENT = {dryingRack:{name:'Drying rack'},mortar:{name:'Mortar and pestle'},kettle:{name:'Kettle'}};
   const HERBS = Object.keys(PLANTS);
+  // Flowers (0.11, creator D-104). They grow in the beds under the garden rules and are not herbs: nothing dries, grinds or brews them.
+  // The six are flowers named for medieval gardens in docs/historical-reference.md section 10. Seasons, days, yields and prices are stand-ins.
+  const HERB_PLANTS = {...PLANTS};
+  const FLOWERS = {
+    rose:{name:'Rose', seed:'roseSeed', seasons:['Summer'], days:12, harvest:{part:'flowers',item:'rose',quantity:2,regrow:4}},
+    lily:{name:'Lily', seed:'lilySeed', seasons:['Summer'], days:10, harvest:{part:'flowers',item:'lily',quantity:1,regrow:0}},
+    violet:{name:'Violet', seed:'violetSeed', seasons:['Spring'], days:6, harvest:{part:'flowers',item:'violet',quantity:3,regrow:2}},
+    iris:{name:'Iris', seed:'irisSeed', seasons:['Spring', 'Summer'], days:9, harvest:{part:'flowers',item:'iris',quantity:1,regrow:0}},
+    columbine:{name:'Columbine', seed:'columbineSeed', seasons:['Spring', 'Summer'], days:8, harvest:{part:'flowers',item:'columbine',quantity:2,regrow:3}},
+    marigold:{name:'Marigold', seed:'marigoldSeed', seasons:['Summer', 'Autumn'], days:6, harvest:{part:'flowers',item:'marigold',quantity:3,regrow:2}}
+  };
+  Object.assign(PLANTS,FLOWERS);
+  {const f=(id,seedValue,value,color,lore)=>{ITEMS[id+'Seed']=item(FLOWERS[id].name+' seeds','seed',seedValue,'seed',color,['seed','flower'],['supplies']);ITEMS[id]=item(id==='lily'?'Lilies':id==='iris'?'Irises':FLOWERS[id].name+'s','flower',value,'flower',color,['flower','gift'],['garden'],{lore});};
+    f('rose',4,3,'#c0566b','Grown in monastery gardens by the 12th century. Red roses stood for charity and white for chastity.');
+    f('lily',4,3,'#ece6d2','The white lily stood for purity, and its scent was thought to lift the heart.');
+    f('violet',2,1,'#7f6bb5','One of the flowers Albertus Magnus names for a pleasure garden.');
+    f('iris',3,2,'#6f7fc4','One of the flowers Albertus Magnus names for a pleasure garden.');
+    f('columbine',2,1,'#9a7fc0','One of the flowers Albertus Magnus names for a pleasure garden.');
+    f('marigold',2,1,'#e0a03c','Pot marigold. Its petals stood in for saffron.');}
+  // Fishing (0.11, creator D-106). Bait and fish; fish are items by size until the kinds are named.
+  ITEMS.worms=item('Worms','bait',0,'worm','#c98a7a',['fishing','bait'],['dig'],{does:'Red worms. Bait for small fish.'});
+  ITEMS.smallFish=item('Small fish','fish',1,'fish','#9db4c0',['fish','bait'],['river'],{does:'A gudgeon, a minnow or a small roach. Also bait for a large fish.'});
+  ITEMS.mediumFish=item('Medium fish','fish',3,'fish','#86a3a0',['fish'],['river'],{does:'A perch, a bream or a tench.'});
+  ITEMS.largeFish=item('Large fish','fish',8,'fish','#6f8f86',['fish'],['river'],{does:'A pike or a big eel.'});
+  // What 0.11 added; a schema 17 save has none of these.
+  const GOODS_18 = ['worms','smallFish','mediumFish','largeFish',...Object.keys(FLOWERS).flatMap(id=>[id+'Seed',id])];
   const cap=id=>id[0].toUpperCase()+id.slice(1), driedId=id=>'dried'+cap(id), groundId=id=>'ground'+cap(id);
   // Which roots can be ground is a stand-in. Herbs are still dried before they are ground (creator, 0.7).
   const GROUND_HERBS = ['valerian','comfrey'];
@@ -331,7 +361,8 @@
       {item:'sageSeed',seller:'petra',seasons:ALL_YEAR},{item:'rueSeed',seller:'petra',seasons:ALL_YEAR},{item:'wormwoodSeed',seller:'petra',seasons:ALL_YEAR},{item:'hyssopSeed',seller:'petra',seasons:ALL_YEAR},
       {item:'fennelSeed',seller:'petra',seasons:ALL_YEAR},{item:'mintSeed',seller:'petra',seasons:ALL_YEAR},{item:'betonySeed',seller:'petra',seasons:ALL_YEAR},{item:'chamomileSeed',seller:'petra',seasons:ALL_YEAR},
       {item:'mugwortSeed',seller:'petra',seasons:ALL_YEAR},{item:'yarrowSeed',seller:'petra',seasons:ALL_YEAR},{item:'comfreySeed',seller:'petra',seasons:ALL_YEAR},{item:'poppySeed',seller:'petra',seasons:ALL_YEAR},
-      {item:'henbaneSeed',seller:'petra',seasons:ALL_YEAR},{item:'valerianSeed',seller:'petra',seasons:ALL_YEAR},{item:'vervainSeed',seller:'petra',seasons:ALL_YEAR},{item:'stJohnsWortSeed',seller:'petra',seasons:ALL_YEAR}],
+      {item:'henbaneSeed',seller:'petra',seasons:ALL_YEAR},{item:'valerianSeed',seller:'petra',seasons:ALL_YEAR},{item:'vervainSeed',seller:'petra',seasons:ALL_YEAR},{item:'stJohnsWortSeed',seller:'petra',seasons:ALL_YEAR},
+      ...Object.keys(FLOWERS).map(id=>({item:id+'Seed',seller:'petra',seasons:ALL_YEAR}))],
     farm:[{item:'eggs',seller:'fran',seasons:ALL_YEAR},{item:'milk',seller:'fran',seasons:['Spring','Summer','Autumn']},{item:'butter',seller:'fran',seasons:['Spring','Summer','Autumn']},{item:'cheese',seller:'fran',seasons:ALL_YEAR},
       {item:'honey',seller:'asher',seasons:['Summer','Autumn']},{item:'bacon',seller:'asher',seasons:['Autumn','Winter']},{item:'chicken',seller:'asher',seasons:ALL_YEAR},
       {item:'onion',seller:'fran',seasons:['Summer','Autumn','Winter']},{item:'leek',seller:'fran',seasons:['Autumn','Winter','Spring']},{item:'cabbage',seller:'fran',seasons:['Summer','Autumn','Winter']},{item:'turnip',seller:'fran',seasons:['Autumn','Winter']}],
@@ -441,7 +472,7 @@
   // Every building in town opens off the market square for now; that part is a stand-in. Walking stays free and safe.
   const TOWN_DOORS=Object.keys(VISITABLE).filter(id=>id!=='farm'&&id!=='mill');
   // After 0.9 (creator): the connections follow the map. The Dust mill is between the town and the mountains, and the south road leaves the market square for the wilderness.
-  const EXITS={home:['garden'],garden:['home','farm','lane'],farm:['garden'],lane:['garden','woods','town','mill'],woods:['lane','mountains'],mill:['lane','mountains'],mountains:['woods','mill'],wilderness:['town'],town:['lane','wilderness',...TOWN_DOORS]};
+  const EXITS={home:['garden'],garden:['home','farm','lane'],farm:['garden'],lane:['garden','woods','town','mill'],woods:['lane','mountains'],mill:['lane','mountains'],mountains:['woods','mill'],wilderness:['town'],river:['town'],town:['lane','wilderness','river',...TOWN_DOORS]};
   const exitsFrom=location=>hasOwn(EXITS,location)?EXITS[location]:TOWN_DOORS.includes(location)?['town']:[];
   // The map still travels, to places already visited (accepted default Q-03). A new game knows the cottage, the garden and the parents' home.
   const initialScenes=()=>({visited:['home','garden','parents'],health:MAX_HEALTH,mess:0});
@@ -469,6 +500,14 @@
     cow:{name:'the cow',place:'farm',line:'The cow leans into your hand while you scratch behind her ear.'},pigs:{name:'the pigs',place:'farm',line:'A pig trots over and grunts until you scratch its back.'}};
   const FISH={chance:0.6,salt:7000,rising:'Fish are rising in the pools today.',quiet:'No fish are showing in the pools today.'};
   const fishRising=s=>roll(s.seed,s.absoluteDay,FISH.salt)<FISH.chance;
+  // Fishing (0.11, creator D-106): outlines of small, medium or large fish, at random; the right bait catches one. It reads the day's fishRising roll,
+  // so a day when Observe the stream reports no fish shows none. The creator's part is the outlines, the three sizes and that the right bait catches.
+  // Which bait suits which size, the tackle needed, the cost, the odds and that the day's outlines are the day's whole catch are stand-ins.
+  const FISHING={cost:10,max:3,salt:7100,sizes:[['small',0.5],['medium',0.85],['large',1]],fish:{small:'smallFish',medium:'mediumFish',large:'largeFish'},bait:{worms:'small',bread:'medium',smallFish:'large'},rod:'fishingRod',hook:'hooks'};
+  function fishPool(s){if(!fishRising(s))return [];const count=1+Math.floor(roll(s.seed,s.absoluteDay,FISHING.salt)*FISHING.max);return Array.from({length:count},(_,i)=>{const r=roll(s.seed,s.absoluteDay,FISHING.salt+1+i);return FISHING.sizes.find(([,upTo])=>r<upTo)[0];});}
+  const fishLeft=s=>fishPool(s).map((size,spot)=>({spot,size})).filter(f=>!s.fished.includes(f.spot));
+  const initialFishing=()=>({fished:[]});
+  const validFishing=s=>Array.isArray(s.fished)&&new Set(s.fished).size===s.fished.length&&s.fished.every(i=>Number.isInteger(i)&&i>=0&&i<FISHING.max);
   // What is still undone today; the bed asks before skipping any of it (creator, after 0.9). Which things count is a stand-in.
   function tasksLeft(s){
     const out=[];
@@ -481,7 +520,7 @@
   }
   function isLocation(id){return typeof id==='string'&&(hasOwn(LOCATIONS,id)||hasOwn(VISITABLE,id));}
   function locationInfo(id){return hasOwn(LOCATIONS,id)?LOCATIONS[id]:{name:PLACES[id].name,day:PLACES[id].detail,night:PLACES[id].detail};}
-  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'||id==='bridge'?'town':id==='wilderness'?'wilderness':id==='mountains'?'mountains':id==='lane'?'lane':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
+  const placeRoute=id=>id==='cottage'?'home':id==='gardenPlot'?'garden':id==='woods'||id==='stream'?'woods':id==='market'?'town':id==='river'||id==='bridge'?'river':id==='wilderness'?'wilderness':id==='mountains'?'mountains':id==='lane'?'lane':typeof id==='string'&&hasOwn(VISITABLE,id)?id:null;
   const placeOf=location=>location==='home'?'cottage':location==='garden'?'gardenPlot':location==='town'?'market':location;
   const peopleAt=id=>Object.keys(PEOPLE).filter(person=>PEOPLE[person].home===id||PEOPLE[person].work===id);
   const MITZIE_FACTS=4;
@@ -577,8 +616,8 @@
     springs:{name:'Hot springs',kind:'Wild place',detail:'Warm pools where certain flowers grow.'},
     stream:{name:'Mountain stream',kind:'Water',detail:'Runs down from the mountains to the mill. It carries Dust, and people pan here.'},
     mill:{name:'Dust mill',kind:'Business',detail:'A family-run mill on the stream, between the town and the mountains. Fine Dust settles in its still pond.'},
-    river:{name:'River',kind:'Water',detail:'Below the mill the stream widens and flows on through the town.'},
-    bridge:{name:'Bridge',kind:'Public place',detail:'Carries the main road over the river.'},
+    river:{name:'River',kind:'Water',detail:'Below the mill the stream widens and flows on through the town. People fish from the bank below the bridge.'},
+    bridge:{name:'Bridge',kind:'Public place',detail:'Carries the east road over the river. The river bank is below it.'},
     cemetery:{name:'Cemetery',kind:'Public place',detail:'A quiet burial ground at the edge of town.'},
     lane:{name:'Road to town',kind:'Road',detail:'The lane from your garden gate to the market square, with turnings to the woods and to the Dust mill.'},
     roadWest:{name:'West road',kind:'Road',detail:'Leads to a smaller settlement.'},
@@ -611,7 +650,10 @@
   // From 0.10.3 a new game also holds 20 of every herb, so that each can be tested (creator 2026-12-31, docs/creator-notes/notes-after-0.10.1.md Entry 2). A testing asset, to be removed when she says.
   // From 0.10.4 only processed herbs brew, so the test asset also holds 20 of each dried herb, ground root and dried bearbane (the assistant's addition).
   const TEST_HERBS = 20;
-  const initialInventory = () => ({...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...Object.fromEntries([...HERBS,...BREWABLE].map(id=>[id,TEST_HERBS])),dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});
+  // From 0.11 a new game also holds a rod, hooks and bait, so that fishing can be tested from the first day (creator 2027-01-02, docs/creator-notes/notes-after-0.10.5.md Entry 1).
+  // A testing asset like the herbs, to be removed when she says. Which bait and how much are stand-ins.
+  const TEST_TACKLE = {fishingRod:1,hooks:1,worms:10,bread:5};
+  const initialInventory = () => ({...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...Object.fromEntries([...HERBS,...BREWABLE].map(id=>[id,TEST_HERBS])),...TEST_TACKLE,dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});
   // A save with nothing growing and no seed that can still be planted is given today's starting seeds. Seeds of the retired plants do not count: they cannot be planted.
   const plantable = n => Object.values(PLANTS).some(p=>n.inventory[p.seed]>0);
   const starterSeeds = n => {if(!n.garden.plots.some(Boolean)&&!plantable(n))for(const [id,q] of Object.entries(initialInventory()))if(ITEMS[id].type==='seed'&&q>0)n.inventory[id]=q;return n;};
@@ -635,7 +677,7 @@
     n.garden.tonic=false;n.garden.dust=Math.max(0,n.garden.dust-1);return deaths;
   }
   const LOG_LIMIT = 40;
-  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), ...initialParties(), ...initialScenes(), ...initialSales(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
+  const initialState = seed => ({version:VERSION, absoluteDay:0, phase:0, energy:MAX_ENERGY, location:'home', pantry:3, inventory:initialInventory(), garden:initialGarden(), ...initialHerbalism(), ...initialTrade(0), ...initialWorld(seed), ...initialStory(), ...initialParties(), ...initialScenes(), ...initialSales(), ...initialFishing(), completed:[], log:[{day:0, phase:0, text:'You wake in your cottage. A new chapter begins.'}]});
   const calendar = (day) => ({year:Math.floor(day/120)+1, season:SEASONS[Math.floor((day%120)/30)], day:day%30+1, weekday:WEEKDAYS[day%7]});
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const clone = s => JSON.parse(JSON.stringify(s));
@@ -648,7 +690,7 @@
   }
   function validInventory(inv,ids){return !!inv&&typeof inv==='object'&&!Array.isArray(inv)&&Object.keys(inv).length===ids.length&&ids.every(id=>hasOwn(inv,id)&&Number.isSafeInteger(inv[id])&&inv[id]>=0);}
   function validGarden(g,plants=OLD_PLANTS){return !!g&&Number.isInteger(g.dust)&&g.dust>=0&&g.dust<=GARDEN.dustDays&&Array.isArray(g.plots)&&g.plots.length===GARDEN.beds*GARDEN.spacesPerBed&&g.plots.every(p=>p===null||(p&&hasOwn(plants,p.plant)&&Number.isInteger(p.progress)&&p.progress>=0&&p.progress<=plants[p.plant].days&&Number.isInteger(p.neglect)&&p.neglect>=0&&p.neglect<=GARDEN.neglectLimit&&typeof p.dead==='boolean'&&p.dead===(p.neglect===GARDEN.neglectLimit)));}
-  const OLD_PLANTS={...PLANTS,...RETIRED_PLANTS};
+  const OLD_PLANTS={...HERB_PLANTS,...RETIRED_PLANTS};
   const uniqueList=(list,ok)=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(ok);
   const OLD_RACK=['silverleafLeaf','wildHerb'],OLD_PEOPLE=['asher','fran','mitzie'];
   // Saves from before 0.9.1 were made under the old recipes, so their recipe lists are only checked for shape; the migration then sorts them.
@@ -707,10 +749,10 @@
   const validV5=s=>validCore(s,5)&&validInventory(s.inventory,V4_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s,{...CUSTOMERS,...LEGACY_CUSTOMERS});
   const validV6=s=>validCore(s,6)&&validInventory(s.inventory,V6_ITEMS)&&validGarden(s.garden)&&validHerbalism(s,OLD_RACK)&&validTrade(s)&&validWorld(s,OLD_PEOPLE);
   // The items and rack hooks a save had up to 0.9 (schema 11).
-  const V16_ITEMS=Object.keys(ITEMS).filter(id=>!GOODS_17.includes(id)),V14_ITEMS=V16_ITEMS.filter(id=>!GOODS_15.includes(id)),V14_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot','bushLeaf'],V13_ITEMS=V14_ITEMS.filter(id=>!GOODS_14.includes(id)),V12_ITEMS=V13_ITEMS.filter(id=>!GOODS_13.includes(id)),V11_ITEMS=V12_ITEMS.filter(id=>id!=='driedBushLeaf'&&!OLD_UNNAMED.includes(id)),V11_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot'],oldRack=()=>Object.fromEntries(V11_RACK.map(id=>[id,0]));
+  const V17_ITEMS=Object.keys(ITEMS).filter(id=>!GOODS_18.includes(id)),V16_ITEMS=V17_ITEMS.filter(id=>!GOODS_17.includes(id)),V14_ITEMS=V16_ITEMS.filter(id=>!GOODS_15.includes(id)),V14_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot','bushLeaf'],V13_ITEMS=V14_ITEMS.filter(id=>!GOODS_14.includes(id)),V12_ITEMS=V13_ITEMS.filter(id=>!GOODS_13.includes(id)),V11_ITEMS=V12_ITEMS.filter(id=>id!=='driedBushLeaf'&&!OLD_UNNAMED.includes(id)),V11_RACK=['silverleafLeaf','wildHerb','rareMushroom','emberrootRoot'],oldRack=()=>Object.fromEntries(V11_RACK.map(id=>[id,0]));
   const V9_ITEMS=V11_ITEMS.filter(id=>id!=='lovePotion'),V9_PEOPLE=['asher','fran','mitzie','hale','odette','bram','petra','corin','garrick','lise','nell','ansel','tobias'];
   // A save from before 0.10.2 is checked against the plants, rack hooks and ingredients it could hold then; its recipes and notes are only checked for shape.
-  const validFull=(s,version,scenes=true)=>{const now=version===VERSION,v15=version>=15,v14=version>=14,v13=version>=13,v12=version>=12;return validCore(s,version)&&validInventory(s.inventory,now?Object.keys(ITEMS):v15?V16_ITEMS:v14?V14_ITEMS:v13?V13_ITEMS:v12?V12_ITEMS:V11_ITEMS)&&validGarden(s.garden,v15?PLANTS:OLD_PLANTS)&&(now?validHerbalism(s):validHerbalism(s,v15?Object.keys(PROCESSES.dry.outputs):v12?V14_RACK:V11_RACK,false))&&validTrade(s)&&validWorld(s)&&validStory(s,false,!now)&&validWild(s,v15)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'))&&(v12?validMess(s):!hasOwn(s,'mess'))&&(v13?validSales(s):!hasOwn(s,'sales')&&!hasOwn(s,'receipt'));};
+  const validFull=(s,version,scenes=true)=>{const now=version===VERSION,v17=version>=17,v15=version>=15,v14=version>=14,v13=version>=13,v12=version>=12;return validCore(s,version)&&validInventory(s.inventory,now?Object.keys(ITEMS):v17?V17_ITEMS:v15?V16_ITEMS:v14?V14_ITEMS:v13?V13_ITEMS:v12?V12_ITEMS:V11_ITEMS)&&validGarden(s.garden,now?PLANTS:v15?HERB_PLANTS:OLD_PLANTS)&&(v17?validHerbalism(s):validHerbalism(s,v15?Object.keys(PROCESSES.dry.outputs):v12?V14_RACK:V11_RACK,false))&&validTrade(s)&&validWorld(s)&&validStory(s,false,!v17)&&validWild(s,v15)&&validParties(s)&&(scenes?validScenes(s):!hasOwn(s,'visited')&&!hasOwn(s,'health'))&&(v12?validMess(s):!hasOwn(s,'mess'))&&(v13?validSales(s):!hasOwn(s,'sales')&&!hasOwn(s,'receipt'))&&(now?validFishing(s):!hasOwn(s,'fished'));};
   // 9 → 10 (0.8): new townspeople, the love potion order, furniture and planned meals. Everything new starts empty; a love letter already received becomes the order.
   function to10(n){
     // Only what a save of that time could hold is carried here; the steps before this one add today's empty items and hooks, and 11 → 12 adds them back.
@@ -765,14 +807,22 @@
   // recipes as they now stand, the failed brews are cleared, and a note on an ingredient is kept only if it is still true.
   function to17(n){
     if(!validFull(n,16))return null;
-    n={...n,version:VERSION,inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory}};
+    n={...n,version:17,inventory:{...Object.fromEntries(V17_ITEMS.map(id=>[id,0])),...n.inventory}};
     n.recipes=[...INHERITED_RECIPES];n.failures=[];n.hints=n.hints.filter(h=>{const [id,prop]=h.split(':');return hasOwn(INGREDIENTS,id)&&INGREDIENTS[id].includes(prop);});
+    return to18(n);
+  }
+  // 17 → 18 (0.11): fishing and flowers. Everything held is kept; worms, fish, flowers and flower seeds start at zero and nothing has been caught today.
+  // The river bank is not marked as visited: it is found by walking there from the market square.
+  function to18(n){
+    if(!validFull(n,17))return null;
+    n={...n,version:VERSION,...initialFishing(),inventory:{...Object.fromEntries(Object.keys(ITEMS).map(id=>[id,0])),...n.inventory}};
     return validState(n)?n:null;
   }
   function validState(s) {return validFull(s,VERSION);}
   // Migrations run in sequence: 1/2 → 3 (garden), 3 → 4 (herbalism), 4 → 5 (orders and money), 5 → 6 (weather, moon and townspeople), 6 → 7 (more townspeople, sense potions, quests, greenhouse), 7 → 8 (buildings as locations), 8 → 9 (wilderness and dried emberroot). Existing progress is kept; new fields start at their defaults.
   function loadState(s) {
     if(validState(s)) return clone(s);
+    if(validFull(s,17))return to18(clone(s));
     if(validFull(s,16))return to17(clone(s));
     if(validFull(s,15))return to16(clone(s));
     if(validFull(s,14))return to15(clone(s));
@@ -822,6 +872,17 @@
         if(a.item&&s.inventory[a.item]>Number.MAX_SAFE_INTEGER-WEATHER.rainForage-1) return 'Inventory is full.';
         if(s.energy<a.cost) return 'Not enough energy. You can still travel, socialize and eat.';
         return null;
+      }
+      case 'fish': {
+        if(s.location!=='river')return 'Go to the river bank first.';
+        const there=fishLeft(s).find(f=>f.spot===action.spot);
+        if(!Number.isInteger(action.spot)||!there)return 'There is no fish there.';
+        if(typeof action.bait!=='string'||!hasOwn(FISHING.bait,action.bait))return 'That is not bait.';
+        if(!s.inventory[FISHING.rod])return 'You need a fishing rod and line.';
+        if(!s.inventory[FISHING.hook])return 'You need a hook.';
+        if(!s.inventory[action.bait])return 'You have none of that bait.';
+        if(s.inventory[FISHING.fish[there.size]]>=Number.MAX_SAFE_INTEGER)return 'Inventory is full.';
+        return s.energy<FISHING.cost?'Not enough energy.':null;
       }
       case 'harvestAll': {
         if(s.location!=='garden')return 'Visit the garden first.';
@@ -1034,10 +1095,13 @@
             n.inventory[found]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[found]+q);message=`You gather ${q} ${ITEMS[found].name.toLowerCase()} growing wild.`+(rain?' The rain has brought up fresh growth.':'')+(sight?' Your sharpened eyes pick out an extra handful.':'');}
           if(n.quests.mitzie===1&&n.heard.some(key=>key.startsWith('mitzie:1:'))&&n.phase===4&&moonPhase(n.absoluteDay).day===0){n.quests.mitzie=2;message+=' Something moves in the dark off the path. You follow the sound, but you are not fast enough and find nothing.';}
         }
-        else if(a.item)n.inventory[a.item]++;
+        else if(a.item)n.inventory[a.item]+=a.quantity||1;
         if(action.id==='venture'){n.ventures++;n.bushMisses++;if(n.bushMisses>=WILD.guarantee||roll(n.seed,n.absoluteDay,4000+n.ventures)<WILD.chance){n.bush=true;n.bushMisses=0;message='Among the thickets you find a low, prickly bush with a sharp smell. This is the kind the bear will not pass.';}}
         if(action.id==='pan'&&n.senses.includes('touch')&&roll(n.seed,n.absoluteDay,3000+n.log.length)<POTIONS.touchPotion.chance&&n.inventory.dust<Number.MAX_SAFE_INTEGER){n.inventory.dust++;message+=' Your steady hands catch a little extra.';}
         message+=met;break; }
+      case 'fish': {const size=fishPool(n)[action.spot],bait=ITEMS[action.bait].name.toLowerCase(),fish=FISHING.fish[size];n.inventory[action.bait]--;n.energy-=FISHING.cost;
+        if(FISHING.bait[action.bait]===size){n.fished.push(action.spot);n.inventory[fish]++;message=`You bait the hook with ${bait} and cast. The ${size} fish takes it, and you land it.`;}
+        else message=`You bait the hook with ${bait} and cast. The ${size} fish does not bite, and the bait is gone.`;break;}
       case 'talk': {n.talked.push(action.person);n.relationships[action.person]+=FRIENDSHIP.talk;message=talkLine(n,action.person);break;}
       case 'harvestBush': {const care=action.care===true;n.energy-=care?WILD.careCost:WILD.harvestCost;n.bush=false;n.inventory.bushLeaf=Math.min(Number.MAX_SAFE_INTEGER,n.inventory.bushLeaf+WILD.leaves);if(care)n.inventory.bushCutting=Math.min(Number.MAX_SAFE_INTEGER,n.inventory.bushCutting+1);
         message=care?`Working slowly, you gather ${WILD.leaves} handfuls of leaves and lift a cutting with its roots whole.`:`You strip ${WILD.leaves} handfuls of leaves from the bush.`;break;}
@@ -1097,7 +1161,7 @@
       case 'nightfall': n.phase=4; message='You settle into the rocking chair. The last trace of twilight fades and the stars come into view.'; break;
       case 'sleep': {const deaths=updateGarden(n); let dried=0; for(const [id,count] of Object.entries(n.rack)){const out=PROCESSES.dry.outputs[id];n.inventory[out]=Math.min(Number.MAX_SAFE_INTEGER,n.inventory[out]+count);dried+=count;n.rack[id]=0;} let wrecked=0; if(n.weather==='storm'&&n.greenhouse!=='built')n.garden.plots.forEach((plot,i)=>{if(plot&&!plot.dead&&roll(n.seed,n.absoluteDay,100+i)<WEATHER.stormDamage){n.garden.plots[i]=null;wrecked++;}});
         let missed=0;for(const p of n.parties.filter(p=>p.day<=n.absoluteDay)){missed++;for(const id of p.guests)n.relationships[id]=Math.max(0,n.relationships[id]-PARTY.missed);if(p.host!=='player'&&n.quests.dinner===1)n.quests.dinner=2;}n.parties=n.parties.filter(p=>p.day>n.absoluteDay);n.roamed=0;
-        n.draughtTaken=false; n.absoluteDay++; let paid=0; if(n.sales.length){paid=linesTotal(n.sales);n.money+=paid;n.receipt={day:n.absoluteDay,lines:n.sales,total:paid};n.sales=[];} let arrived=boxCount(n)<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; const early=s.phase<4; if(weatherFor(n.seed,n.absoluteDay)==='rain'||weatherFor(n.seed,n.absoluteDay)==='storm')n.mess=Math.min(MESS.max,n.mess+MESS.rain); n.energy=MAX_ENERGY-n.mess*MESS.wakeEnergy; for(const id of Object.keys(PEOPLE))if(!n.talked.includes(id))n.relationships[id]=Math.max(0,n.relationships[id]-FRIENDSHIP.decay); n.talked=[]; n.foraged=0; n.senses=[];
+        n.draughtTaken=false; n.absoluteDay++; let paid=0; if(n.sales.length){paid=linesTotal(n.sales);n.money+=paid;n.receipt={day:n.absoluteDay,lines:n.sales,total:paid};n.sales=[];} let arrived=boxCount(n)<ORDERS.capacity; if(arrived)addOrder(n); n.phase=0; const early=s.phase<4; if(weatherFor(n.seed,n.absoluteDay)==='rain'||weatherFor(n.seed,n.absoluteDay)==='storm')n.mess=Math.min(MESS.max,n.mess+MESS.rain); n.energy=MAX_ENERGY-n.mess*MESS.wakeEnergy; for(const id of Object.keys(PEOPLE))if(!n.talked.includes(id))n.relationships[id]=Math.max(0,n.relationships[id]-FRIENDSHIP.decay); n.talked=[]; n.foraged=0; n.fished=[]; n.senses=[];
         const offer=wrecked>0&&n.greenhouse==='none'; if(offer)n.greenhouse='offered';
         if(n.quests.mitzie>=1&&n.quests.love===0){n.quests.love=1;addLoveOrder(n);arrived=true;}
         // Creator rule (0.8): once the bush is planted the player is invited to a meal. The hosts, the day and the meal are stand-ins.
@@ -1111,5 +1175,5 @@
     n.log.unshift({day:n.absoluteDay,phase:n.phase,text:message}); n.log=n.log.slice(0,LOG_LIMIT);
     return {ok:true,state:n,message};
   }
-  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,GOODS_14,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,HERBS,GROUND_HERBS,GOODS_15,GOODS_17,PAIR_UNNAMED,BREW_SIZE,brewHint,hintText,FORAGE,TEST_HERBS,OLD_UNNAMED,RETIRED_PLANTS,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
+  return {ITEM_TYPES,ITEM_SHAPES,ITEM_SOURCES,GOODS_13,GOODS_14,UNNAMED_MARKUP,STOCK,stockOf,stockAt,inStock,unitName,LIVESTOCK,SELL,dellPays,dellHere,coins,HERBS,GROUND_HERBS,GOODS_15,GOODS_17,PAIR_UNNAMED,BREW_SIZE,brewHint,hintText,FORAGE,TEST_HERBS,TEST_TACKLE,OLD_UNNAMED,RETIRED_PLANTS,BREWABLE,RECIPES,UNNAMED,NAMED_RECIPES,MESS,messWord,guestPenalty,PETS,FISH,fishRising,FISHING,fishPool,fishLeft,FLOWERS,HERB_PLANTS,GOODS_18,tasksLeft,EXITS,exitsFrom,allVisited,ROOMS,FURNISHINGS,roomOf,roomItems,PARTY,PARTY_QUESTIONS,ANIMALS,CREATURES,LOVE_ORDER,isLove,boxCount,homeSeats,tavernCost,canInvite,creaturesAt,dangerous,nameList,VERSION,MAX_ENERGY,MAX_HEALTH,PHASES,LOCATIONS,ACTIVITIES,ITEMS,GARDEN,PLANTS,EQUIPMENT,PROPERTIES,INGREDIENTS,PROCESSES,BREW,POTIONS,INHERITED_RECIPES,CUSTOMERS,FIRST_ORDER,orderNote,WILD,MITZIE_FACTS,PRICES,ORDERS,ORDER_ROTATION,SHOP,pendingOrders,WEATHERS,WEATHER,MOON,PEOPLE,FRIENDSHIP,PLACES,QUEST_LINES,QUEST_NOTES,GREENHOUSE,hintChoices,placeRoute,placeOf,peopleAt,isLocation,locationInfo,VISITABLE,readyPlots,ingredientDifficulty,potionDifficulty,orderFriendship,weatherFor,moonPhase,pairKey,brewResult,knownProperties,plotStatus,inSeason,initialState,calendar,validState,loadState,available,apply};
 });

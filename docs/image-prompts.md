@@ -200,6 +200,14 @@ Scene: a simple stone and timber bridge carrying a packed-earth road over a smal
 
 Matches: `PLACES.bridge` ("Carries the main road over the river"); `PLACES.river` ("Below the mill the stream widens and flows on through the town").
 
+### River bank, for fishing. File: `river-day.png`
+
+```text
+Scene: a view from a grassy river bank looking across a slow small river, with the water filling the middle of the picture. At the left a simple stone bridge of two arches carries a road over the river. Trees along the far bank. Reeds at the near edge and a patch of bare, trodden earth on the bank in the foreground. Gentle ripples. The water is empty: no fish, no boats, no people.
+```
+
+Matches: `LOCATIONS.river` ("The river slides past under the bridge, slow and green over its pools. The bank is trodden flat where people stand to fish."); base picture `docs/scene-bases/river-day-base.png`. The game draws the small, medium and large fish outlines on top, so the picture must have none.
+
 ### A village house. File: `house-day.png` (one picture shared by the eight houses and the parents' home)
 
 ```text
@@ -239,14 +247,6 @@ The build gives each of these one plain line ("A smaller home for your parents' 
 ## 5. Screens that are planned and not built
 
 These match the plan in `docs/systems-plan.md`. They have no code to check against yet, so they must be checked again when the feature is built.
-
-### River bank, for fishing. File: `riverbank-out-day.png`
-
-```text
-Scene: a view from a grassy river bank looking down and across a slow, clear small river, with the water filling the lower two thirds of the picture. Reeds at the edges, a few stones, gentle ripples. The water is empty: no fish, no boats.
-```
-
-The game draws the small, medium and large fish outlines on top, so the picture must have none.
 
 ### Cutting board. File: `screen-cutting-board.png`
 

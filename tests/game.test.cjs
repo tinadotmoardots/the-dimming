@@ -5,7 +5,7 @@ G.WEATHER.odds=[['clear',1]];
 G.CREATURES.chance=0;
 // 0.10.3: a new game holds 20 of every herb so the creator can test them. The tests below were written for a game that starts with none,
 // so they start from that game; the 0.10.3 tests at the end use the real start (START).
-const START=G.initialState;G.initialState=seed=>{const s=START(seed);for(const id of [...G.HERBS,...G.BREWABLE])s.inventory[id]=0;return s;};
+const START=G.initialState;G.initialState=seed=>{const s=START(seed);for(const id of [...G.HERBS,...G.BREWABLE,...Object.keys(G.TEST_TACKLE)])s.inventory[id]=0;return s;};
 const run=(s,a)=>{const r=G.apply(s,a);assert.equal(r.ok,true,r.message);assert.ok(G.validState(r.state));return r.state;};
 const reject=(s,a)=>{const before=JSON.stringify(s),r=G.apply(s,a);assert.equal(r.ok,false);assert.equal(JSON.stringify(s),before);assert.equal(r.state,s);};
 // 0.9: places are joined by exits. The helper walks the shortest way, as a player would the first time.
@@ -90,7 +90,7 @@ test('invalid herbalism save data is rejected',()=>{const s=G.initialState();for
 const fam=s=>({asher:s.relationships.asher,fran:s.relationships.fran,mitzie:s.relationships.mitzie});
 const order=(s,type,id)=>run(s,{type,id});
 const buy=(s,item)=>run(s,{type:'buy',item});
-test('a new game starts with no coins and one request in the order box',()=>{const s=G.initialState();assert.equal(s.version,17);assert.deepEqual({money:s.money,orderCount:s.orderCount,orders:s.orders},firstOrder(0));assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([,q])=>q>0)),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});});
+test('a new game starts with no coins and one request in the order box',()=>{const s=G.initialState();assert.equal(s.version,18);assert.deepEqual({money:s.money,orderCount:s.orderCount,orders:s.orders},firstOrder(0));assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([,q])=>q>0)),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});});
 test('order content is sellable, priced and within limits',()=>{for(const t of G.ORDER_ROTATION){assert.ok(G.CUSTOMERS[t.customer]);assert.ok(G.PRICES[t.item]>0);assert.ok(G.POTIONS[t.item]);assert.ok(t.quantity>=1&&t.quantity<=G.ORDERS.maxQuantity);}assert.equal(G.PRICES.bitterDraught,undefined);for(const [id,g] of Object.entries(G.SHOP)){assert.ok(g.price>0);assert.ok(g.pantry||G.ITEMS[id]);}});
 test('accepting and fulfilling a request consumes the potion and pays exactly once',()=>{let s=give(G.initialState(),{calmingTea:2});reject(s,{type:'fulfillOrder',id:0});s=order(s,'acceptOrder',0);assert.equal(s.orders[0].status,'accepted');reject(s,{type:'acceptOrder',id:0});s=order(s,'fulfillOrder',0);assert.equal(s.inventory.calmingTea,1);assert.equal(s.money,11);assert.equal(s.orders[0].status,'fulfilled');assert.match(s.log[0].text,/11 coins/);for(const type of ['fulfillOrder','acceptOrder','declineOrder'])reject(s,{type,id:0});assert.deepEqual(G.loadState(JSON.parse(JSON.stringify(s))),s);});
 test('invalid fulfillment changes neither inventory nor money',()=>{let s=order(G.initialState(),'acceptOrder',0);reject(s,{type:'fulfillOrder',id:0});s=give(s,{warmingDraught:3,calmingTea:1});for(const id of [1,-1,'0',null,undefined,0.5,'constructor'])reject(s,{type:'fulfillOrder',id});reject(go(s,'town'),{type:'fulfillOrder',id:0});reject(go(s,'town'),{type:'acceptOrder',id:0});reject({...s,money:Number.MAX_SAFE_INTEGER},{type:'fulfillOrder',id:0});s=order(s,'fulfillOrder',0);assert.equal(s.money,11);assert.equal(s.inventory.warmingDraught,3);});
@@ -125,7 +125,7 @@ test('0.10.2: foraging finds only herbs that grow wild and are in season, nothin
 test('0.10.2: the invented ingredients are retired: they are not found, sold in shops, grown, dried, ground or brewed, and Dell still buys them',()=>{const retired=['wildHerb','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot','driedSilverleaf','driedWildHerb','groundEmberroot','driedEmberroot','rareMushroom','driedMushroom','groundMushroom',...G.OLD_UNNAMED,...G.PAIR_UNNAMED];
   assert.deepEqual(Object.keys(G.ITEMS).filter(id=>G.ITEMS[id].tags.includes('retired')).sort(),[...retired].sort());assert.deepEqual(Object.keys(G.RETIRED_PLANTS),['silverleaf','emberroot']);
   for(const id of retired){assert.equal(id in G.INGREDIENTS,false,id);assert.equal(id in G.PROCESSES.dry.outputs||id in G.PROCESSES.grind.outputs,false,id);assert.equal(G.stockOf(id),null,id);assert.equal(id in G.SHOP,false,id);assert.equal(Object.values(G.PLANTS).some(p=>p.seed===id||p.harvest.item===id),false,id);assert.equal(G.initialState().inventory[id],0,id);assert.ok(G.dellPays(id,1)>0,id);}
-  assert.equal(Object.keys(G.PLANTS).length,16);let s=go(give(G.initialState(),{silverleafSeed:4,driedMushroom:1}),'town');s=run(s,{type:'sell',item:'silverleafSeed',quantity:4});s=run(s,{type:'sell',item:'driedMushroom',quantity:1});assert.deepEqual(s.sales.map(l=>l.coins),[4,13]);
+  assert.equal(Object.keys(G.HERB_PLANTS).length,16);let s=go(give(G.initialState(),{silverleafSeed:4,driedMushroom:1}),'town');s=run(s,{type:'sell',item:'silverleafSeed',quantity:4});s=run(s,{type:'sell',item:'driedMushroom',quantity:1});assert.deepEqual(s.sales.map(l=>l.coins),[4,13]);
   // Wardbush is kept under its new name.
   assert.equal(G.ITEMS.bushLeaf.name,'Bearbane leaves');assert.equal(G.ITEMS.driedBushLeaf.name,'Dried bearbane leaves');assert.equal(G.ITEMS.bushCutting.name,'Bearbane cuttings');assert.match(G.ITEM_SOURCES.wilderness,/bearbane/);for(const it of Object.values(G.ITEMS))assert.doesNotMatch(it.name,/wardbush/i);});
 test('the farm family can each be talked to once a day in town for one friendship',()=>{let s=G.initialState();assert.deepEqual(fam(s),{asher:0,fran:0,mitzie:0});reject(s,{type:'talk',person:'asher'});reject(go(s,'town'),{type:'talk',person:'asher'});reject(go(s,'inn'),{type:'talk',person:'asher'});s=go(s,'farm');for(const person of ['bogus','constructor',undefined,5,'chat','corin'])reject(s,{type:'talk',person});s=run(s,{type:'talk',person:'mitzie'});assert.match(s.log[0].text,/monster/);assert.equal(s.relationships.mitzie,1);assert.equal(s.energy,100);assert.equal(s.phase,0);reject(s,{type:'talk',person:'mitzie'});s=run(s,{type:'talk',person:'asher'});s=run(s,{type:'talk',person:'fran'});assert.deepEqual(fam(s),{asher:1,fran:1,mitzie:1});s=nextDay(go(s,'home'));assert.deepEqual(s.talked,[]);s=run(go(s,'farm'),{type:'talk',person:'mitzie'});assert.equal(s.relationships.mitzie,2);assert.deepEqual(G.loadState(JSON.parse(JSON.stringify(s))),s);});
@@ -155,7 +155,7 @@ test('the scent potion reveals one unlearned property of a held ingredient and r
   const all={...s,hints:G.INGREDIENTS.driedBetony.map(p=>'driedBetony:'+p)};assert.ok(G.validState(all));reject(all,{type:'usePotion',item:'scentPotion'});assert.equal(all.inventory.scentPotion,1);});
 test('the taste potion has no use yet, and the hearing potion has none at home',()=>{const s=give(G.initialState(),{tastePotion:1,hearingPotion:1});reject(s,{type:'usePotion',item:'tastePotion'});reject(s,{type:'usePotion',item:'hearingPotion'});assert.match(G.POTIONS.tastePotion.description,/5/);});
 test('seeds come only from the town store',()=>{let s=G.initialState();s.garden.plots[0]={plant:'comfrey',progress:7,neglect:0,dead:false};s=harvest(go(s,'garden'),0);assert.equal(s.inventory.comfreySeed,6);s={...s,money:2};s=buy(go(s,'supplies'),'comfreySeed');assert.equal(s.inventory.comfreySeed,7);});
-test('every person has a home on the map, and every house and shop has someone',()=>{for(const [id,p] of Object.entries(G.PEOPLE)){assert.ok(G.PLACES[p.home],id);assert.ok(['Home','Farm'].includes(G.PLACES[p.home].kind),id);if(p.work)assert.ok(G.PLACES[p.work],id);assert.ok(p.lines.length>=2);assert.ok(p.name&&p.role);}for(const [id,place] of Object.entries(G.PLACES)){if(['Home','Farm','Business'].includes(place.kind)&&!['cottage','parents','storefront'].includes(id))assert.ok(G.peopleAt(id).length>0,id);}assert.ok(Object.values(G.PEOPLE).some(p=>p.work&&p.work!==p.home));assert.equal(G.placeRoute('cottage'),'home');assert.equal(G.placeRoute('gardenPlot'),'garden');assert.equal(G.placeRoute('woods'),'woods');assert.equal(G.placeRoute('inn'),'inn');assert.equal(G.placeRoute('market'),'town');assert.equal(G.placeRoute('bridge'),'town');assert.equal(G.placeOf('town'),'market');assert.equal(G.placeOf('home'),'cottage');assert.equal(G.placeRoute('mine'),null);assert.equal(G.placeRoute('constructor'),null);});
+test('every person has a home on the map, and every house and shop has someone',()=>{for(const [id,p] of Object.entries(G.PEOPLE)){assert.ok(G.PLACES[p.home],id);assert.ok(['Home','Farm'].includes(G.PLACES[p.home].kind),id);if(p.work)assert.ok(G.PLACES[p.work],id);assert.ok(p.lines.length>=2);assert.ok(p.name&&p.role);}for(const [id,place] of Object.entries(G.PLACES)){if(['Home','Farm','Business'].includes(place.kind)&&!['cottage','parents','storefront'].includes(id))assert.ok(G.peopleAt(id).length>0,id);}assert.ok(Object.values(G.PEOPLE).some(p=>p.work&&p.work!==p.home));assert.equal(G.placeRoute('cottage'),'home');assert.equal(G.placeRoute('gardenPlot'),'garden');assert.equal(G.placeRoute('woods'),'woods');assert.equal(G.placeRoute('inn'),'inn');assert.equal(G.placeRoute('market'),'town');assert.equal(G.placeRoute('bridge'),'river');assert.equal(G.placeOf('town'),'market');assert.equal(G.placeOf('home'),'cottage');assert.equal(G.placeRoute('mine'),null);assert.equal(G.placeRoute('constructor'),null);});
 test('any townsperson can be talked to once a day and loses friendship when skipped',()=>{let s=go(G.initialState(),'town');for(const id of Object.keys(G.PEOPLE)){s=talk(s,id);assert.equal(s.relationships[id],1);assert.ok(s.log[0].text.length>10);}reject(s,{type:'talk',person:'corin'});s=nextDay(go(s,'home'));assert.equal(s.relationships.corin,1);s=nextDay(s);assert.equal(s.relationships.corin,0);});
 test('Mitzie’s questline: worry, thanks, noises on a moonless night, then the family’s clues',()=>{let s=give(go(G.initialState(),'town'),{calmingTea:1});assert.match(talk(s,'asher').log[0].text,/worried/);assert.match(talk(s,'fran').log[0].text,/worried/);assert.match(talk(s,'mitzie').log[0].text,/monster outside her window/);s=go(s,'home');s=order(s,'acceptOrder',0);s=order(s,'fulfillOrder',0);assert.equal(s.quests.mitzie,1);s=go(s,'town');assert.match(talk(s,'asher').log[0].text,/slept all night/);assert.match(talk(s,'fran').log[0].text,/thanks/);{let u=toNight({...go(s,'home'),absoluteDay:28,log:[]});u=act(go(u,'woods'),'forage');assert.equal(u.quests.mitzie,1,'no noises before a conversation sparks them');}s=talk(s,'mitzie');assert.match(s.log[0].text,/slept great.*does not think the monster is gone.*snuffling outside after dark/);assert.equal(G.QUEST_NOTES.mitzie,undefined);
   // no noises by day, or on a night with a moon
@@ -219,7 +219,7 @@ test('each cottage thing shows in its own room and only there, drawn from the sa
   s={...s,table:'big',chairs:5,rack:{...s.rack,wildHerb:3},equipment:['kettle']};assert.equal(item('main','table').name,'Big table');assert.equal(item('main','chairs').count,5);assert.equal(item('work','dryingRack'),undefined);assert.equal(item('work','mortar'),undefined);assert.ok(item('main','kettle'));
   s={...s,equipment:Object.keys(G.EQUIPMENT)};assert.equal(item('work','dryingRack').count,3);assert.equal(G.ACTIVITIES.wash.room,'sleep');assert.equal(G.ACTIVITIES.tidy.room,'main');});
 test('the player has Health as well as Energy, and a schema 10 save gains it with every reachable place visited',()=>{let s=G.initialState(3);assert.equal(s.health,G.MAX_HEALTH);assert.equal(s.energy,G.MAX_ENERGY);for(const health of [-1,101,1.5,'100',undefined])assert.equal(G.validState({...s,health}),false);
-  s=act(go(s,'woods'),'walk');assert.equal(s.energy,75);assert.equal(s.health,G.MAX_HEALTH);const m=G.loadState(oldSave(10));assert.equal(m.version,17);assert.equal(m.health,G.MAX_HEALTH);assert.ok(m.visited.includes('lane'));assert.ok(m.visited.includes('houseD'));assert.equal(m.visited.includes('wilderness'),false);});
+  s=act(go(s,'woods'),'walk');assert.equal(s.energy,75);assert.equal(s.health,G.MAX_HEALTH);const m=G.loadState(oldSave(10));assert.equal(m.version,18);assert.equal(m.health,G.MAX_HEALTH);assert.ok(m.visited.includes('lane'));assert.ok(m.visited.includes('houseD'));assert.equal(m.visited.includes('wilderness'),false);});
 test('every place draws as a scene with a way out for each exit, and a base picture carries no labels, people or things to click',()=>{const scenes=S.list(G);assert.equal(scenes.length,Object.keys(G.ROOMS).length+Object.keys(G.LOCATIONS).length-1+Object.keys(G.VISITABLE).length);
   for(const scene of scenes){const location=scene.startsWith('home-')?'home':scene,s={...G.initialState(),location},play=S.svg(G,s,scene,{}),night=S.svg(G,s,scene,{night:true}),base=S.svg(G,s,scene,{mode:'base'});
     for(const out of [play,night,base]){assert.ok(out.startsWith('<svg')&&out.endsWith('</svg>'),scene);assert.doesNotMatch(out,/undefined|NaN/,scene);}
@@ -259,10 +259,10 @@ test('0.9.1: the eatery is the bakehouse and the mailbox is a pop up hotspot',()
 // 0.10 — item records, prices, shop stock, farm goods and selling to Dell
 const OLD_IDS=['wildHerb','dust','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot','driedSilverleaf','driedWildHerb','groundEmberroot','driedEmberroot','bushLeaf','driedBushLeaf','bushCutting','repellingPotion','lovePotion','rareMushroom','driedMushroom','groundMushroom','sightPotion','scentPotion','tastePotion','touchPotion','hearingPotion','calmingTea','growthTonic','warmingDraught','bitterDraught'];
 test('0.10: every item has a full record, and the ids from before 0.10 are kept',()=>{
-  for(const id of [...OLD_IDS,...G.OLD_UNNAMED,...G.GOODS_13,...G.GOODS_14,...G.GOODS_15,...G.GOODS_17])assert.ok(G.ITEMS[id],id);
-  assert.equal(Object.keys(G.ITEMS).length,OLD_IDS.length+G.OLD_UNNAMED.length+G.GOODS_13.length+G.GOODS_14.length+G.GOODS_15.length+G.GOODS_17.length);assert.equal(new Set([...OLD_IDS,...G.OLD_UNNAMED,...G.GOODS_13,...G.GOODS_14,...G.GOODS_15,...G.GOODS_17]).size,Object.keys(G.ITEMS).length);
+  for(const id of [...OLD_IDS,...G.OLD_UNNAMED,...G.GOODS_13,...G.GOODS_14,...G.GOODS_15,...G.GOODS_17,...G.GOODS_18])assert.ok(G.ITEMS[id],id);
+  assert.equal(Object.keys(G.ITEMS).length,OLD_IDS.length+G.OLD_UNNAMED.length+G.GOODS_13.length+G.GOODS_14.length+G.GOODS_15.length+G.GOODS_17.length+G.GOODS_18.length);assert.equal(new Set([...OLD_IDS,...G.OLD_UNNAMED,...G.GOODS_13,...G.GOODS_14,...G.GOODS_15,...G.GOODS_17,...G.GOODS_18]).size,Object.keys(G.ITEMS).length);
   for(const [id,it] of Object.entries(G.ITEMS)){
-    assert.ok(typeof it.name==='string'&&it.name.length>0,id);assert.ok(G.ITEM_TYPES[it.type],id);assert.ok(Number.isSafeInteger(it.value)&&it.value>=0,id);assert.equal(it.value===0,id==='lovePotion',id);
+    assert.ok(typeof it.name==='string'&&it.name.length>0,id);assert.ok(G.ITEM_TYPES[it.type],id);assert.ok(Number.isSafeInteger(it.value)&&it.value>=0,id);assert.equal(it.value===0,id==='lovePotion'||id==='worms',id);
     assert.ok(G.ITEM_SHAPES.includes(it.shape),id);assert.match(it.color,/^(#[0-9a-f]{6}|hsl\(\d+ \d+% \d+%\))$/,id);assert.ok(Array.isArray(it.tags)&&it.tags.length>0&&new Set(it.tags).size===it.tags.length,id);
     assert.ok(Array.isArray(it.source)&&it.source.every(src=>G.ITEM_SOURCES[src]),id);assert.equal(it.source.length===0,id==='lovePotion',id);if(it.needs)assert.ok(G.EQUIPMENT[it.needs],id);
     assert.equal(it.type==='food',it.tags.includes('food'),id);if(it.type==='food')assert.equal(typeof it.unit,'string',id);
@@ -299,7 +299,7 @@ test('0.10: every good is stocked by someone who is there, in a place that suits
   for(const animal of ['cow','pigs'])assert.equal(G.PETS[animal].place,'farm');assert.ok(G.PEOPLE.asher.lines.some(l=>/cow/.test(l)&&/bees/.test(l)));assert.ok(G.PEOPLE.fran.lines.some(l=>/pigs/.test(l)));
 });
 test('0.10: medicinal herbs are bought as seed from Petra, grown in season, harvested and dried',()=>{
-  const herbs=Object.entries(G.PLANTS);assert.equal(herbs.length,16);
+  const herbs=Object.entries(G.HERB_PLANTS);assert.equal(herbs.length,16);
   for(const [id,p] of herbs){const seed=G.ITEMS[p.seed],crop=G.ITEMS[p.harvest.item];assert.equal(seed.type,'seed',id);assert.equal(G.stockOf(p.seed).seller,'petra',id);assert.ok(crop.tags.includes('medicinal')&&crop.source.includes('garden'),id);assert.ok(typeof crop.lore==='string'&&crop.lore.length>10,id);
     assert.ok(p.days>=6&&p.days<=12&&p.seasons.length>=1,id);assert.equal(p.harvest.item,id);assert.equal(p.harvest.item in G.INGREDIENTS,false,id);assert.equal(G.PROCESSES.dry.outputs[p.harvest.item] in G.INGREDIENTS,true,id);assert.equal(crop.tags.includes('dryable'),true,id);assert.ok(G.GOODS_13.includes(p.seed)&&G.GOODS_13.includes(p.harvest.item),id);}
   let s=go({...G.initialState(),money:5},'supplies');s=run(s,{type:'buy',item:'sageSeed'});s=run(s,{type:'buy',item:'betonySeed'});assert.equal(s.money,0);assert.match(s.log[0].text,/betony seeds from Petra for 3 coins/);
@@ -348,7 +348,7 @@ test('0.10.1: tools and tackle are on sale where they suit the building, and not
 });
 // 0.10.2 — real herbs. Older saves are real ones, made with the 0.10.1 source (tests/fixtures).
 test('0.10.2: a real save of every older schema loads, keeps its progress, and has its invented ingredients retired and not lost',()=>{
-  for(let v=1;v<=14;v++){const legacy=oldSave(v),at='schema '+v;assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,17);assert.deepEqual(legacy,oldSave(v),at);
+  for(let v=1;v<=14;v++){const legacy=oldSave(v),at='schema '+v;assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,18);assert.deepEqual(legacy,oldSave(v),at);
     for(const k of ['absoluteDay','phase','energy','location','pantry'])assert.equal(m[k],legacy[k],at+' '+k);assert.deepEqual(m.log,legacy.log,at);assert.equal(m.absoluteDay,5);
     if(v>=5){assert.equal(m.money,7,at);assert.equal(m.orders[0].status,'accepted',at);}else{assert.equal(m.money,0,at);assert.equal(m.orders[0].status,'open',at);}
     // Beds that grew silverleaf or emberroot are cleared with the seed handed back, and what hung on the rack comes down.
@@ -384,12 +384,12 @@ test('0.10.2: a damaged or mislabelled older save is refused',()=>{
 
 test('0.10.3: a new game starts with 20 of every herb, fresh and processed, and the same seeds and Dust',()=>{const s=START();assert.ok(G.validState(s));assert.equal(G.TEST_HERBS,20);assert.equal(G.HERBS.length,16);
   for(const id of [...G.HERBS,...G.BREWABLE])assert.equal(s.inventory[id],20,id);
-  assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([id,q])=>q>0&&!G.HERBS.includes(id)&&!G.BREWABLE.includes(id))),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});
+  assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([id,q])=>q>0&&!G.HERBS.includes(id)&&!G.BREWABLE.includes(id))),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6,...G.TEST_TACKLE});
   // Each fresh herb can be hung to dry, and every one of the sixteen potions can be brewed from what the game starts with.
   let t=go(s,'home');for(const id of G.HERBS){const r=G.apply(t,{type:'process',process:'dry',item:id});assert.equal(r.ok,true,id+': '+r.message);}
   for(const potion of Object.keys(R)){t={...t,energy:100};t=make(t,potion);assert.equal(t.inventory[potion],1,potion);}assert.equal(t.inventory.driedBetony,15);assert.equal(t.recipes.length,16);});
 test('0.10.3: a game holding only silverleaf and emberroot seeds is given seeds it can plant',()=>{
-  assert.equal(G.loadState(oldSave(14)).version,17);
+  assert.equal(G.loadState(oldSave(14)).version,18);
   // A 0.10.2 game as it stood after opening a 0.10.1 save: schema 15, nothing growing, retired seeds only.
   const stuck=oldSave(15);stuck.garden.plots=stuck.garden.plots.map(()=>null);for(const id of ['mintSeed','valerianSeed','comfreySeed','chamomileSeed'])stuck.inventory[id]=0;stuck.inventory.silverleafSeed=12;stuck.inventory.emberrootSeed=12;
   assert.equal(G.validState(stuck),false);const fixed=G.loadState(stuck);assert.ok(G.validState(fixed));
@@ -400,7 +400,7 @@ test('0.10.3: a game holding only silverleaf and emberroot seeds is given seeds 
   assert.equal(G.loadState({...oldSave(15),energy:-1}),null);});
 // 0.10.4 — three processed ingredients, four new potions, tidying more than once. The older saves are real ones made with the 0.10.2 and 0.10.3 sources.
 test('0.10.4: a real 0.10.2 or 0.10.3 save loads with everything it holds, and its book is rewritten for three ingredients',()=>{
-  for(const v of [15,16]){const legacy=oldSave(v),at='schema '+v;assert.equal(legacy.version,v);assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,17,at);assert.deepEqual(legacy,oldSave(v),at);
+  for(const v of [15,16]){const legacy=oldSave(v),at='schema '+v;assert.equal(legacy.version,v);assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,18,at);assert.deepEqual(legacy,oldSave(v),at);
     for(const k of ['absoluteDay','phase','energy','location','pantry','money','mess','health','bushMisses'])assert.equal(m[k],legacy[k],at+' '+k);for(const k of ['log','garden','rack','orders','visited','relationships','equipment'])assert.deepEqual(m[k],legacy[k],at+' '+k);
     // Nothing held is lost: fresh herbs, potions brewed from pairs, and the unnamed potion that can no longer be made.
     for(const id of Object.keys(legacy.inventory))assert.equal(m.inventory[id],legacy.inventory[id],at+' '+id);assert.equal(m.inventory.up327,1,at);assert.equal(m.inventory.calmingTea,1,at);assert.equal(m.inventory.warmingDraught,1,at);assert.equal(m.inventory.repellingPotion,1,at);for(const id of G.GOODS_17)assert.equal(m.inventory[id],0,at+' '+id);
@@ -423,4 +423,80 @@ test('0.10.5: a failed brew names the two herbs that belong together, or says th
   const B=G.BREWABLE,keys=Object.keys(G.RECIPES).map(k=>k.split('+'));for(const a of B)for(const b of B){if(a>=b)continue;const together=keys.some(r=>r.includes(a)&&r.includes(b)),c=B.find(id=>id!==a&&id!==b&&!G.brewResult(a,b,id));assert.equal(G.brewHint(c,b,a).some(p=>p[0]===a&&p[1]===b),together,a+b);}
   for(const r of keys)assert.equal(G.brewHint(...r).length,3);assert.deepEqual(G.brewHint('driedHenbane','driedPoppy','driedRue'),[]);
   let s=give(G.initialState(),{driedValerian:2,driedMint:2,driedRue:3,driedSage:1,driedPoppy:1});const before=Object.keys(s).sort();s=brew(s,'driedValerian','driedRue','driedMint');assert.match(s.log[0].text,/^The brew turns murky and has to be thrown out\. Dried mint and dried valerian belong together, but not with dried rue\. You note it in the family book\.$/);
-  s=brew(s,'driedMint','driedValerian','driedRue');assert.match(s.log[0].text,/belong together, but not with dried rue\.$/);assert.equal(s.failures.length,1);s=brew(s,'driedSage','driedRue','driedPoppy');assert.match(s.log[0].text,/These three have nothing in common\. You note it/);assert.deepEqual(Object.keys(s).sort(),before);assert.equal(s.version,17);assert.ok(G.validState(s));});
+  s=brew(s,'driedMint','driedValerian','driedRue');assert.match(s.log[0].text,/belong together, but not with dried rue\.$/);assert.equal(s.failures.length,1);s=brew(s,'driedSage','driedRue','driedPoppy');assert.match(s.log[0].text,/These three have nothing in common\. You note it/);assert.deepEqual(Object.keys(s).sort(),before);assert.equal(s.version,18);assert.ok(G.validState(s));});
+// 0.11 — fishing and flowers. The schema 17 save is a real one, made with the 0.10.5 source (tests/fixtures/saves-before-0.11.json).
+const save17=()=>JSON.parse(JSON.stringify(require('./fixtures/saves-before-0.11.json').saves['17']));
+// A seed whose first day has fish rising, and one whose first day is quiet.
+const seedWhere=ok=>{for(let seed=1;seed<5000;seed++){const s=G.initialState(seed);if(ok(s))return seed;}throw new Error('no seed');};
+const RISING=seedWhere(s=>['small','medium','large'].every(z=>G.fishPool(s).includes(z))),QUIET=seedWhere(s=>!G.fishRising(s));
+const angler=(seed,extra={})=>give(go(G.initialState(seed),'river'),{fishingRod:1,hooks:1,...extra});
+const cast=(s,spot,bait)=>run(s,{type:'fish',spot,bait});
+test('0.11: the river bank is reached from the market square, and the map goes there once it has been found',()=>{
+  assert.ok(G.exitsFrom('town').includes('river'));assert.deepEqual(G.exitsFrom('river'),['town']);assert.equal(G.placeRoute('river'),'river');assert.equal(G.placeRoute('bridge'),'river');
+  let s=G.initialState();reject(s,{type:'travel',to:'river'});s=go(s,'river');assert.equal(s.location,'river');assert.ok(s.visited.includes('river'));assert.match(s.log[0].text,/river bank/);s=go(s,'home');s=run(s,{type:'travel',to:'river'});assert.equal(s.location,'river');
+  assert.equal(G.dangerous(s),false);assert.ok(S.list(G).includes('river'));});
+test('0.11: the day’s outlines follow the seed and the fish rising roll, one to three of them, small, medium or large',()=>{
+  const seen=new Set();let quiet=0;
+  for(let seed=1;seed<=300;seed++){const s=G.initialState(seed),pool=G.fishPool(s);assert.deepEqual(pool,G.fishPool(G.initialState(seed)));
+    if(G.fishRising(s)){assert.ok(pool.length>=1&&pool.length<=G.FISHING.max,String(seed));for(const size of pool){assert.ok(G.FISHING.fish[size],size);seen.add(size);}}else{assert.deepEqual(pool,[]);quiet++;}}
+  assert.deepEqual([...seen].sort(),['large','medium','small']);assert.ok(quiet>60&&quiet<180);
+  // The outlines are the same all day and change with the day.
+  let s=go(G.initialState(RISING),'woods');const before=G.fishPool(s);s=act(s,'observe');assert.match(s.log[0].text,/Fish are rising/);assert.deepEqual(G.fishPool(s),before);
+  s=act(go(G.initialState(QUIET),'woods'),'observe');assert.match(s.log[0].text,/No fish are showing/);assert.deepEqual(G.fishLeft(s),[]);});
+test('0.11: the right bait catches the fish and the wrong bait does not, and either way the bait and the energy are spent',()=>{
+  assert.deepEqual(G.FISHING.bait,{worms:'small',bread:'medium',smallFish:'large'});
+  let s=angler(RISING,{worms:3,bread:2});const pool=G.fishPool(s),small=pool.indexOf('small'),medium=pool.indexOf('medium'),large=pool.indexOf('large');
+  // Wrong bait: the fish stays, the bait goes.
+  s=cast(s,medium,'worms');assert.match(s.log[0].text,/The medium fish does not bite, and the bait is gone/);assert.equal(s.inventory.worms,2);assert.equal(s.inventory.mediumFish,0);assert.equal(s.energy,100-G.FISHING.cost);assert.equal(G.fishLeft(s).length,pool.length);
+  // Right bait: the fish is landed and its outline is gone for the day.
+  s=cast(s,small,'worms');assert.match(s.log[0].text,/The small fish takes it, and you land it/);assert.equal(s.inventory.smallFish,1);assert.equal(s.inventory.worms,1);assert.deepEqual(s.fished,[small]);reject(s,{type:'fish',spot:small,bait:'worms'});
+  s=cast(s,medium,'bread');assert.equal(s.inventory.mediumFish,1);assert.equal(s.inventory.bread,1);
+  // A small fish on the hook takes the large one.
+  s=cast(s,large,'smallFish');assert.equal(s.inventory.largeFish,1);assert.equal(s.inventory.smallFish,0);assert.deepEqual(G.fishLeft(s),[]);assert.equal(s.energy,100-4*G.FISHING.cost);
+  // The hook and the rod are kept, time has not moved, and the next day brings new outlines.
+  assert.equal(s.inventory.hooks,1);assert.equal(s.inventory.fishingRod,1);assert.equal(s.phase,0);s=nextDay(s);assert.deepEqual(s.fished,[]);});
+test('0.11: fishing is refused away from the river, without a rod, a hook or the bait, with no fish there, and when too tired',()=>{
+  let s=angler(RISING,{worms:1});const spot=G.fishPool(s).indexOf('small');
+  reject(give(go(G.initialState(RISING),'town'),{fishingRod:1,hooks:1,worms:1}),{type:'fish',spot,bait:'worms'});
+  reject({...s,inventory:{...s.inventory,fishingRod:0}},{type:'fish',spot,bait:'worms'});reject({...s,inventory:{...s.inventory,hooks:0}},{type:'fish',spot,bait:'worms'});
+  reject(s,{type:'fish',spot,bait:'bread'});reject(s,{type:'fish',spot,bait:'mint'});reject(s,{type:'fish',spot,bait:'constructor'});reject(s,{type:'fish',spot:7,bait:'worms'});reject(s,{type:'fish',spot:'0',bait:'worms'});reject(s,{type:'fish',bait:'worms'});
+  reject({...s,energy:G.FISHING.cost-1},{type:'fish',spot,bait:'worms'});reject(angler(QUIET,{worms:1}),{type:'fish',spot:0,bait:'worms'});
+  for(const fished of [[3],[0,0],[-1],'x',[0.5]])assert.equal(G.validState({...s,fished}),false);const {fished,...without}=s;assert.equal(G.validState(without),false);});
+test('0.11: worms are dug in the garden three at a time, and fish and worms have their records',()=>{
+  let s=go(G.initialState(),'garden');s=act(s,'dig');assert.equal(s.inventory.worms,3);assert.equal(s.energy,100-G.ACTIVITIES.dig.cost);s=act(s,'dig');assert.equal(s.inventory.worms,6);reject(go(s,'home'),{type:'activity',id:'dig'});
+  assert.equal(G.ITEMS.worms.type,'bait');assert.equal(G.ITEMS.worms.value,0);assert.deepEqual([G.ITEMS.smallFish.value,G.ITEMS.mediumFish.value,G.ITEMS.largeFish.value],[1,3,8]);
+  for(const id of Object.values(G.FISHING.fish)){assert.equal(G.ITEMS[id].type,'fish',id);assert.deepEqual(G.ITEMS[id].source,['river'],id);assert.equal(G.stockOf(id),null,id);assert.equal(id in G.INGREDIENTS,false,id);}
+  for(const id of Object.keys(G.FISHING.bait))assert.ok(G.ITEMS[id],id);
+  // Dell buys fish and will not take worms, which have no price.
+  s=give(go(G.initialState(),'town'),{largeFish:1,worms:2});s=run(s,{type:'sell',item:'largeFish',quantity:1});assert.equal(s.sales[0].coins,4);reject(s,{type:'sell',item:'worms',quantity:1});});
+test('0.11: six flowers are bought as seed from Petra, grow under the garden rules in their seasons, and are not herbs',()=>{
+  const flowers=Object.entries(G.FLOWERS);assert.deepEqual(Object.keys(G.FLOWERS),['rose','lily','violet','iris','columbine','marigold']);assert.equal(Object.keys(G.PLANTS).length,22);
+  for(const [id,p] of flowers){const seed=G.ITEMS[p.seed],bloom=G.ITEMS[p.harvest.item];assert.equal(G.PLANTS[id],p,id);assert.equal(seed.type,'seed',id);assert.equal(G.stockOf(p.seed).seller,'petra',id);assert.equal(G.stockOf(p.seed).place,'supplies',id);
+    assert.equal(bloom.type,'flower',id);assert.ok(bloom.tags.includes('flower')&&bloom.tags.includes('gift'),id);assert.deepEqual(bloom.source,['garden'],id);assert.ok(typeof bloom.lore==='string'&&bloom.lore.length>10,id);assert.ok(bloom.value>0&&seed.value>bloom.value,id);
+    // Nothing dries, grinds, brews or forages a flower.
+    assert.equal(G.HERBS.includes(id),false,id);assert.equal(id in G.PROCESSES.dry.outputs,false,id);assert.equal(G.BREWABLE.includes(id),false,id);assert.equal(id in G.INGREDIENTS,false,id);assert.equal(G.FORAGE.wild.includes(id),false,id);
+    assert.ok(p.seasons.length>0&&p.seasons.every(x=>['Spring','Summer','Autumn'].includes(x)),id);}
+  // Bought, planted, grown and picked like any garden plant. Violets are a spring flower.
+  let s=go({...G.initialState(),money:10},'supplies');s=run(s,{type:'buy',item:'violetSeed'});assert.equal(s.money,8);s=go(s,'garden');s=run(s,{type:'plant',plot:0,plant:'violet'});assert.equal(s.inventory.violetSeed,0);
+  reject(give(s,{roseSeed:1}),{type:'plant',plot:1,plant:'rose'});
+  s.garden.plots[0].progress=G.FLOWERS.violet.days;assert.equal(G.plotStatus(s,s.garden.plots[0]),'Ready');s=run(s,{type:'harvest',plot:0});assert.equal(s.inventory.violet,3);assert.match(s.log[0].text,/You harvest 3 violets/);assert.equal(s.garden.plots[0].progress,G.FLOWERS.violet.days-2);
+  reject(go(s,'home'),{type:'process',process:'dry',item:'violet'});
+  // A picked flower can be sold to Dell or taken as the gift to a meal.
+  s=run(go(s,'town'),{type:'sell',item:'violet',quantity:3});assert.equal(s.sales[0].coins,2);});
+test('0.11: a new game holds a rod, hooks, worms and bread for testing, and can fish on the first day',()=>{
+  const s=START(RISING);assert.deepEqual(G.TEST_TACKLE,{fishingRod:1,hooks:1,worms:10,bread:5});for(const [id,q] of Object.entries(G.TEST_TACKLE))assert.equal(s.inventory[id],q,id);
+  let t=go(s,'river');t=cast(t,G.fishPool(t).indexOf('small'),'worms');assert.equal(t.inventory.smallFish,1);assert.equal(t.inventory.worms,9);});
+test('0.11: a real 0.10.5 save loads with everything it holds, and gains fishing and flowers empty',()=>{
+  const legacy=save17();assert.equal(legacy.version,17);assert.equal(G.validState(legacy),false);const m=G.loadState(legacy);assert.ok(m);assert.ok(G.validState(m));assert.equal(m.version,18);assert.deepEqual(legacy,save17());
+  for(const k of ['absoluteDay','phase','energy','location','pantry','money','mess','health'])assert.equal(m[k],legacy[k],k);for(const k of ['log','garden','rack','orders','visited','relationships','recipes','failures','hints','receipt','sales'])assert.deepEqual(m[k],legacy[k],k);
+  for(const id of Object.keys(legacy.inventory))assert.equal(m.inventory[id],legacy.inventory[id],id);assert.equal(m.inventory.fishingRod,1);assert.equal(m.inventory.hooks,1);assert.equal(m.inventory.bread,1);for(const id of G.GOODS_18)assert.equal(m.inventory[id],0,id);
+  assert.deepEqual(m.fished,[]);assert.equal(m.visited.includes('river'),false);assert.equal(legacy.recipes.length,3);assert.equal(legacy.failures.length,1);
+  // The loaded game can walk to the river and fish with what it bought in 0.10.5.
+  let seed=1;while(!G.fishPool({...m,seed}).includes('medium'))seed++;let s=go({...m,seed,energy:100},'river');s=cast(s,G.fishPool(s).indexOf('medium'),'bread');assert.equal(s.inventory.mediumFish,1);
+  assert.equal(G.loadState({...legacy,energy:-1}),null);assert.equal(G.loadState({...legacy,fished:[]}),null);assert.equal(G.loadState({...legacy,inventory:{...legacy.inventory,worms:1}}),null);assert.equal(G.loadState({...G.initialState(),version:17}),null);
+  const bed={...legacy,garden:{...legacy.garden,plots:legacy.garden.plots.map((p,i)=>i===1?{plant:'rose',progress:0,neglect:0,dead:false}:p)}};assert.equal(G.loadState(bed),null);});
+test('0.11: the river scene draws an outline to click for each fish left, and the base picture shows the empty river',()=>{
+  let s=angler(RISING,{worms:1});const pool=G.fishPool(s);let svg=S.svg(G,s,'river',{});for(let i=0;i<pool.length;i++)assert.ok(svg.includes(`data-hot="fish:${i}"`),String(i));assert.ok(svg.includes('data-hot="exit:town"'));
+  s=cast(s,pool.indexOf('small'),'worms');svg=S.svg(G,s,'river',{});assert.equal(svg.includes(`data-hot="fish:${pool.indexOf('small')}"`),false);assert.equal((svg.match(/data-hot="fish:/g)||[]).length,pool.length-1);
+  const base=S.svg(G,s,'river',{mode:'base'});assert.equal(base.includes('data-hot'),false);assert.equal(base.includes('fish'),false);
+  assert.ok(S.svg(G,angler(QUIET),'river',{}).includes('No fish are showing today.'));assert.ok(S.svg(G,go(G.initialState(),'town'),'town',{}).includes('data-hot="exit:river"'));});
