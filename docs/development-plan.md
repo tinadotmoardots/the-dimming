@@ -1,6 +1,21 @@
 # Development plan
 
-## Current milestone: 0.10.4 and 0.10.5 — Three-herb potions
+## Current milestone: 0.11 — Fishing and flowers
+
+Built on the creator's word of 2027-01-02 to move on to the next task (T-67, T-68). Details are in GDD section 30.
+
+- The river bank is a new place, reached from the market square.
+- On a day when the fish are rising the river shows one to three outlines, small, medium or large. Clicking one casts for it with a bait. Worms catch small fish, bread catches medium fish and a small fish catches a large one.
+- Fishing needs the rod and the hooks that were already on sale. Worms are dug in the garden.
+- Six flowers grow in the garden from seed sold by Petra: rose, lily, violet, iris, columbine and marigold. Picked flowers can be sold or taken as the gift to a meal.
+- A new game holds a rod, hooks, worms and bread for testing (her answer of 2027-01-02, `docs/creator-notes/notes-after-0.10.5.md`, Entry 1).
+- Save schema 18; older saves keep everything they hold.
+
+Waiting on the creator: the seven stand-ins 0.11 was built on (Q-36 to Q-42), and when the test tackle leaves the starting basket (Q-43).
+
+Next in the accepted order: 0.12, cooking (T-70 to T-72). The item passes still to come, in her order, are gems and animal parts. Storage (T-60) is its own patch.
+
+## Previous milestone: 0.10.4 and 0.10.5 — Three-herb potions
 
 Built from the creator's notes of 2027-01-02 (`docs/creator-notes/notes-after-0.10.3.md`, Entry 1). Details and the recipe table are in GDD section 29.
 
@@ -94,7 +109,7 @@ Where things are:
 |---|---|---|
 | 0.9 | Scenes: pictures, things to click, exits, cottage rooms | T-53 to T-57 |
 | 0.10 | Item records, prices, shop stock, farm livestock, storage | T-59 to T-63 |
-| 0.11 | Fishing and flowers | T-67, T-68 |
+| 0.11 | Fishing and flowers (built) | T-67, T-68 |
 | 0.12 | Cooking | T-70 to T-72 |
 | 0.13 | Likes, dislikes, gifts, parties second version | T-74 to T-77 |
 | 0.14 | Town growth, forge, courier | T-64 to T-66 |

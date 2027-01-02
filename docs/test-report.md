@@ -1,4 +1,13 @@
-# Test report — 0.10.5
+# Test report — 0.11
+
+- `node --test tests/game.test.cjs`: 154/154 passed. Ten of the 145 older tests failed when the rules changed and were brought into line: the schema is 18, the garden has 22 plants of which 16 are herbs, the map's bridge leads to the river bank, and worms have no price. Nine tests are new: the way to the river bank; the day's outlines following the seed and the fish rising roll; right and wrong bait; refused casts and bad `fished` data; digging worms and the fish records; the six flowers bought, planted, picked and sold; the test tackle in a new game; a real 0.10.5 save loading; and the river scene's outlines and empty base picture.
+- The schema 17 save in `tests/fixtures/saves-before-0.11.json` was made with the 0.10.5 source before any rule was changed.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file: in a new game Dig for worms gave three worms; the market square showed the way to the river bank; the river showed three small fish; a cast with bread failed and spent the loaf, and a cast with worms landed the fish and closed the pop up; the map marked the River as the place the player was at; violet seed was bought from Petra, planted with a click and picked; a quiet day showed "No fish are showing today."; and the real 0.10.5 save loaded.
+- Not verified in the browser: catching a medium or a large fish by hand, the river at night, selling fish or flowers to Dell, and taking a flower to a meal. The tests cover the rules for each.
+- Not verified: Safari, and browser storage behaviour on the creator's Mac.
+- Not verified against sources: the flowering seasons of five of the six flowers, and lavender, peony and primrose (`docs/historical-reference.md` section 10).
+
+# Earlier report — 0.10.5
 
 - `node --test tests/game.test.cjs`: 145/145 passed. One test is new: a failed brew names the two herbs that belong together, names two pairs when there are two, says so when there are none, agrees with the recipes for every pair of ingredients, and adds nothing to the save.
 - Chrome (headless, Playwright) on the standalone HTML opened as a local file: dried valerian, dried mint and dried wormwood showed "Untried"; the brew failed with "Dried mint and dried valerian belong together, but not with dried wormwood."; the kettle then showed "Known to fail" with the same line, and the family book listed it under Failed brews. No page errors.

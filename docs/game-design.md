@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
-**Version:** 0.28 · Three-herb potions (prototype 0.10.5)  
-**Status:** Prototype 0.10.4 implemented (three processed ingredients to a potion, sixteen potions, tidying more than once; see section 29). Before it, 0.10.2 (the invented ingredients removed, potions made from the sixteen real herbs fresh or dried, Bearbane, a sleep potion and a healing potion; see section 28). Prototype 0.10.1 implemented (tools and tackle on sale; the creator's decisions on Dell and storage; see section 27). Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
+**Version:** 0.29 · Fishing and flowers (prototype 0.11)  
+**Status:** Prototype 0.11 implemented (the river bank and fishing by bait and size, six garden flowers, a rod, hooks and bait in the starting basket for testing; see section 30). Before it, prototype 0.10.4 implemented (three processed ingredients to a potion, sixteen potions, tidying more than once; see section 29). Before it, 0.10.2 (the invented ingredients removed, potions made from the sixteen real herbs fresh or dried, Bearbane, a sleep potion and a healing potion; see section 28). Prototype 0.10.1 implemented (tools and tackle on sale; the creator's decisions on Dell and storage; see section 27). Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -578,6 +578,7 @@ From 2026-12-30 the creator's decisions are logged in her own words in `docs/cre
 | D-144 | "we have way too many potion combinations right now." "remove any potion combo that uses unprocessed ingredients" and "let's make potions require three ingredients total" (Entry 1, section 4). This replaces D-133's fresh herbs in the kettle and answers Q-28. | Creator | Built in 0.10.4. That only named recipes brew is the assistant's reading (Q-32) |
 | D-145 | "Keep all the potions we have currently, add the ones I've mentioned here." (Entry 1, section 4). | Creator | Built in 0.10.4: sixteen potions |
 | D-146 | "Let’s go with option 1 for the potions, then move on to the next task." (`docs/creator-notes/notes-after-0.10.3.md`, Entry 3). Option 1 as put to her: keep only the sixteen recipes, and a failed brew tells you when two of its three herbs belong together. This answers Q-32. | Creator | Built in 0.10.5 (section 29) |
+| D-147 | "yes please, on the starting basket" (`docs/creator-notes/notes-after-0.10.5.md`, Entry 1), in answer to the assistant's question whether a rod, hooks and some bait should be in the starting basket for testing, the way the 20 herbs are. | Creator | Built in 0.11 (section 30): one rod, one lot of hooks, 10 worms, 5 bread. Which bait and how much are stand-ins |
 
 ## 11. Brainstorm inbox
 
@@ -954,3 +955,44 @@ Henbane is in no recipe. Every other herb is in at least one.
 - **Mitzie's nightmares, again.** Her idea: Mitzie starts having nightmares again, and this time it may really be a monster. The nightmare draught would be the way in (T-109). The first questline ended with a bear and the bearbane bush, so a real monster would be the first of the magic showing itself (D-136).
 - **The merry table potion** was suggested as a bonus at a dinner party. How much, and whether it is drunk, poured or served, is open (Q-34).
 - **Finding recipes.** With 16 working recipes among 969 combinations, trial and error alone is slow. Today the player learns from the family book, from the scent potion, which reveals one property of an ingredient, and from the ingredient page, where three herbs that share a property make that potion. From 0.10.5 a failed brew also names the two herbs that belong together (D-146).
+
+## 30. 0.11 — fishing and flowers
+
+Built on the creator's word of 2027-01-02 to move on to the next task (D-146), which by the accepted milestone order is 0.11 (T-67, T-68). The creator's own rules here are D-104 (flowers, fishing, fish and tools for fishing are needed), D-106 (a river with the outlines of small, medium or large fish, at random, clicked to catch; with the right bait they bite), D-75 (seeds are bought from the town store), D-125 (fishing reads the roll that Observe the stream reports) and D-147 (tackle and bait in the starting basket for testing). Everything else in this section is a stand-in that was sent to her and not yet answered (Q-36 to Q-42).
+
+### Fishing
+
+- **The river bank (`river`)** is a new scene, reached from the market square by the east road. The map's River and Bridge go there once it has been visited. Stand-in: where it is reached from, and the wording.
+- **The day's fish:** on a day when the fish are rising (`fishRising`, 60% of days), the river shows one to three outlines, each small, medium or large (50%, 35%, 15%). They come from the save's seed and the day (`fishPool`), so they are the same all day. On a quiet day the river shows none, which agrees with what Observe the stream says. The numbers are stand-ins.
+- **Casting:** clicking an outline opens a pop up that offers each bait. A cast needs a fishing rod and line and fish hooks in the basket, one bait and 10 energy. The rod and the hooks are kept.
+- **Bait decides the size:** worms catch a small fish, bread a medium fish, and a small fish a large one. With the right bait the fish is landed and its outline is gone for the day. With the wrong bait it does not bite, the bait is spent and the outline stays. The period baits are sourced (`docs/historical-reference.md` section 8); giving each size one bait is a stand-in.
+- **Worms** are dug in the garden: Dig for worms, 5 energy, three worms. They have no price, so Dell does not buy them.
+- **Fish** are three items, small, medium and large, listed at 1, 3 and 8 coins. Dell buys them at half price, and one can be the gift taken to a meal. Nothing cooks or eats them yet, and they do not spoil.
+- **For testing (D-147):** a new game holds a rod, hooks, 10 worms and 5 bread (`TEST_TACKLE`). To be removed when she says (T-111).
+
+### Flowers
+
+- **Six flowers:** rose, lily, violet, iris, columbine and marigold. Each is named for medieval gardens in a source (`docs/historical-reference.md` section 10). Lavender, peony and primrose, which the proposal in `docs/items-and-economy.md` also lists, are left out until a source is found.
+- **Seeds** are sold by Petra all year, at 2 to 4 coins. Flowers grow in the existing beds under the garden rules.
+
+| Flower | Seasons | Days | Picked | Grows back | Seed | Flower |
+|---|---|---|---|---|---|---|
+| Rose | Summer | 12 | 2 | after 4 days | 4 | 3 |
+| Lily | Summer | 10 | 1 | no | 4 | 3 |
+| Violet | Spring | 6 | 3 | after 2 days | 2 | 1 |
+| Iris | Spring, Summer | 9 | 1 | no | 3 | 2 |
+| Columbine | Spring, Summer | 8 | 2 | after 3 days | 2 | 1 |
+| Marigold | Summer, Autumn | 6 | 3 | after 2 days | 2 | 1 |
+
+- **Picked flowers** are items of the new type Flower with the tags `flower` and `gift`. They can be sold to Dell or taken as the gift to a meal, as any item can. They do not wilt, and there is no way to give one to a person outside a meal. Nothing dries, grinds or brews a flower.
+- Every number in the table is a stand-in. Only the rose's season is sourced.
+
+### Save
+
+Schema 18. A schema 17 save keeps everything it holds and gains the new items at zero and an empty list of fish caught today (`fished`). The river bank is not marked as visited. Older saves migrate through the same chain.
+
+### Notes for planning, not built
+
+- Named kinds of fish, the minigame, nets and traps, and Tam teaching (`docs/systems-plan.md` section 2).
+- Fish as food waits for cooking (T-70 to T-72). Likes and dislikes for flowers wait for T-74.
+- The 1496 treatise gives baits by fish and by month, the best hours (early morning and late afternoon from May to September) and the best weather (a dark, lowering day). None of that is in the rules yet.

@@ -171,6 +171,8 @@
     o.art.push(line(256,440,256,392,C.woodLine,5),rect(240,370,32,24,C.wood,C.accent,{rx:2}),poly('236,370 256,356 276,370',C.roof,C.woodLine));
     o.art.push(rect(780,470,96,60,'#2b2f36',C.stoneLine,{'stroke-dasharray':'5 3',rx:4}));for(const x of [800,828,856])o.art.push(tag('path',{d:`M${x-5} 512 v-12 a5 5 0 0 1 10 0 v12 z`,fill:C.snow}));
     exit(o,'cemetery',774,464,108,72,'Cemetery',{size:11,ly:550});
+    // 0.11: the east road leaves the square for the bridge and the river bank (stand-in).
+    o.art.push(poly('750,374 900,368 900,402 750,406',C.road));exit(o,'river',770,360,130,54,'River bank →',{size:12,anchor:'end',lx:892,ly:356});
     hot(o,'mailbox',232,352,48,92,'Mailbox',{size:12,ly:456});
     people(o,G,state,'market',420,420,100);
     o.art.push(poly('730,560 760,600 690,600 700,560',C.road));exit(o,'wilderness',688,556,86,44,'↓ South road',{size:12,ly:550,lx:730,aria:'South road to the wilderness'});
@@ -226,6 +228,24 @@
     o.over.push(text(380,384,'Mill pond',{fill:C.waterLight,'font-size':12,'font-style':'italic'}));
     people(o,G,state,'mill',240,530,100);exit(o,'lane',760,440,140,110,'Road to town →',{anchor:'end',lx:892,ly:560});exit(o,'mountains',0,226,180,70,'← Mountains',{anchor:'start',lx:10,ly:222});
   }
+  // The river bank (0.11, creator D-106): a river with the outlines of the day's fish. The outlines come from G.fishLeft(state), so they are in the
+  // extra layer and a base picture shows the empty river.
+  function river(o,G,state,night){
+    o.art.push(sky(night,170),rect(0,170,W,70,C.grass),rect(0,236,W,250,C.water),poly('0,480 900,470 900,600 0,600',C.grass,C.treeLine));
+    for(const [x,y,r] of [[330,150,34],[470,160,28],[620,150,36],[770,158,30],[880,150,26]])o.art.push(treeAt(x,y,r));
+    for(const [x,y,w] of [[120,290,150],[420,270,200],[650,340,170],[250,400,220],[560,440,180],[60,450,120]])o.art.push(path(`M${x} ${y} q${w/4} -8 ${w/2} 0 t${w/2} 0`,C.waterLight,2,{opacity:.5}));
+    // The bridge carries the east road over the river.
+    o.art.push(rect(0,196,280,26,C.stone,C.stoneLine),rect(0,186,280,10,C.stone,C.stoneLine));
+    for(const x of [20,150])o.art.push(tag('path',{d:`M${x} 300 V${250} a50 44 0 0 1 100 0 V300`,fill:'none',stroke:C.stoneLine,'stroke-width':10}),rect(x-14,222,14,80,C.stone,C.stoneLine));
+    o.art.push(rect(256,222,14,80,C.stone,C.stoneLine),ellipse(470,520,150,30,C.ground,C.treeLine));
+    for(const x of [40,70,96,700,730,764,800,850])for(const d of [-6,0,7])o.art.push(line(x+d,492,x+d*1.8,452,C.plant,2));
+    const at=[[330,330],[540,400],[730,310]],half={small:22,medium:36,large:54};
+    for(const f of G.fishLeft(state)){const [x,y]=at[f.spot],r=half[f.size];
+      o.extra.push(tag('path',{d:`M${x-r} ${y} q${r*0.8} -${r*0.55} ${r*1.5} 0 l${r*0.5} -${r*0.4} v${r*0.8} l-${r*0.5} -${r*0.4} q-${r*0.7} ${r*0.55} -${r*1.5} 0 z`,fill:C.dark,'fill-opacity':.45,stroke:C.dark,'stroke-width':2.5,'stroke-linejoin':'round'}));
+      hot(o,'fish:'+f.spot,x-r-12,y-r*0.6-10,r*2+24,r*1.2+20,f.size[0].toUpperCase()+f.size.slice(1)+' fish',{size:12,aria:`A ${f.size} fish. Cast for it`});}
+    if(!G.fishLeft(state).length)o.over.push(text(480,350,G.fishPool(state).length?'The pools are fished out for today.':'No fish are showing today.',{fill:C.waterLight,'font-style':'italic'}));
+    exit(o,'town',0,520,220,80,'← Market square',{anchor:'start',lx:10,ly:514});
+  }
   function cemetery(o,G,state,night){
     o.art.push(sky(night,230),rect(0,230,W,370,C.ground),rect(60,300,780,16,C.stone,C.stoneLine),rect(60,300,16,280,C.stone,C.stoneLine),rect(824,300,16,200,C.stone,C.stoneLine),treeAt(760,220,44));
     for(const [x,y] of [[180,400],[300,400],[420,400],[540,400],[660,400],[240,500],[360,500],[480,500],[600,500]])o.art.push(tag('path',{d:`M${x-18} ${y+30} v-34 a18 18 0 0 1 36 0 v34 z`,fill:C.stone,stroke:C.snow}));
@@ -251,6 +271,7 @@
     else if(scene==='wilderness')wilderness(o,G,state,night);
     else if(scene==='mill')mill(o,G,state,night);
     else if(scene==='cemetery')cemetery(o,G,state,night);
+    else if(scene==='river')river(o,G,state,night);
     else if(INSIDE.includes(scene))business(o,G,state,night,scene);
     else house(o,G,state,night,scene);
     const base=opt.mode==='base',head={viewBox:`0 0 ${W} ${H}`,xmlns:'http://www.w3.org/2000/svg'};

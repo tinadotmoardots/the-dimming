@@ -153,7 +153,19 @@ Two notes on the animals in the build: "mountain lion" is an American animal, an
 - Rules protected spawning seasons and set net mesh sizes.
 - Fly fishing with made flies was written up in 1496.
 
-**Unchecked:** horsehair lines; hooks of iron or bone; baits of worms, maggots, bread paste, small fish and insects; common river fish by size: small (minnow, gudgeon, roach), medium (perch, trout, chub, grayling, bream), large (pike, salmon, eel, carp); crayfish in streams.
+**Checked** (A Treatyse of Fysshynge wyth an Angle, 1496, Project Gutenberg text, read 2027-01-02 for R-07). The book is later than the reference period in section 1 and is the earliest full account in English:
+
+- Rod: hazel, willow or mountain ash, with a top of hazel joined to blackthorn, crab, medlar or juniper.
+- Line: horsehair from a white horse's tail, twisted and dyed green, yellow, russet, brown or tawny.
+- Hooks: made by the angler from steel needles, filed, bent and hardened.
+- Floats of cork and plummets of lead.
+- Baits: the red worm for nearly every fish; maggots; flies and grubs; cheese; brown bread, and pastes of flour with honey or tallow (bream, tench, barbel); bacon fat; a minnow for trout and eel; a dead roach or a fresh herring, or a frog, for pike.
+- Fish named: salmon, trout, grayling, barbel, carp, chub, bream, tench, perch, roach, dace, bleak, ruff, flounder, gudgeon, minnow, eel, pike.
+- Hours and weather: from May to September the early morning is best and the late afternoon next; a dark, lowering day with a soft wind is better than a bright one; pike bite best at midday.
+
+What the game takes from it (0.11): worms, bread and a small fish as the three baits, and a small fish as the bait for a large one. Giving each size of fish exactly one bait is the game's simplification: in the book the red worm takes almost everything.
+
+**Unchecked:** hooks of bone; the grouping of river fish by size used for the item descriptions: small (minnow, gudgeon, roach), medium (perch, bream, tench), large (pike, eel); crayfish in streams.
 
 ## 9. Mining, salt, wood
 
@@ -165,7 +177,17 @@ What this means for the lumberjack question: the historical answer is yes, as a 
 
 ## 10. Flowers and garden plants
 
-**Unchecked** (research task R-09): plants in medieval gardens included rose, lily, violet, lavender, marigold (calendula), chamomile, primrose, iris, peony, columbine, sage, mint, rue, hyssop and fennel. Kitchen gardens grew onions, leeks, garlic, cabbage, peas, beans, turnips and parsnips. Potatoes, tomatoes, maize, peppers and squash came from the Americas later and should stay out.
+**Checked** (first pass of R-09, 2027-01-02):
+
+- Albertus Magnus, in the 13th century, names the violet, columbine, lily, rose and iris as flowers to plant in a pleasure garden (quoted from John Harvey, Medieval Gardens, in the Met's On Beauty and Fragrance).
+- The rose was dedicated to the Virgin: red for her charity, white for her chastity. Medieval roses bloomed once a year, at The Cloisters from late May into early June. Rose water was used for washing hands (the Met article, citing Larkin and Freeman). Monastery gardens grew roses by the 12th century (UCL).
+- The Madonna lily stood for purity, and Hildegard of Bingen wrote that its scent lifts the heart (the Met article).
+- Pot marigold (calendula): its petals stood in for saffron, and the 10th-century Lacnunga puts it in a green salve (UCL).
+- Flowers were used in garlands and wreaths all year, to dress hair and clothes, and as gifts (UCL, citing Teresa McLean, Medieval English Gardens, 1980).
+
+What the game takes from it (0.11): the six flowers rose, lily, violet, iris, columbine and marigold, and the line of lore on each.
+
+**Unchecked** (rest of R-09): lavender, primrose and peony in medieval gardens; the flowering season of every flower but the rose; what each flower meant as a gift between people. Other plants in medieval gardens included chamomile, sage, mint, rue, hyssop and fennel. Kitchen gardens grew onions, leeks, garlic, cabbage, peas, beans, turnips and parsnips. Potatoes, tomatoes, maize, peppers and squash came from the Americas later and should stay out.
 
 ## 11. Household spirits (brownies)
 
@@ -294,7 +316,7 @@ Also read this pass: Grieve calls chamomile "a preventive and the sole certain r
 - Medievalists.net, How people bathed in the Middle Ages: https://www.medievalists.net/2026/11/people-bathe-middle-ages/
 - Medievalists.net, Medieval fishing: https://www.medievalists.net/2020/11/medieval-fishing/
 - Wikipedia, Bear hunting (bear meat): https://en.wikipedia.org/wiki/Bear_meat
-- Project Gutenberg, A Treatyse of Fysshynge wyth an Angle (named by the fishing article; the text itself was not read this turn and is the best source for baits and tackle in R-07): https://www.gutenberg.org/ebooks/57943
+- Project Gutenberg, A Treatyse of Fysshynge wyth an Angle (read 2027-01-02 for R-07: tackle, baits, hours and weather): https://www.gutenberg.org/ebooks/57943
 - Wikipedia, Brownie (folklore): https://en.wikipedia.org/wiki/Brownie_(folklore)
 - Wikipedia, Portunes: https://en.wikipedia.org/wiki/Portunes
 - J. E. Thorold Rogers, Six Centuries of Work and Wages, chapter 8, The Famine and the Plague (wheat prices; what did and did not change in price after 1349): https://medieval.pubpub.org/pub/6cent-chap8/release/1
@@ -309,3 +331,5 @@ Also read this pass: Grieve calls chamomile "a preventive and the sole certain r
 - Royal Horticultural Society, 3 ways to use comfrey to feed your plants: https://www.rhs.org.uk/advice/grow-your-own/features/making-comfrey-feed
 - Regimen sanitatis Salernitanum, Latin text, De salvia (IntraText): https://www.intratext.com/IXT/LAT0580/_P1M.HTM
 - The project's herb chart, "Herb chart for potion decisions" (2026-12-31), which names the source checked for each statement: https://claude.ai/artifact/LKHvQYsyfh6bAmTF56RNa2
+- Metropolitan Museum of Art, On Beauty and Fragrance (Albertus Magnus's pleasure garden; the rose and the lily): https://www.metmuseum.org/perspectives/on-beauty-and-fragrance
+- Lorna Webb, University College London, The uses and meanings of flowers in medieval gardens (marigold, rose, garlands and gifts): https://www.ucl.ac.uk/social-historical-sciences/news/2021/dec/ases-medieval-garden-4-flowers

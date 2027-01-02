@@ -25,6 +25,8 @@
 - Each bait suits certain sizes. Clicking an outline with a suitable bait catches that fish. With the wrong bait it does not bite and the bait is still spent.
 - Fish are items by size at first. Named kinds (perch and pike are already in Tam's lines) come with the minigame.
 
+**Built in 0.11** (GDD section 30), with these differences from the list above: the river bank is reached from the market square; the hook is kept; the outlines are fixed for the day and a quiet day shows none; worms catch small fish, bread medium and a small fish large.
+
 **Later:** the minigame, named species by season and time of day, nets and traps, Tam teaching.
 
 ## 3. Cooking (D-107, D-95)
@@ -115,3 +117,5 @@ Three moves was accepted as the default on 2026-12-30 (D-120). The magical creat
 ## 10. Flowers (D-104)
 
 **First version (proposed):** flower seeds are sold at the supplies shop. They grow in the existing beds under the existing rules, each with its seasons. A picked flower is a gift and keeps for a few days.
+
+**Built in 0.11** (GDD section 30): six flowers. A picked flower does not wilt, because spoiling is not decided, and it is given only as the gift taken to a meal.

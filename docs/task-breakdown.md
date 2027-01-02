@@ -47,10 +47,19 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | T-108 | A series of quests helping the town get ready for a festival, with the ward potion in it (creator 2027-01-02). Design first | L | The creator's say on the festival; Q-34 | The creator has accepted a written outline |
 | T-109 | Mitzie's nightmares return and this time the monster may be real, with the nightmare draught as the way in (creator 2027-01-02). Design first | M | The creator's say; Q-34 | The creator has accepted a written outline |
 | T-110 | Give the merry table potion its effect at a dinner party | S | Q-34 | Drinking or serving it changes a party's result |
+| T-111 | Remove the test rod, hooks, worms and bread from a new game when the creator has finished testing (`TEST_TACKLE`) | S | Q-43 | A new game starts without them |
 | Q-32 | With three ingredients there are 969 combinations. Should only the named recipes brew, with every other three failing? (0.10.4) | Yes, as built. The other way, an unnamed potion for every combination, gives 953 of them. On 2027-01-02 she agreed the count went up (notes after 0.10.3, Entry 2). **Answered the same day (Entry 3): option 1, only the sixteen recipes, and a failed brew says which two herbs belong together. Built in 0.10.5** | T-101, T-103 |
 | Q-33 | Are the third herbs right, and the new recipe for the bitter draught? (0.10.4; the table is in GDD section 29) | As built | T-103 |
 | Q-34 | What do the ward potion, nightmare draught, merry table potion and antidote do, and are those names right? (0.10.4) | Nothing yet; names as built | T-108, T-109, T-110 |
 | Q-35 | Stand-in numbers from 0.10.4: calming tea 11 coins, sleep potion 16, the four new potions 9 or 10, and friendship from orders (calming tea 27) | As built | T-62 |
+| Q-36 | Where is the river bank reached from? (0.11) | From the market square, by the east road to the bridge, as built | T-67 |
+| Q-37 | Is tackle bought, and are hooks ever used up? (0.11) | The rod from Corin and the hooks from Dell, as in 0.10.1; a hook is needed and never lost | T-67 |
+| Q-38 | Which bait catches which size? (0.11) | Worms small, bread medium, a small fish large, as built. Worms are dug in the garden, three for 5 energy | T-67 |
+| Q-39 | Are fish three items by size, and what are they worth? (0.11) | Small, medium and large at 1, 3 and 8 coins; sold to Dell or taken as a gift; not cooked yet | T-67, T-70 |
+| Q-40 | What does a quiet day show, and how many fish can a day give? (0.11) | Nothing on a quiet day; one to three outlines on a rising day, and those are the day's whole catch | T-67 |
+| Q-41 | Which flowers? (0.11) | Rose, lily, violet, iris, columbine and marigold, each sourced. Lavender, peony and primrose wait for a source | T-68 |
+| Q-42 | Do picked flowers wilt, and can one be given to a person outside a meal? (0.11) | No to both, as built | T-68, T-74 |
+| Q-43 | When should the test rod, hooks, worms and bread leave the starting basket? (0.11; she asked for them on 2027-01-02, `docs/creator-notes/notes-after-0.10.5.md`, Entry 1) | Keep them until she says | T-111 |
 
 ### Answers, 2026-12-30
 
@@ -72,9 +81,9 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 | R-04 | Animals: carcass weights and yields for the nine animals in the build and for farm stock; which parts were used and by whom; who was allowed to hunt | M | T-81 |
 | R-05 | Hygiene and health for ordinary people: washing, bathing, soap, teeth, clean linen, privies, common remedies | S | T-89, T-90 |
 | R-06 | Craft chains with inputs, outputs and times: tanning and tawing, smithing, charcoal burning, sawing, candle and soap making | M | T-65, T-84 |
-| R-07 | Fishing: tackle, bait for each fish, seasons. Read the 1496 Treatyse | S | T-67 |
+| R-07 | Done in 0.11: the 1496 Treatyse was read for tackle, baits by fish and month, hours and weather (`docs/historical-reference.md` section 8). Still unchecked: bone hooks, crayfish. Fishing: tackle, bait for each fish, seasons. Read the 1496 Treatyse | S | T-67 |
 | R-08 | Mining and gems: methods, tools, stones of upland Europe, lapidary virtues | S | T-69 |
-| R-09 | Gardens and flowers: which plants, their seasons, what they meant as gifts | S | T-68 |
+| R-09 | First pass done in 0.11: six flowers, the meaning of the rose and the lily, garlands and gifts (`docs/historical-reference.md` section 10). Still unchecked: lavender, peony, primrose, and the seasons of every flower but the rose. Gardens and flowers: which plants, their seasons, what they meant as gifts | S | T-68 |
 | R-10 | What each building looked like inside and out: cruck cottage, tavern, forge, tannery, mill, bakehouse. Used to make picture prompts accurate | M | T-58 |
 | R-11 | Carriers and trade: carting costs, travel times, market days, fairs | S | T-66 |
 | R-12 | Household spirits in the period: were brownies known (creator's question, notes after 0.9 section 5). Done 2026-12-30, `docs/historical-reference.md` section 11; the date of Gervase's book is still unchecked | S | T-98, Q-17 |
@@ -116,8 +125,8 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
-| T-67 | River bank and fishing, first version | M | T-53, T-62, R-07 | Outlines appear by seed; right bait catches; wrong bait does not; bait is spent |
-| T-68 | Flowers: seeds, plants, picked flowers as gifts | M | T-59, T-62, R-09 | At least six flowers grow under the garden rules |
+| T-67 | Built 0.11 (GDD section 30). River bank and fishing, first version | M | T-53, T-62, R-07 | Outlines appear by seed; right bait catches; wrong bait does not; bait is spent |
+| T-68 | Built 0.11 (GDD section 30): six flowers, as the gift taken to a meal; giving to a person waits for T-74. Flowers: seeds, plants, picked flowers as gifts | M | T-59, T-62, R-09 | At least six flowers grow under the garden rules |
 | T-69 | Mining area and gems | M | T-54, T-65, T-73, R-08 | Digging with a pick yields stone, ore or a gem by seeded roll |
 
 ### E. Cooking
@@ -198,7 +207,7 @@ Laws and town politics (creator notes after 0.9, section 7; a reach goal: laws t
 |---|---|---|
 | 0.9 Scenes | T-53 to T-57 (built; 0.9.1 acted on the creator's testing notes) | Fishing, cooking, combat and the cottage all open as a picture with things to click. Building that once comes first |
 | 0.10 Items and prices | T-59, T-61 to T-63, T-99, R-02 second pass (built; T-60 storage left for its own patch) | Every later system adds items. Likes need food, and food needs items |
-| 0.11 Fishing and flowers | T-67, T-68, R-07, R-09 | The two smallest new sources of food and gifts |
+| 0.11 Fishing and flowers (built) | T-67, T-68, R-07, R-09 | The two smallest new sources of food and gifts |
 | 0.12 Cooking | T-70 to T-72, R-03 | Turns ingredients into dishes |
 | 0.13 Likes and parties | T-74 to T-77 | The reason for the items. Closes roadmap item 1 |
 | 0.14 Town growth | T-64 to T-66, R-01, R-06, R-11 | Brings the smith, tanner, hunter and courier before they are needed |

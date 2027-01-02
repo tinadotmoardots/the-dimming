@@ -309,11 +309,28 @@ A named potion that customers order always lists for more than its two ingredien
 
 Dell sells the metal goods because the town has no smith yet. They move to the forge when it is built (T-65). Not added: the bread oven, smoking rack and cold cellar, which are housing upgrades (T-88), and bait, which is dug or made.
 
+### Fishing and flowers (0.11)
+
+| Item | Unit | Coins | Basis | From |
+|---|---|---|---|---|
+| Worms | one | none | Dug, not traded | Dig for worms in the garden |
+| Small fish | one | 1 | Estimate, as in section 3 (herring checked) | The river bank, with worms |
+| Medium fish | one | 3 | Estimate | The river bank, with bread |
+| Large fish | one | 8 | Estimate | The river bank, with a small fish |
+| Flower seeds (violet, columbine, marigold) | one | 2 | Game, level with the cheaper herb seeds | Petra |
+| Iris seed | one | 3 | Game | Petra |
+| Flower seeds (rose, lily) | one | 4 | Game | Petra |
+| Violets, columbines, marigolds | one | 1 | Game | The garden |
+| Irises | one | 2 | Game | The garden |
+| Roses, lilies | one | 3 | Game | The garden |
+
+A seed always lists for more than one picked flower. Fishing uses the rod (Corin, 8) and the hooks (Dell, 2) listed under tools and tackle, and bread (Nell, 1) as bait. Fish are not food yet: they have the type Fish until cooking is built.
+
 ### Where goods are bought
 
 | Place | Seller | Goods | Season |
 |---|---|---|---|
-| Supplies shop | Petra | Seeds, Dust, pantry meals (from 0.4); salt, flour, dried peas; seeds for the sixteen medicinal herbs | All year |
+| Supplies shop | Petra | Seeds, Dust, pantry meals (from 0.4); salt, flour, dried peas; seeds for the sixteen medicinal herbs; seeds for the six flowers (0.11) | All year |
 | Bakehouse | Nell | Bread | All year |
 | Asher and Fran's farm | Fran | Eggs, cheese | All year |
 | | Fran | Milk, butter | Spring to autumn |
