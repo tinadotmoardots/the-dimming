@@ -1,7 +1,7 @@
 # The Dimming — Living Game Design Document
 
 **Version:** 0.29 · Fishing and flowers (prototype 0.11)  
-**Status:** Prototype 0.11 implemented (the river bank and fishing by bait and size, six garden flowers, a rod, hooks and bait in the starting basket for testing; see section 30). Before it, prototype 0.10.4 implemented (three processed ingredients to a potion, sixteen potions, tidying more than once; see section 29). Before it, 0.10.2 (the invented ingredients removed, potions made from the sixteen real herbs fresh or dried, Bearbane, a sleep potion and a healing potion; see section 28). Prototype 0.10.1 implemented (tools and tackle on sale; the creator's decisions on Dell and storage; see section 27). Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
+**Status:** Prototype 0.12 implemented (cooking from seventeen recipes of The Forme of Cury, a kitchen, a cookbook, every recipe visible in its book; see section 31). Before it, prototype 0.11 implemented (the river bank and fishing by bait and size, six garden flowers, a rod, hooks and bait in the starting basket for testing; see section 30). Before it, prototype 0.10.4 implemented (three processed ingredients to a potion, sixteen potions, tidying more than once; see section 29). Before it, 0.10.2 (the invented ingredients removed, potions made from the sixteen real herbs fresh or dried, Bearbane, a sleep potion and a healing potion; see section 28). Prototype 0.10.1 implemented (tools and tackle on sale; the creator's decisions on Dell and storage; see section 27). Prototype 0.10 implemented (item records with type, price, shape, colour and tags; shop stock; farm goods; selling to Dell; see section 26). Prototype 0.9.1 implemented (the creator's testing notes on 0.9: mess in the cottage, pop ups, one recipe per potion, exits by the map; see section 25). Prototype 0.9 implemented (scenes drawn as diagrams, exits, cottage rooms, Health beside Energy; see section 24). Planning pass of 2026-12-30 recorded in section 23, with decisions D-101 to D-119; companion documents are listed there. Prototype 0.8 implemented (dinner parties, creature encounters, the rolled roster, the love potion as an order; see section 22); prototype 0.7 implemented (Mitzie's questline complete, drying before grinding); prototype 0.6 implemented, with the creator's townspeople rule, senses potions, quest outlines, greenhouse and map travel, and provisional names and numbers; broader first playable scope remains in development.  
 **Title:** The Dimming (confirmed by creator)  
 **Owner:** Game creator
 
@@ -580,6 +580,10 @@ From 2026-12-30 the creator's decisions are logged in her own words in `docs/cre
 | D-146 | "Let’s go with option 1 for the potions, then move on to the next task." (`docs/creator-notes/notes-after-0.10.3.md`, Entry 3). Option 1 as put to her: keep only the sixteen recipes, and a failed brew tells you when two of its three herbs belong together. This answers Q-32. | Creator | Built in 0.10.5 (section 29) |
 | D-147 | "yes please, on the starting basket" (`docs/creator-notes/notes-after-0.10.5.md`, Entry 1), in answer to the assistant's question whether a rod, hooks and some bait should be in the starting basket for testing, the way the 20 herbs are. | Creator | Built in 0.11 (section 30): one rod, one lot of hooks, 10 worms, 5 bread. Which bait and how much are stand-ins |
 | D-148 | "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1, section 1), on the seven stand-ins 0.11 was built on (Q-36 to Q-42): the river bank reached from the market square; tackle bought and hooks kept; worms, bread and a small fish as the baits for small, medium and large; fish as three items at 1, 3 and 8 coins; no fish on a quiet day and one to three on a rising day; the six flowers; flowers that do not wilt and no gift action outside meals. The same message gives her direction for cooking (sections 2 to 4), which is not summarized here. | Creator | Accepted as built in 0.11 (section 30), for now |
+| D-149 | "For cooking, let's draw from real medieval recipes, and then use those to determine what ingredients to include in the game." (`docs/creator-notes/notes-after-0.11.md`, Entry 1, section 2). | Creator | Built in 0.12 (section 31): seventeen recipes from The Forme of Cury. Which source and which recipes are stand-ins |
+| D-150 | "use these to also decide what real world animals to include." "Same for fish." (same entry, section 2). | Creator | Built in 0.12: geese at the farm; hare, partridge and pheasant in the wilds; roach, tench, pike and eel in the river. The lists of what the source names are in `docs/historical-reference.md` section 14 |
+| D-151 | "I'd like all in game recipes to be visible in their respective books." (same entry, section 3). | Creator | Built in 0.12: the cookbook shows all seventeen recipes and the family recipe book all sixteen. This replaces the 0.3 rule that the book shows only what has been brewed |
+| D-152 | "We'll add a kitchen to the house, and a cookbook." "the kitchen should be accessible to me currently when starting a new game, but in the final version, you'd progressively upgrade the house & need to save up a bit." (same entry, section 4). | Creator | Built in 0.12: the kitchen is a fourth room, usable in a new game. The upgrade path is planned, not built (T-112) |
 
 ## 11. Brainstorm inbox
 
@@ -997,3 +1001,77 @@ Schema 18. A schema 17 save keeps everything it holds and gains the new items at
 - Named kinds of fish, the minigame, nets and traps, and Tam teaching (`docs/systems-plan.md` section 2).
 - Fish as food waits for cooking (T-70 to T-72). Likes and dislikes for flowers wait for T-74.
 - The 1496 treatise gives baits by fish and by month, the best hours (early morning and late afternoon from May to September) and the best weather (a dark, lowering day). None of that is in the rules yet.
+
+## 31. 0.12 — cooking from real recipes, the kitchen and the cookbook
+
+Built from the creator's message of 2027-01-02 (`docs/creator-notes/notes-after-0.11.md`, Entry 1, sections 2 to 4; D-149 to D-152). Read her words there before changing any of this. Her earlier rules used here are D-107 (click the tool, then its screen; the item on the cutting board, then the knife), D-103 (food needs cooking, ingredients, tools and recipes), D-33 (every meal restores energy to full whatever the food) and D-95 (herbs usable as food).
+
+### What is hers and what is a stand-in
+
+- **Hers:** recipes are real medieval recipes; the recipes decide the ingredients, the real animals and the fish; every recipe in the game is visible in its book; the house has a kitchen and a cookbook; the kitchen can be used in a new game now; in the final version the house is upgraded step by step and the kitchen is saved up for.
+- **Stand-ins (Q-44 to Q-52):** the choice of The Forme of Cury and of these seventeen dishes; what each game recipe leaves out; one of each ingredient; two meals from one cooking; the costs; every price; who sells the new ingredients and when; the kitchen as a fourth room with its own hearth; the tools a recipe needs; the tools and the larder in a new game; hare, partridge and pheasant as the added game; dishes served before pantry meals at a meal with company.
+
+### The kitchen
+
+- **A fourth room of the cottage (`ROOMS.kitchen`)**, reached through a doorway in the left wall of the main room. It holds a hearth, and shows the cooking pot, the frying pan, the gridiron and the cutting board with its knife when the player holds each one, and the cookbook.
+- **Tools** are the items already on sale since 0.10.1, read from the basket by id: the cooking pot (Petra), the cutting board (Corin), the knife, the frying pan and the gridiron (Dell). Nothing is used up.
+- **The cutting board (D-107):** clicking it opens a pop up. The player chooses what to put on the board, sees it on the board up close, and clicks the knife to cut it. Six things are cut: onions (chopped), leeks (sliced), cabbage (quartered), turnips (diced), chicken and goose (jointed). A cut costs 2 energy and needs the board and the knife.
+- **The pot, the pan and the gridiron:** clicking one opens a pop up with the recipes that tool cooks. A recipe needs its tool, one of each ingredient and 8 energy, and makes two meals of the dish. The salad is made at the cutting board and needs the knife.
+- Cooking does not move the clock and does not make the cottage untidy.
+
+### The cookbook and the recipe book (D-151)
+
+- **The cookbook** is its own page, opened from the book in the kitchen or the Cookbook button at the side. It lists all seventeen recipes under their tools, each with its name, its title in the source, what it needs, what is missing and a button to cook it.
+- **The family recipe book** now lists all sixteen potion recipes, whether or not they have been brewed, each with its Brew button. The Ingredients section still shows only the properties the player has learned, and failed brews are still listed.
+
+### The seventeen dishes
+
+All from The Forme of Cury (about 1390). What the source names and what the game leaves out are in `docs/historical-reference.md` section 14.
+
+| Dish | Title in the source | Tool | Needs |
+|---|---|---|---|
+| Beans with bacon | Gronden benes | Pot | Dried beans, bacon |
+| Cabbage pottage | Caboches in potage | Pot | Quartered cabbage, chopped onions, sliced leeks, salt |
+| Turnip pottage | Rapes in potage | Pot | Diced turnips, chopped onions, salt |
+| Pea pottage | Perrey of pesoun | Pot | Dried peas, chopped onions, olive oil, salt |
+| Fennel sops | Fenkel in soppes | Pot | Fennel, chopped onions, olive oil, salt, bread |
+| Poached eggs in milk sauce | Pochee | Pot | Eggs, milk, ginger, salt |
+| Eggs with butter and cheese | Brewet of ayrenn | Pot | Eggs, butter, cheese |
+| Noodles with cheese | Macrows | Pot | Flour, cheese, butter |
+| Chicken in almond gravy | Chykens in gravey | Pot | Jointed chicken, almonds, sugar, ginger |
+| Pork in sage sauce | Pygges in sawse sawge | Pot | Pork, sage, parsley, bread, eggs, vinegar, salt |
+| Goose hodgepodge | Gees in hoggepot | Pot | Jointed goose, wine, chopped onions, bread |
+| Eels in broth | Eles in brewet | Pot | Eel, bread, wine, chopped onions, cinnamon, salt |
+| Apple pottage | Appulmoy | Pot | Apples, almonds, honey |
+| Toast in honeyed wine | Tostee | Pot | Wine, honey, ginger, pepper, salt, bread |
+| Salad | Salat | Cutting board | Parsley, sage, garlic, chopped onions, sliced leeks, mint, fennel, rue, olive oil, vinegar, salt |
+| Fried roach and tench | Chysanne | Frying pan | Roach, tench, olive oil, almonds, chopped onions, vinegar |
+| Grilled pike | Pykes in brasey | Gridiron | Pike, ginger, sugar, wine, salt |
+
+### Dishes as meals
+
+- A dish is an item. At home it can be eaten as breakfast, lunch or dinner, and it restores energy to full like any meal (D-33). The pantry meal and the parents' table are unchanged.
+- At a meal with company at home, dishes count with pantry meals toward the meal each person needs (D-91). Dishes are served first and pantry meals make up the rest.
+- A dish can be sold to Dell or taken as the gift to a meal, as anything with a price can. It does not spoil. No one has likes or dislikes yet, and the taste potion's bonus for home-cooked food (D-70) is not built.
+
+### Ingredients, animals and fish (D-150)
+
+- **New ingredients:** dried beans and vinegar (Petra); pork and goose (the farm, autumn and winter); garlic, parsley and apples (the farm and Ansel, in season); wine (Bram); olive oil (Dell, an import).
+- **Farm animals:** geese join the hens, the cow, the pigs and the bees, and the pigs now give pork as well as bacon.
+- **Wild animals:** hare, partridge and pheasant are added as calm animals, the hare in all three wild places, the pheasant in the woods and the wilderness, the partridge in the wilderness. Nothing drops and nothing is hunted.
+- **Fish:** the small fish is now a roach, the medium a tench and the large a pike, under the same ids and prices. A large outline is a pike or an eel, evenly, fixed by the seed, the day and the spot. The outlines still show only the size (D-106). A roach is still the bait for a large fish.
+
+### For testing
+
+A new game holds the five kitchen tools (`TEST_KITCHEN`), because she asked that the kitchen be usable in a new game, and five of each of the 33 things the cookbook needs (`TEST_LARDER`), which is the assistant's addition so that every recipe can be cooked on the first day. Both are to be removed when she says (Q-51, T-113).
+
+### Save
+
+Schema 19. A schema 18 save keeps everything it holds; its fish keep their ids and show under their new names; the new items start at zero. The kitchen is a room and needs nothing in the save. A loaded older game is given each kitchen tool it does not hold, so that the kitchen works in a game already under way (stand-in). It is not given the larder.
+
+### Notes for planning, not built
+
+- **The kitchen as an upgrade (D-152):** in the final version the house is upgraded step by step and the kitchen is saved up for. Planned as T-112 with the housing upgrades (T-88). No price or order of upgrades is set.
+- **Making ingredients (T-72):** the churn, the cheese press and the salting barrel do nothing yet.
+- Cut styles (dice, julienne, slice) as choices (D-107), cooking skill, baking at the bakehouse or a home oven, broth, the spice mixes, spoiling and storage.
+- Game meat waits for hunting and field dressing (T-81 to T-87). Mushrooms as food (D-95) wait for a real mushroom to be chosen.

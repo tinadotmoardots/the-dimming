@@ -306,6 +306,60 @@ Also read this pass: Grieve calls chamomile "a preventive and the sole certain r
 
 **Unchecked:** which herbs grow wild along a woodland path and in which months. The foraging list (mint, valerian, comfrey, betony, yarrow, mugwort, vervain, St John's wort) comes from the assistant's general knowledge (R-13).
 
+## 14. Cooking: the recipes and what they decide (0.12)
+
+The creator asked on 2027-01-02 that cooking draw from real medieval recipes, and that the recipes decide which ingredients, animals and fish the game holds (`docs/creator-notes/notes-after-0.11.md`, Entry 1, section 2).
+
+**Source read:** The Forme of Cury, a roll of English cookery compiled about 1390 by the master cooks of Richard II, in Samuel Pegge's edition of 1780 (Project Gutenberg). Three limits apply. The roll is a royal court cookbook, so it is richer than a village table. It is some forty years later than the reference period in section 1. It was read on 2027-01-02 through a summary of the Gutenberg text made recipe by recipe, and the Middle English was not checked line by line, so each ingredient list below is as that reading gave it. Recipe numbers are left out because the edition's numbering did not come through reliably.
+
+### The seventeen recipes in the game
+
+The plainer dishes were chosen. "Named in the source" is the whole list as read. The game's version takes one of each thing it keeps.
+
+| Game dish | Title in the source | Named in the source | Left out of the game's version |
+|---|---|---|---|
+| Beans with bacon | Gronden benes | Dried beans, hulled, boiled in broth, served with bacon | Broth |
+| Cabbage pottage | Caboches in potage | Cabbages quartered, broth, minced onions, white of leeks, saffron, salt, powder douce | Broth, saffron, powder douce |
+| Turnip pottage | Rapes in potage | Turnips cut in squares, broth, onions, saffron, salt, powder douce | Broth, saffron, powder douce |
+| Pea pottage | Perrey of pesoun | Peas, onions, oil, sugar, salt, saffron | Sugar, saffron |
+| Fennel sops | Fenkel in soppes | Fennel, water, oil, onions, saffron, salt, powder douce, toasted bread | Saffron, powder douce |
+| Poached eggs in milk sauce | Pochee | Eggs, egg yolks, milk, ginger, saffron, salt | Saffron |
+| Eggs with butter and cheese | Brewet of ayrenn | Eggs, water, butter, saffron, cheese | Saffron |
+| Noodles with cheese | Macrows | Dough rolled thin and boiled, grated cheese, butter | Nothing; the dough is flour |
+| Chicken in almond gravy | Chykens in gravey, made as Connynges in gravey | Chicken cut up, broth, blanched almonds, sugar, ginger | Broth |
+| Pork in sage sauce | Pygges in sawse sawge | Pig quartered and boiled, parsley, sage, bread, hard egg yolks, vinegar, salt | Nothing; a young pig is pork in the game |
+| Goose hodgepodge | Gees in hoggepot | Goose cut up, wine, water, onions, herbs, bread, blood, powder fort | Herbs, blood, powder fort |
+| Eels in broth | Eles in brewet | Eels, bread crusts, wine, onions, cinnamon and other spices, water, salt | The other spices |
+| Apple pottage | Appulmoy | Apples, almond milk, honey, rice flour, saffron, powder fort, salt | Rice flour, saffron, powder fort, salt |
+| Toast in honeyed wine | Tostee | Wine, honey, ginger, pepper, salt, toasted bread | Nothing |
+| Salad | Salat | Parsley, sage, garlic, chives, onions, leek, borage, mint, young leeks, fennel, cress, rue, rosemary, purslane, oil, vinegar, salt | Chives, borage, young leeks, cress, rosemary, purslane |
+| Fried roach and tench | Chysanne | Roach, tench and plaice fried in oil, almonds, wine, vinegar, figs, powder fort, salt, onions | Plaice, wine, figs, powder fort, salt |
+| Grilled pike | Pykes in brasey | Pike split and roasted on a gridiron, ginger, sugar, wine, salt | Nothing |
+
+Cutting follows the source where it says so: cabbages are quartered, turnips cut in squares, onions minced, leeks sliced, and the chicken and the goose cut up.
+
+### Ingredients the recipes decide
+
+- **Already in the game and now used:** eggs, milk, butter, cheese, honey, bacon, chicken, salt, flour, dried peas, onions, leeks, cabbage, turnips, bread, pepper, ginger, cinnamon, sugar, almonds, and the garden's sage, mint, fennel and rue.
+- **Added for the recipes:** dried beans, pork, goose, garlic, parsley, apples, vinegar, wine, olive oil.
+- **Named in the source and not added:** rice and rice flour, figs, currants, dates, verjuice, cloves, mace, galingale, cubebs, the spice mixes powder douce and powder fort, borage, chives, cress, purslane, rosemary, savory, parsnips, skirrets, gourds, chickpeas, pears, quinces, grapes, mushrooms, oatmeal, mustard. These are the candidates for a later pass.
+- **In the game and in no recipe yet:** ale, saffron, raisins, pasties.
+
+### Animals the recipes decide
+
+- **Farm, giving something a recipe uses:** hens (eggs, chicken), the cow (milk, butter, cheese), pigs (bacon, pork), geese (goose, added in 0.12), bees (honey).
+- **Farm animals named in the source and not added:** sheep (mutton, lamb), kid, calf (veal), capon.
+- **Game named in the source:** hare, rabbit (cony), deer and roe deer (venison), partridge, pheasant, mallard, pigeon, curlew, swan, small birds; the editor's preface also names crane, heron, quail, teal, woodcock and snipe. Rabbit and deer were already among the game's wild animals. Hare, partridge and pheasant are added in 0.12 as calm animals. No recipe cooks them yet, because nothing can be hunted.
+- **In the game's wilds and in no recipe read:** bear, wolf, wild boar, fox, mountain lion, mountain goat, grouse. They stay as the animals of the place (D-96). Bear meat is covered in section 7.
+
+### Fish the recipes decide
+
+- **River fish cooked in the game:** roach, tench, pike, eel. All four are in the recipes above and in the 1496 fishing treatise (section 8). The game's small fish is the roach, the medium the tench, and the large the pike or the eel.
+- **River or migrating fish named and not added:** salmon, lamprey, ruffe, loach; the preface names trout and carp.
+- **Sea fish and shellfish named and left out for an upland village:** plaice, conger, mackerel, haddock, codling, hake, turbot, sole, porpoise, oysters, mussels.
+
+**Unchecked:** every recipe's wording against the Middle English; what a village household of 1300 to 1350 cooked day to day (section 4 has pottage as the daily dish, unchecked); Le Ménagier de Paris (about 1393) and the Harleian cookery books (about 1430), which were found and not read; every price of the new ingredients (`docs/items-and-economy.md` section 7).
+
 ## Sources
 
 - UC Davis, List of prices of medieval items: https://medieval.ucdavis.edu/120D/Money.html
@@ -317,6 +371,7 @@ Also read this pass: Grieve calls chamomile "a preventive and the sole certain r
 - Medievalists.net, Medieval fishing: https://www.medievalists.net/2020/11/medieval-fishing/
 - Wikipedia, Bear hunting (bear meat): https://en.wikipedia.org/wiki/Bear_meat
 - Project Gutenberg, A Treatyse of Fysshynge wyth an Angle (read 2027-01-02 for R-07: tackle, baits, hours and weather): https://www.gutenberg.org/ebooks/57943
+- Project Gutenberg, The Forme of Cury: A Roll of Ancient English Cookery Compiled, about A.D. 1390 (read 2027-01-02 for the cookbook, section 14): https://www.gutenberg.org/ebooks/8102
 - Wikipedia, Brownie (folklore): https://en.wikipedia.org/wiki/Brownie_(folklore)
 - Wikipedia, Portunes: https://en.wikipedia.org/wiki/Portunes
 - J. E. Thorold Rogers, Six Centuries of Work and Wages, chapter 8, The Famine and the Plague (wheat prices; what did and did not change in price after 1349): https://medieval.pubpub.org/pub/6cent-chap8/release/1

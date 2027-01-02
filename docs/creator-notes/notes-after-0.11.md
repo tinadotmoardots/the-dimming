@@ -64,3 +64,37 @@ Everything below is the assistant's, not Kristina's.
 ### Where this was recorded
 
 `docs/game-design.md` D-148; `docs/task-breakdown.md` Q-36 to Q-42; `docs/development-plan.md`; `AGENTS.md`.
+
+---
+
+# Assistant's notes on Entry 1, added with build 0.12
+
+Everything below is the assistant's, not Kristina's. Entry 1 above is unchanged.
+
+### Readings the assistant made of sections 2 to 4
+
+- "real medieval recipes" is read as recipes taken from a surviving medieval cookbook, each named by its title there. The Forme of Cury (about 1390) was used. It is a court cookbook and later than the game's period; it was read in summary, and the wording was not checked line by line.
+- "use those to determine what ingredients to include" is read as: an ingredient is added when a chosen recipe needs it. Nine were added. What the cookbook names and the game does not yet hold is listed as candidates.
+- The game's version of a recipe may leave out part of the real one (broth, saffron, the spice mixes). What is left out is listed for each recipe.
+- "what real world animals to include" is read as both the farm's animals and the wild ones. Geese were added to the farm, and hare, partridge and pheasant to the wilds. The wild animals already in the game that no recipe names were left as they are.
+- "Same for fish" is read as: the fish in the river are the river fish the recipes cook. The small, medium and large fish she accepted in section 1 became roach, tench and pike, with the eel as a second large fish. The outlines still show only the size.
+- "all in game recipes to be visible in their respective books" is read as: the cookbook shows every cooking recipe and the family recipe book shows every potion recipe, brewed or not.
+- "add a kitchen to the house" is read as a fourth room of the cottage.
+- "accessible to me currently when starting a new game" is read as: a new game has the kitchen and the tools it needs. A game already under way is also given the tools it lacks.
+- "in the final version, you'd progressively upgrade the house & need to save up a bit" is planned and not built.
+
+### What the assistant added without her asking
+
+- Five of every ingredient the cookbook needs in a new game, so that each recipe can be cooked on the first day. It is a testing asset like the 20 herbs, to be removed when she says.
+
+### Open questions
+
+`docs/task-breakdown.md` Q-44 to Q-52.
+
+### What was built from it (0.12)
+
+`docs/game-design.md` section 31.
+
+### Where this was recorded
+
+`docs/game-design.md` D-149 to D-152 and section 31; `docs/historical-reference.md` section 14; `docs/items-and-economy.md` section 7; `docs/task-breakdown.md` Q-44 to Q-52, T-112, T-113; `docs/development-plan.md`; `AGENTS.md`.

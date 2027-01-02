@@ -1,6 +1,24 @@
 # Development plan
 
-## Current milestone: 0.11 — Fishing and flowers
+## Current milestone: 0.12 — Cooking from real recipes
+
+Built from the creator's message of 2027-01-02 (`docs/creator-notes/notes-after-0.11.md`, Entry 1, sections 2 to 4). Details and the recipe table are in GDD section 31; the sources are in `docs/historical-reference.md` section 14.
+
+- Seventeen dishes, each a real recipe from The Forme of Cury (about 1390), cooked from one of each thing the game's version keeps.
+- The recipes decide what the game holds: nine new ingredients, geese at the farm, hare, partridge and pheasant in the wilds, and the river's fish named roach, tench, pike and eel.
+- The cottage has a kitchen: a cutting board and knife, a pot on the hearth, a frying pan and a gridiron. Clicking a tool opens its screen.
+- A cookbook lists every recipe, and the family recipe book now lists all sixteen potion recipes.
+- A dish is a meal: it can be eaten at home in a meal slot and served at a meal with company.
+- A new game holds the kitchen tools and five of every cookbook ingredient for testing.
+- Save schema 19; older saves keep everything they hold.
+
+Waiting on the creator: the stand-ins Q-44 to Q-52, and when the test tools and larder leave a new game (Q-51).
+
+Not built: the kitchen as a house upgrade to save up for (T-112), and making butter, cheese and salted food (T-72).
+
+Next in the accepted order: 0.13, likes, dislikes, gifts and the second version of parties (T-74 to T-77). The item passes still to come, in her order, are gems and animal parts. Storage (T-60) is its own patch.
+
+## Previous milestone: 0.11 — Fishing and flowers
 
 Built on the creator's word of 2027-01-02 to move on to the next task (T-67, T-68). Details are in GDD section 30.
 
@@ -13,9 +31,7 @@ Built on the creator's word of 2027-01-02 to move on to the next task (T-67, T-6
 
 The seven stand-ins 0.11 was built on (Q-36 to Q-42) are accepted for now: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1). Waiting on the creator: when the test tackle leaves the starting basket (Q-43).
 
-Her direction for cooking is in the same entry, sections 2 to 4.
-
-Next in the accepted order: 0.12, cooking (T-70 to T-72). The item passes still to come, in her order, are gems and animal parts. Storage (T-60) is its own patch.
+Her direction for cooking is in the same entry, sections 2 to 4, and was built as 0.12.
 
 ## Previous milestone: 0.10.4 and 0.10.5 — Three-herb potions
 
@@ -112,7 +128,7 @@ Where things are:
 | 0.9 | Scenes: pictures, things to click, exits, cottage rooms | T-53 to T-57 |
 | 0.10 | Item records, prices, shop stock, farm livestock, storage | T-59 to T-63 |
 | 0.11 | Fishing and flowers (built) | T-67, T-68 |
-| 0.12 | Cooking | T-70 to T-72 |
+| 0.12 | Cooking (built, except T-72) | T-70 to T-72 |
 | 0.13 | Likes, dislikes, gifts, parties second version | T-74 to T-77 |
 | 0.14 | Town growth, forge, courier | T-64 to T-66 |
 | 0.15 | Stats and combat | T-73, T-78 to T-80 |

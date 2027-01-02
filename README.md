@@ -1,6 +1,6 @@
-# The Dimming — Fishing and flowers prototype 0.11
+# The Dimming — Cooking prototype 0.12
 
-A text-first, single-player cozy fantasy life simulation. This build adds fishing at the river bank and six flowers for the garden. Potions are made from real medieval herbs, three processed ingredients to a brew.
+A text-first, single-player cozy fantasy life simulation. This build adds a kitchen, a cookbook of seventeen real medieval recipes, and dishes that can be eaten as meals. The build before it added fishing at the river bank and six flowers for the garden. Potions are made from real medieval herbs, three processed ingredients to a brew.
 
 ## Play on your Mac
 
@@ -139,6 +139,16 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.12 — Cooking from real recipes
+
+- **Kitchen:** a fourth room of the cottage, through the doorway on the left of the main room. Click the cutting board, choose what goes on it and click the knife to cut it. Click the pot, the frying pan or the gridiron to see what it cooks.
+- **Cookbook:** seventeen dishes, each a real recipe from The Forme of Cury (about 1390). It opens from the book in the kitchen or the Cookbook button at the side.
+- **Dishes:** one cooking makes two meals. A dish can be eaten at home for breakfast, lunch or dinner, served at a meal with company, sold to Dell or taken as a gift.
+- **Family recipe book:** now shows all sixteen potion recipes.
+- **New things:** dried beans, vinegar, pork, goose, garlic, parsley, apples, wine and olive oil; geese at the farm; hare, partridge and pheasant in the wilds. The river's fish are roach, tench, pike and eel.
+- **For testing:** a new game holds the kitchen tools and five of every cookbook ingredient.
+- **Save:** schema 19. Older saves load with everything they hold and are given the kitchen tools they lack.
 
 ## 0.11 — Fishing and flowers
 

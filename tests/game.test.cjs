@@ -5,7 +5,11 @@ G.WEATHER.odds=[['clear',1]];
 G.CREATURES.chance=0;
 // 0.10.3: a new game holds 20 of every herb so the creator can test them. The tests below were written for a game that starts with none,
 // so they start from that game; the 0.10.3 tests at the end use the real start (START).
-const START=G.initialState;G.initialState=seed=>{const s=START(seed);for(const id of [...G.HERBS,...G.BREWABLE,...Object.keys(G.TEST_TACKLE)])s.inventory[id]=0;return s;};
+const START=G.initialState;G.initialState=seed=>{const s=START(seed);for(const id of [...G.HERBS,...G.BREWABLE,...Object.keys(G.TEST_TACKLE),...G.LARDER,...Object.keys(G.TEST_KITCHEN)])s.inventory[id]=0;return s;};
+// 0.12: a large fish is a pike or an eel by a seeded roll. Earlier tests assume a pike; the 0.12 tests set their own chance.
+G.FISHING.also.large.chance=0;
+// 0.12: a loaded older save is given each kitchen tool it does not hold; everything else it holds is unchanged.
+const kept=(legacy,id)=>legacy.inventory[id]||G.TEST_KITCHEN[id]||0;
 const run=(s,a)=>{const r=G.apply(s,a);assert.equal(r.ok,true,r.message);assert.ok(G.validState(r.state));return r.state;};
 const reject=(s,a)=>{const before=JSON.stringify(s),r=G.apply(s,a);assert.equal(r.ok,false);assert.equal(JSON.stringify(s),before);assert.equal(r.state,s);};
 // 0.9: places are joined by exits. The helper walks the shortest way, as a player would the first time.
@@ -90,7 +94,7 @@ test('invalid herbalism save data is rejected',()=>{const s=G.initialState();for
 const fam=s=>({asher:s.relationships.asher,fran:s.relationships.fran,mitzie:s.relationships.mitzie});
 const order=(s,type,id)=>run(s,{type,id});
 const buy=(s,item)=>run(s,{type:'buy',item});
-test('a new game starts with no coins and one request in the order box',()=>{const s=G.initialState();assert.equal(s.version,18);assert.deepEqual({money:s.money,orderCount:s.orderCount,orders:s.orders},firstOrder(0));assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([,q])=>q>0)),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});});
+test('a new game starts with no coins and one request in the order box',()=>{const s=G.initialState();assert.equal(s.version,19);assert.deepEqual({money:s.money,orderCount:s.orderCount,orders:s.orders},firstOrder(0));assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([,q])=>q>0)),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6});});
 test('order content is sellable, priced and within limits',()=>{for(const t of G.ORDER_ROTATION){assert.ok(G.CUSTOMERS[t.customer]);assert.ok(G.PRICES[t.item]>0);assert.ok(G.POTIONS[t.item]);assert.ok(t.quantity>=1&&t.quantity<=G.ORDERS.maxQuantity);}assert.equal(G.PRICES.bitterDraught,undefined);for(const [id,g] of Object.entries(G.SHOP)){assert.ok(g.price>0);assert.ok(g.pantry||G.ITEMS[id]);}});
 test('accepting and fulfilling a request consumes the potion and pays exactly once',()=>{let s=give(G.initialState(),{calmingTea:2});reject(s,{type:'fulfillOrder',id:0});s=order(s,'acceptOrder',0);assert.equal(s.orders[0].status,'accepted');reject(s,{type:'acceptOrder',id:0});s=order(s,'fulfillOrder',0);assert.equal(s.inventory.calmingTea,1);assert.equal(s.money,11);assert.equal(s.orders[0].status,'fulfilled');assert.match(s.log[0].text,/11 coins/);for(const type of ['fulfillOrder','acceptOrder','declineOrder'])reject(s,{type,id:0});assert.deepEqual(G.loadState(JSON.parse(JSON.stringify(s))),s);});
 test('invalid fulfillment changes neither inventory nor money',()=>{let s=order(G.initialState(),'acceptOrder',0);reject(s,{type:'fulfillOrder',id:0});s=give(s,{warmingDraught:3,calmingTea:1});for(const id of [1,-1,'0',null,undefined,0.5,'constructor'])reject(s,{type:'fulfillOrder',id});reject(go(s,'town'),{type:'fulfillOrder',id:0});reject(go(s,'town'),{type:'acceptOrder',id:0});reject({...s,money:Number.MAX_SAFE_INTEGER},{type:'fulfillOrder',id:0});s=order(s,'fulfillOrder',0);assert.equal(s.money,11);assert.equal(s.inventory.warmingDraught,3);});
@@ -219,7 +223,7 @@ test('each cottage thing shows in its own room and only there, drawn from the sa
   s={...s,table:'big',chairs:5,rack:{...s.rack,wildHerb:3},equipment:['kettle']};assert.equal(item('main','table').name,'Big table');assert.equal(item('main','chairs').count,5);assert.equal(item('work','dryingRack'),undefined);assert.equal(item('work','mortar'),undefined);assert.ok(item('main','kettle'));
   s={...s,equipment:Object.keys(G.EQUIPMENT)};assert.equal(item('work','dryingRack').count,3);assert.equal(G.ACTIVITIES.wash.room,'sleep');assert.equal(G.ACTIVITIES.tidy.room,'main');});
 test('the player has Health as well as Energy, and a schema 10 save gains it with every reachable place visited',()=>{let s=G.initialState(3);assert.equal(s.health,G.MAX_HEALTH);assert.equal(s.energy,G.MAX_ENERGY);for(const health of [-1,101,1.5,'100',undefined])assert.equal(G.validState({...s,health}),false);
-  s=act(go(s,'woods'),'walk');assert.equal(s.energy,75);assert.equal(s.health,G.MAX_HEALTH);const m=G.loadState(oldSave(10));assert.equal(m.version,18);assert.equal(m.health,G.MAX_HEALTH);assert.ok(m.visited.includes('lane'));assert.ok(m.visited.includes('houseD'));assert.equal(m.visited.includes('wilderness'),false);});
+  s=act(go(s,'woods'),'walk');assert.equal(s.energy,75);assert.equal(s.health,G.MAX_HEALTH);const m=G.loadState(oldSave(10));assert.equal(m.version,19);assert.equal(m.health,G.MAX_HEALTH);assert.ok(m.visited.includes('lane'));assert.ok(m.visited.includes('houseD'));assert.equal(m.visited.includes('wilderness'),false);});
 test('every place draws as a scene with a way out for each exit, and a base picture carries no labels, people or things to click',()=>{const scenes=S.list(G);assert.equal(scenes.length,Object.keys(G.ROOMS).length+Object.keys(G.LOCATIONS).length-1+Object.keys(G.VISITABLE).length);
   for(const scene of scenes){const location=scene.startsWith('home-')?'home':scene,s={...G.initialState(),location},play=S.svg(G,s,scene,{}),night=S.svg(G,s,scene,{night:true}),base=S.svg(G,s,scene,{mode:'base'});
     for(const out of [play,night,base]){assert.ok(out.startsWith('<svg')&&out.endsWith('</svg>'),scene);assert.doesNotMatch(out,/undefined|NaN/,scene);}
@@ -259,8 +263,8 @@ test('0.9.1: the eatery is the bakehouse and the mailbox is a pop up hotspot',()
 // 0.10 — item records, prices, shop stock, farm goods and selling to Dell
 const OLD_IDS=['wildHerb','dust','silverleafSeed','emberrootSeed','silverleafLeaf','emberrootRoot','driedSilverleaf','driedWildHerb','groundEmberroot','driedEmberroot','bushLeaf','driedBushLeaf','bushCutting','repellingPotion','lovePotion','rareMushroom','driedMushroom','groundMushroom','sightPotion','scentPotion','tastePotion','touchPotion','hearingPotion','calmingTea','growthTonic','warmingDraught','bitterDraught'];
 test('0.10: every item has a full record, and the ids from before 0.10 are kept',()=>{
-  for(const id of [...OLD_IDS,...G.OLD_UNNAMED,...G.GOODS_13,...G.GOODS_14,...G.GOODS_15,...G.GOODS_17,...G.GOODS_18])assert.ok(G.ITEMS[id],id);
-  assert.equal(Object.keys(G.ITEMS).length,OLD_IDS.length+G.OLD_UNNAMED.length+G.GOODS_13.length+G.GOODS_14.length+G.GOODS_15.length+G.GOODS_17.length+G.GOODS_18.length);assert.equal(new Set([...OLD_IDS,...G.OLD_UNNAMED,...G.GOODS_13,...G.GOODS_14,...G.GOODS_15,...G.GOODS_17,...G.GOODS_18]).size,Object.keys(G.ITEMS).length);
+  for(const id of [...OLD_IDS,...G.OLD_UNNAMED,...G.GOODS_13,...G.GOODS_14,...G.GOODS_15,...G.GOODS_17,...G.GOODS_18,...G.GOODS_19])assert.ok(G.ITEMS[id],id);
+  assert.equal(Object.keys(G.ITEMS).length,OLD_IDS.length+G.OLD_UNNAMED.length+G.GOODS_13.length+G.GOODS_14.length+G.GOODS_15.length+G.GOODS_17.length+G.GOODS_18.length+G.GOODS_19.length);assert.equal(new Set([...OLD_IDS,...G.OLD_UNNAMED,...G.GOODS_13,...G.GOODS_14,...G.GOODS_15,...G.GOODS_17,...G.GOODS_18,...G.GOODS_19]).size,Object.keys(G.ITEMS).length);
   for(const [id,it] of Object.entries(G.ITEMS)){
     assert.ok(typeof it.name==='string'&&it.name.length>0,id);assert.ok(G.ITEM_TYPES[it.type],id);assert.ok(Number.isSafeInteger(it.value)&&it.value>=0,id);assert.equal(it.value===0,id==='lovePotion'||id==='worms',id);
     assert.ok(G.ITEM_SHAPES.includes(it.shape),id);assert.match(it.color,/^(#[0-9a-f]{6}|hsl\(\d+ \d+% \d+%\))$/,id);assert.ok(Array.isArray(it.tags)&&it.tags.length>0&&new Set(it.tags).size===it.tags.length,id);
@@ -288,13 +292,13 @@ test('0.10: every good is stocked by someone who is there, in a place that suits
   for(const [place,goods] of Object.entries(G.STOCK)){assert.equal(new Set(goods.map(g=>g.item)).size,goods.length,place);for(const g of goods){assert.ok(G.peopleAt(G.placeOf(place)).includes(g.seller),g.item);assert.ok(G.ITEMS[g.item].value>0,g.item);
     assert.ok(G.ITEMS[g.item].source.includes(g.seller==='dell'?'dell':place==='town'?'market':place==='eatery'?'bakehouse':place),g.item);assert.ok(g.seasons===null||g.seasons.length>0&&g.seasons.every(x=>['Spring','Summer','Autumn','Winter'].includes(x)),g.item);assert.deepEqual(G.stockOf(g.item,place),{...g,place});}}
   // Every food and every seed can be bought somewhere; what is grown or made cannot.
-  for(const [id,it] of Object.entries(G.ITEMS)){const buyable=stocked.has(id)||id in G.SHOP;if(it.type==='food'||it.type==='seed')assert.equal(buyable,!it.tags.includes('retired'),id);if(it.source.some(x=>['garden','forage','wilderness','dry','grind','brew'].includes(x)))assert.equal(stocked.has(id),false,id);}
+  for(const [id,it] of Object.entries(G.ITEMS)){const buyable=stocked.has(id)||id in G.SHOP;if(it.type==='food'||it.type==='seed')assert.equal(buyable,!it.tags.some(t=>['retired','cut','dish'].includes(t)),id);if(it.source.some(x=>['garden','forage','wilderness','dry','grind','brew','cut','cook'].includes(x)))assert.equal(stocked.has(id),false,id);}
   const given=Object.values(G.LIVESTOCK).flatMap(a=>a.gives);for(const g of G.STOCK.farm)assert.ok(given.includes(g.item)||G.ITEMS[g.item].tags.includes('vegetable'),g.item);for(const id of given)assert.ok(G.STOCK.farm.some(g=>g.item===id),id);
   // Creator (2026-12-30): the farm sells vegetables in season too, Dell sells what cannot be got in town, and each place sells what suits the building.
   for(const g of G.STOCK.town.filter(x=>x.seller==='ansel'&&G.ITEMS[x.item].tags.includes('vegetable')))assert.deepEqual(G.STOCK.farm.find(x=>x.item===g.item).seasons,g.seasons,g.item);
   const dells=G.STOCK.town.filter(g=>g.seller==='dell').map(g=>g.item);assert.ok(dells.length>=8);for(const id of dells){assert.ok(G.ITEMS[id].tags.includes('import'),id);assert.equal(Object.values(G.STOCK).flat().filter(g=>g.item===id).length,1,id);}
   for(const [id,it] of Object.entries(G.ITEMS))assert.equal(it.tags.includes('import'),dells.includes(id),id);
-  assert.deepEqual(G.STOCK.eatery.map(g=>g.item),['bread']);assert.ok(G.STOCK.supplies.every(g=>G.ITEMS[g.item].type==='seed'||['salt','flour','peas','cookingPot','bakestone','quern','tallowCandles'].includes(g.item)));
+  assert.deepEqual(G.STOCK.eatery.map(g=>g.item),['bread']);assert.ok(G.STOCK.supplies.every(g=>G.ITEMS[g.item].type==='seed'||['salt','flour','peas','beans','vinegar','cookingPot','bakestone','quern','tallowCandles'].includes(g.item)));
   assert.equal(G.stockOf('calmingTea'),null);assert.deepEqual(G.stockAt('woods'),[]);assert.equal(G.stockOf('onion','farm').seller,'fran');assert.equal(G.stockOf('onion','town').seller,'ansel');
   for(const animal of ['cow','pigs'])assert.equal(G.PETS[animal].place,'farm');assert.ok(G.PEOPLE.asher.lines.some(l=>/cow/.test(l)&&/bees/.test(l)));assert.ok(G.PEOPLE.fran.lines.some(l=>/pigs/.test(l)));
 });
@@ -348,7 +352,7 @@ test('0.10.1: tools and tackle are on sale where they suit the building, and not
 });
 // 0.10.2 — real herbs. Older saves are real ones, made with the 0.10.1 source (tests/fixtures).
 test('0.10.2: a real save of every older schema loads, keeps its progress, and has its invented ingredients retired and not lost',()=>{
-  for(let v=1;v<=14;v++){const legacy=oldSave(v),at='schema '+v;assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,18);assert.deepEqual(legacy,oldSave(v),at);
+  for(let v=1;v<=14;v++){const legacy=oldSave(v),at='schema '+v;assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,19);assert.deepEqual(legacy,oldSave(v),at);
     for(const k of ['absoluteDay','phase','energy','location','pantry'])assert.equal(m[k],legacy[k],at+' '+k);assert.deepEqual(m.log,legacy.log,at);assert.equal(m.absoluteDay,5);
     if(v>=5){assert.equal(m.money,7,at);assert.equal(m.orders[0].status,'accepted',at);}else{assert.equal(m.money,0,at);assert.equal(m.orders[0].status,'open',at);}
     // Beds that grew silverleaf or emberroot are cleared with the seed handed back, and what hung on the rack comes down.
@@ -356,7 +360,7 @@ test('0.10.2: a real save of every older schema loads, keeps its progress, and h
     if(v>=3){assert.equal(m.inventory.silverleafSeed,12,at);assert.equal(m.inventory.emberrootSeed,12,at);assert.equal(m.inventory.silverleafLeaf,v>=4?2:1,at);assert.equal(m.inventory.wildHerb,1,at);assert.equal(m.inventory.dust,3,at);}
     if(v>=4){assert.equal(m.inventory.warmingDraught,1,at);assert.equal(m.inventory.calmingTea,1,at);}
     if(v>=12){assert.equal(m.inventory.up3,1,at);assert.equal(m.inventory.driedBushLeaf,2,at);}
-    for(const id of Object.keys(legacy.inventory||{}))if(!['silverleafSeed','emberrootSeed','silverleafLeaf','mintSeed','valerianSeed','comfreySeed','chamomileSeed'].includes(id))assert.equal(m.inventory[id],legacy.inventory[id],at+' '+id);
+    for(const id of Object.keys(legacy.inventory||{}))if(!['silverleafSeed','emberrootSeed','silverleafLeaf','mintSeed','valerianSeed','comfreySeed','chamomileSeed'].includes(id))assert.equal(m.inventory[id],kept(legacy,id),at+' '+id);
     // The old recipes no longer brew, so the book holds the family's two as they now stand.
     assert.deepEqual(m.recipes,G.INHERITED_RECIPES,at);assert.deepEqual(m.failures,[],at);assert.deepEqual(m.hints,[],at);assert.equal(m.bushMisses,0,at);for(const id of G.GOODS_15)assert.equal(m.inventory[id],0,at+' '+id);
     // 0.10.3: the old seeds cannot be planted, so every such save is given the starting seeds.
@@ -384,12 +388,12 @@ test('0.10.2: a damaged or mislabelled older save is refused',()=>{
 
 test('0.10.3: a new game starts with 20 of every herb, fresh and processed, and the same seeds and Dust',()=>{const s=START();assert.ok(G.validState(s));assert.equal(G.TEST_HERBS,20);assert.equal(G.HERBS.length,16);
   for(const id of [...G.HERBS,...G.BREWABLE])assert.equal(s.inventory[id],20,id);
-  assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([id,q])=>q>0&&!G.HERBS.includes(id)&&!G.BREWABLE.includes(id))),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6,...G.TEST_TACKLE});
+  assert.deepEqual(Object.fromEntries(Object.entries(s.inventory).filter(([id,q])=>q>0&&!G.HERBS.includes(id)&&!G.BREWABLE.includes(id))),{dust:3,mintSeed:6,valerianSeed:6,comfreySeed:6,chamomileSeed:6,...Object.fromEntries(G.LARDER.map(id=>[id,G.TEST_LARDER])),...G.TEST_KITCHEN,...G.TEST_TACKLE});
   // Each fresh herb can be hung to dry, and every one of the sixteen potions can be brewed from what the game starts with.
   let t=go(s,'home');for(const id of G.HERBS){const r=G.apply(t,{type:'process',process:'dry',item:id});assert.equal(r.ok,true,id+': '+r.message);}
   for(const potion of Object.keys(R)){t={...t,energy:100};t=make(t,potion);assert.equal(t.inventory[potion],1,potion);}assert.equal(t.inventory.driedBetony,15);assert.equal(t.recipes.length,16);});
 test('0.10.3: a game holding only silverleaf and emberroot seeds is given seeds it can plant',()=>{
-  assert.equal(G.loadState(oldSave(14)).version,18);
+  assert.equal(G.loadState(oldSave(14)).version,19);
   // A 0.10.2 game as it stood after opening a 0.10.1 save: schema 15, nothing growing, retired seeds only.
   const stuck=oldSave(15);stuck.garden.plots=stuck.garden.plots.map(()=>null);for(const id of ['mintSeed','valerianSeed','comfreySeed','chamomileSeed'])stuck.inventory[id]=0;stuck.inventory.silverleafSeed=12;stuck.inventory.emberrootSeed=12;
   assert.equal(G.validState(stuck),false);const fixed=G.loadState(stuck);assert.ok(G.validState(fixed));
@@ -400,10 +404,10 @@ test('0.10.3: a game holding only silverleaf and emberroot seeds is given seeds 
   assert.equal(G.loadState({...oldSave(15),energy:-1}),null);});
 // 0.10.4 — three processed ingredients, four new potions, tidying more than once. The older saves are real ones made with the 0.10.2 and 0.10.3 sources.
 test('0.10.4: a real 0.10.2 or 0.10.3 save loads with everything it holds, and its book is rewritten for three ingredients',()=>{
-  for(const v of [15,16]){const legacy=oldSave(v),at='schema '+v;assert.equal(legacy.version,v);assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,18,at);assert.deepEqual(legacy,oldSave(v),at);
+  for(const v of [15,16]){const legacy=oldSave(v),at='schema '+v;assert.equal(legacy.version,v);assert.equal(G.validState(legacy),false,at);const m=G.loadState(legacy);assert.ok(m,at);assert.ok(G.validState(m),at);assert.equal(m.version,19,at);assert.deepEqual(legacy,oldSave(v),at);
     for(const k of ['absoluteDay','phase','energy','location','pantry','money','mess','health','bushMisses'])assert.equal(m[k],legacy[k],at+' '+k);for(const k of ['log','garden','rack','orders','visited','relationships','equipment'])assert.deepEqual(m[k],legacy[k],at+' '+k);
     // Nothing held is lost: fresh herbs, potions brewed from pairs, and the unnamed potion that can no longer be made.
-    for(const id of Object.keys(legacy.inventory))assert.equal(m.inventory[id],legacy.inventory[id],at+' '+id);assert.equal(m.inventory.up327,1,at);assert.equal(m.inventory.calmingTea,1,at);assert.equal(m.inventory.warmingDraught,1,at);assert.equal(m.inventory.repellingPotion,1,at);for(const id of G.GOODS_17)assert.equal(m.inventory[id],0,at+' '+id);
+    for(const id of Object.keys(legacy.inventory))assert.equal(m.inventory[id],kept(legacy,id),at+' '+id);assert.equal(m.inventory.up327,1,at);assert.equal(m.inventory.calmingTea,1,at);assert.equal(m.inventory.warmingDraught,1,at);assert.equal(m.inventory.repellingPotion,1,at);for(const id of G.GOODS_17)assert.equal(m.inventory[id],0,at+' '+id);
     assert.ok(G.dellPays('up327',1)>0);assert.equal(m.rack.sage,1,at);assert.equal(m.rack.bushLeaf,1,at);
     // No pair brews now, so the five pairs in the book give way to the family's two recipes, and the note on an unnamed potion goes.
     assert.equal(legacy.recipes.length,5,at);assert.equal(legacy.hints.length,1,at);assert.deepEqual(m.recipes,G.INHERITED_RECIPES,at);assert.deepEqual(m.failures,[],at);assert.deepEqual(m.hints,[],at);
@@ -423,7 +427,7 @@ test('0.10.5: a failed brew names the two herbs that belong together, or says th
   const B=G.BREWABLE,keys=Object.keys(G.RECIPES).map(k=>k.split('+'));for(const a of B)for(const b of B){if(a>=b)continue;const together=keys.some(r=>r.includes(a)&&r.includes(b)),c=B.find(id=>id!==a&&id!==b&&!G.brewResult(a,b,id));assert.equal(G.brewHint(c,b,a).some(p=>p[0]===a&&p[1]===b),together,a+b);}
   for(const r of keys)assert.equal(G.brewHint(...r).length,3);assert.deepEqual(G.brewHint('driedHenbane','driedPoppy','driedRue'),[]);
   let s=give(G.initialState(),{driedValerian:2,driedMint:2,driedRue:3,driedSage:1,driedPoppy:1});const before=Object.keys(s).sort();s=brew(s,'driedValerian','driedRue','driedMint');assert.match(s.log[0].text,/^The brew turns murky and has to be thrown out\. Dried mint and dried valerian belong together, but not with dried rue\. You note it in the family book\.$/);
-  s=brew(s,'driedMint','driedValerian','driedRue');assert.match(s.log[0].text,/belong together, but not with dried rue\.$/);assert.equal(s.failures.length,1);s=brew(s,'driedSage','driedRue','driedPoppy');assert.match(s.log[0].text,/These three have nothing in common\. You note it/);assert.deepEqual(Object.keys(s).sort(),before);assert.equal(s.version,18);assert.ok(G.validState(s));});
+  s=brew(s,'driedMint','driedValerian','driedRue');assert.match(s.log[0].text,/belong together, but not with dried rue\.$/);assert.equal(s.failures.length,1);s=brew(s,'driedSage','driedRue','driedPoppy');assert.match(s.log[0].text,/These three have nothing in common\. You note it/);assert.deepEqual(Object.keys(s).sort(),before);assert.equal(s.version,19);assert.ok(G.validState(s));});
 // 0.11 — fishing and flowers. The schema 17 save is a real one, made with the 0.10.5 source (tests/fixtures/saves-before-0.11.json).
 const save17=()=>JSON.parse(JSON.stringify(require('./fixtures/saves-before-0.11.json').saves['17']));
 // A seed whose first day has fish rising, and one whose first day is quiet.
@@ -449,7 +453,7 @@ test('0.11: the right bait catches the fish and the wrong bait does not, and eit
   // Wrong bait: the fish stays, the bait goes.
   s=cast(s,medium,'worms');assert.match(s.log[0].text,/The medium fish does not bite, and the bait is gone/);assert.equal(s.inventory.worms,2);assert.equal(s.inventory.mediumFish,0);assert.equal(s.energy,100-G.FISHING.cost);assert.equal(G.fishLeft(s).length,pool.length);
   // Right bait: the fish is landed and its outline is gone for the day.
-  s=cast(s,small,'worms');assert.match(s.log[0].text,/The small fish takes it, and you land it/);assert.equal(s.inventory.smallFish,1);assert.equal(s.inventory.worms,1);assert.deepEqual(s.fished,[small]);reject(s,{type:'fish',spot:small,bait:'worms'});
+  s=cast(s,small,'worms');assert.match(s.log[0].text,/The small fish takes it, and you land a roach/);assert.equal(s.inventory.smallFish,1);assert.equal(s.inventory.worms,1);assert.deepEqual(s.fished,[small]);reject(s,{type:'fish',spot:small,bait:'worms'});
   s=cast(s,medium,'bread');assert.equal(s.inventory.mediumFish,1);assert.equal(s.inventory.bread,1);
   // A small fish on the hook takes the large one.
   s=cast(s,large,'smallFish');assert.equal(s.inventory.largeFish,1);assert.equal(s.inventory.smallFish,0);assert.deepEqual(G.fishLeft(s),[]);assert.equal(s.energy,100-4*G.FISHING.cost);
@@ -485,11 +489,11 @@ test('0.11: six flowers are bought as seed from Petra, grow under the garden rul
   s=run(go(s,'town'),{type:'sell',item:'violet',quantity:3});assert.equal(s.sales[0].coins,2);});
 test('0.11: a new game holds a rod, hooks, worms and bread for testing, and can fish on the first day',()=>{
   const s=START(RISING);assert.deepEqual(G.TEST_TACKLE,{fishingRod:1,hooks:1,worms:10,bread:5});for(const [id,q] of Object.entries(G.TEST_TACKLE))assert.equal(s.inventory[id],q,id);
-  let t=go(s,'river');t=cast(t,G.fishPool(t).indexOf('small'),'worms');assert.equal(t.inventory.smallFish,1);assert.equal(t.inventory.worms,9);});
+  let t=go(s,'river');t=cast(t,G.fishPool(t).indexOf('small'),'worms');assert.equal(t.inventory.smallFish,G.TEST_LARDER+1);assert.equal(t.inventory.worms,9);});
 test('0.11: a real 0.10.5 save loads with everything it holds, and gains fishing and flowers empty',()=>{
-  const legacy=save17();assert.equal(legacy.version,17);assert.equal(G.validState(legacy),false);const m=G.loadState(legacy);assert.ok(m);assert.ok(G.validState(m));assert.equal(m.version,18);assert.deepEqual(legacy,save17());
+  const legacy=save17();assert.equal(legacy.version,17);assert.equal(G.validState(legacy),false);const m=G.loadState(legacy);assert.ok(m);assert.ok(G.validState(m));assert.equal(m.version,19);assert.deepEqual(legacy,save17());
   for(const k of ['absoluteDay','phase','energy','location','pantry','money','mess','health'])assert.equal(m[k],legacy[k],k);for(const k of ['log','garden','rack','orders','visited','relationships','recipes','failures','hints','receipt','sales'])assert.deepEqual(m[k],legacy[k],k);
-  for(const id of Object.keys(legacy.inventory))assert.equal(m.inventory[id],legacy.inventory[id],id);assert.equal(m.inventory.fishingRod,1);assert.equal(m.inventory.hooks,1);assert.equal(m.inventory.bread,1);for(const id of G.GOODS_18)assert.equal(m.inventory[id],0,id);
+  for(const id of Object.keys(legacy.inventory))assert.equal(m.inventory[id],kept(legacy,id),id);assert.equal(m.inventory.fishingRod,1);assert.equal(m.inventory.hooks,1);assert.equal(m.inventory.bread,1);for(const id of G.GOODS_18)assert.equal(m.inventory[id],0,id);
   assert.deepEqual(m.fished,[]);assert.equal(m.visited.includes('river'),false);assert.equal(legacy.recipes.length,3);assert.equal(legacy.failures.length,1);
   // The loaded game can walk to the river and fish with what it bought in 0.10.5.
   let seed=1;while(!G.fishPool({...m,seed}).includes('medium'))seed++;let s=go({...m,seed,energy:100},'river');s=cast(s,G.fishPool(s).indexOf('medium'),'bread');assert.equal(s.inventory.mediumFish,1);
@@ -500,3 +504,64 @@ test('0.11: the river scene draws an outline to click for each fish left, and th
   s=cast(s,pool.indexOf('small'),'worms');svg=S.svg(G,s,'river',{});assert.equal(svg.includes(`data-hot="fish:${pool.indexOf('small')}"`),false);assert.equal((svg.match(/data-hot="fish:/g)||[]).length,pool.length-1);
   const base=S.svg(G,s,'river',{mode:'base'});assert.equal(base.includes('data-hot'),false);assert.equal(base.includes('fish'),false);
   assert.ok(S.svg(G,angler(QUIET),'river',{}).includes('No fish are showing today.'));assert.ok(S.svg(G,go(G.initialState(),'town'),'town',{}).includes('data-hot="exit:river"'));});
+
+// 0.12: cooking from real recipes, a kitchen and a cookbook (creator 2027-01-02, docs/creator-notes/notes-after-0.11.md Entry 1).
+const cook=(over={})=>give(G.initialState(5),{...G.TEST_KITCHEN,...over});
+test('0.12: every cookbook recipe names its source, uses a kitchen tool, and is made only of things that can be bought, grown, caught or cut',()=>{
+  assert.equal(G.DISHES.length,17);const stocked=new Set(Object.values(G.STOCK).flat().map(g=>g.item));
+  for(const [id,r] of Object.entries(G.COOKBOOK)){assert.ok(r.name&&r.title&&r.title!==r.name,id);assert.ok(G.KITCHEN.tools[r.tool],id);assert.ok(r.needs.length>=2&&new Set(r.needs).size===r.needs.length,id);
+    for(const n of r.needs){const whole=G.uncut(n);assert.ok(G.ITEMS[n],n);assert.ok(stocked.has(whole)||G.HERBS.includes(whole)||G.ITEMS[whole].source.includes('river'),id+' '+n);}
+    const it=G.ITEMS[id];assert.equal(it.type,'food');assert.deepEqual(it.tags,['food','dish']);assert.deepEqual(it.source,['cook']);assert.equal(it.value,Math.ceil(r.needs.reduce((a,n)=>a+G.ITEMS[n].value,0)/G.KITCHEN.serves)+G.KITCHEN.markup,id);assert.equal(G.stockOf(id),null,id);}
+  for(const t of Object.values(G.KITCHEN.tools)){assert.equal(G.ITEMS[t.item].type,'tool');assert.ok(G.ITEMS[t.item].tags.includes('kitchen'));}
+  for(const [id,c] of Object.entries(G.CUTS)){assert.equal(G.ITEMS[c.item].value,G.ITEMS[id].value,id);assert.deepEqual(G.ITEMS[c.item].source,['cut']);assert.equal(G.uncut(c.item),id);}
+  // The recipes decide the animals and the fish: every meat comes from a farm animal, and all four river fish are cooked.
+  const given=Object.values(G.LIVESTOCK).flatMap(a=>a.gives);for(const id of ['bacon','pork','chicken','goose','eggs','milk','butter','cheese','honey'])assert.ok(given.includes(id),id);assert.deepEqual(G.LIVESTOCK.geese.gives,['goose']);
+  const used=new Set(Object.values(G.COOKBOOK).flatMap(r=>r.needs));for(const id of ['smallFish','mediumFish','largeFish','eel'])assert.ok(used.has(id),id);
+  assert.deepEqual(['smallFish','mediumFish','largeFish','eel'].map(id=>G.ITEMS[id].name),['Roach','Tench','Pike','Eel']);
+  for(const id of ['hare','partridge','pheasant']){assert.equal(!!G.ANIMALS[id].hostile,false,id);assert.ok(Object.values(G.CREATURES.areas).some(a=>a.includes(id)),id);}});
+test('0.12: the cutting board takes the whole thing and gives the cut one, and needs the board, the knife, the thing and the energy',()=>{
+  let s=cook({onion:2});s=run(s,{type:'cut',item:'onion'});assert.equal(s.inventory.onion,1);assert.equal(s.inventory.cutOnion,1);assert.equal(s.energy,100-G.KITCHEN.cutCost);assert.match(s.log[0].text,/chopped onions/);assert.equal(s.phase,0);
+  reject(s,{type:'cut',item:'salt'});reject(s,{type:'cut',item:'constructor'});reject(s,{type:'cut'});reject(s,{type:'cut',item:'leek'});reject({...s,energy:1},{type:'cut',item:'onion'});
+  reject(give(s,{knife:0}),{type:'cut',item:'onion'});reject(give(s,{cuttingBoard:0}),{type:'cut',item:'onion'});reject(go(s,'garden'),{type:'cut',item:'onion'});});
+test('0.12: a recipe is cooked with its tool from exactly what it needs, makes two meals, and is refused when anything is missing',()=>{
+  let s=cook({cabbage:1,onion:1,leek:1,salt:1});reject(s,{type:'cook',recipe:'cabbagePottage'});for(const id of ['cabbage','onion','leek'])s=run(s,{type:'cut',item:id});
+  s=run(s,{type:'cook',recipe:'cabbagePottage'});assert.equal(s.inventory.cabbagePottage,G.KITCHEN.serves);for(const id of ['cutCabbage','cutOnion','cutLeek','salt'])assert.equal(s.inventory[id],0,id);assert.equal(s.energy,100-3*G.KITCHEN.cutCost-G.KITCHEN.cookCost);assert.equal(s.mess,0);
+  reject(s,{type:'cook',recipe:'cabbagePottage'});reject(s,{type:'cook',recipe:'constructor'});reject(s,{type:'cook'});
+  // Each tool is needed for its own recipes, and the salad needs the knife as well as the board.
+  const full=r=>give(cook(),Object.fromEntries(G.COOKBOOK[r].needs.map(id=>[id,1])));
+  for(const [r,tool] of [['beansBacon','cookingPot'],['friedFish','fryingPan'],['grilledPike','gridiron'],['salad','cuttingBoard'],['salad','knife']]){reject(give(full(r),{[tool]:0}),{type:'cook',recipe:r});assert.equal(run(full(r),{type:'cook',recipe:r}).inventory[r],2,r);}
+  for(const r of G.DISHES){assert.equal(run(full(r),{type:'cook',recipe:r}).inventory[r],2,r);reject({...full(r),energy:G.KITCHEN.cookCost-1},{type:'cook',recipe:r});reject(go(full(r),'garden'),{type:'cook',recipe:r});}});
+test('0.12: a cooked dish is a meal at home, and dishes are served before pantry meals at a meal with company',()=>{
+  let s=give(cook(),{beansBacon:2});s.energy=10;s=run(s,{type:'meal',source:'dish',item:'beansBacon'});assert.equal(s.phase,1);assert.equal(s.energy,100);assert.equal(s.inventory.beansBacon,1);assert.equal(s.pantry,3);
+  reject(s,{type:'meal',source:'dish',item:'salad'});reject(s,{type:'meal',source:'dish',item:'bread'});reject(s,{type:'meal',source:'dish'});reject(go(s,'garden'),{type:'meal',source:'dish',item:'beansBacon'});assert.equal(G.dishCount(s),1);
+  // Dell buys a dish like anything with a price.
+  assert.ok(G.dellPays('beansBacon',1)>0);
+  // A meal for two at home with one dish and one pantry meal.
+  let h=give(G.initialState(3),{beansBacon:1});h.relationships.asher=G.PARTY.friendship;h=go(h,'town');h=run(h,{type:'invite',guests:['asher'],day:1,meal:0,place:'home'});h=nextDay(h);h.pantry=0;reject(h,{type:'startParty',id:0});h.pantry=1;
+  h=run(h,{type:'startParty',id:0});assert.equal(h.inventory.beansBacon,0);assert.equal(h.pantry,0);});
+test('0.12: a large fish is a pike or an eel, fixed by the seed, the day and the spot',()=>{
+  G.FISHING.also.large.chance=0.5;try{const seen=new Set();
+    for(let seed=1;seed<=200;seed++){const s=G.initialState(seed);G.fishPool(s).forEach((size,spot)=>{const id=G.fishAt(s,spot);assert.equal(id,G.fishAt(G.initialState(seed),spot));if(size==='large')seen.add(id);else assert.equal(id,G.FISHING.fish[size]);});}
+    assert.deepEqual([...seen].sort(),['eel','largeFish']);
+    let seed=1,spot=-1;for(;;seed++){const s=G.initialState(seed);spot=G.fishPool(s).findIndex((size,i)=>size==='large'&&G.fishAt(s,i)==='eel');if(spot>=0)break;}
+    let s=go(give(G.initialState(seed),{fishingRod:1,hooks:1,smallFish:1}),'river');s=run(s,{type:'fish',spot,bait:'smallFish'});assert.equal(s.inventory.eel,1);assert.equal(s.inventory.largeFish,0);assert.match(s.log[0].text,/you land an eel/);
+  }finally{G.FISHING.also.large.chance=0;}});
+test('0.12: a new game holds the kitchen tools and five of every cookbook ingredient, and can cut and cook on the first day',()=>{
+  const s=START(1);assert.deepEqual(G.TEST_KITCHEN,{cookingPot:1,fryingPan:1,gridiron:1,cuttingBoard:1,knife:1});for(const id of G.LARDER)assert.equal(s.inventory[id],G.TEST_LARDER,id);
+  for(const r of Object.values(G.COOKBOOK))for(const n of r.needs)assert.ok(s.inventory[G.uncut(n)]>0,n);
+  for(const r of G.DISHES){let t=s;for(const n of G.COOKBOOK[r].needs)if(G.uncut(n)!==n)t=run(t,{type:'cut',item:G.uncut(n)});t=run(t,{type:'cook',recipe:r});assert.equal(t.inventory[r],G.KITCHEN.serves,r);}
+  assert.deepEqual(G.ROOMS.kitchen.holds,['cookHearth','cookPot','fryPan','gridiron','cutBoard','cookbook']);assert.deepEqual(G.roomItems(s,'kitchen').map(i=>i.id),G.ROOMS.kitchen.holds);
+  assert.deepEqual(G.roomItems(G.initialState(1),'kitchen').map(i=>i.id),['cookHearth','cookbook']);});
+test('0.12: a real 0.11 save loads with everything it holds, its fish under their names, and the kitchen tools it lacked',()=>{
+  const read=()=>JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','saves-before-0.12.json'),'utf8'))['0.11'],legacy=read();
+  assert.equal(legacy.version,18);assert.equal(G.validState(legacy),false);const m=G.loadState(legacy);assert.ok(m);assert.ok(G.validState(m));assert.equal(m.version,19);assert.deepEqual(legacy,read());
+  for(const k of ['absoluteDay','phase','energy','location','pantry','money','mess','health'])assert.equal(m[k],legacy[k],k);for(const k of ['log','garden','rack','orders','visited','relationships','recipes','failures','hints','receipt','sales','fished'])assert.deepEqual(m[k],legacy[k],k);
+  for(const id of Object.keys(legacy.inventory))assert.equal(m.inventory[id],kept(legacy,id),id);assert.equal(m.inventory.smallFish,2);assert.equal(m.inventory.fishingRod,1);for(const id of Object.keys(G.TEST_KITCHEN))assert.equal(m.inventory[id],1,id);
+  for(const id of G.GOODS_19)assert.equal(m.inventory[id],0,id);
+  // The loaded game can cut and cook at once if it has the food.
+  let s=give({...m,energy:100},{beans:1,bacon:1});s=run(s,{type:'cook',recipe:'beansBacon'});assert.equal(s.inventory.beansBacon,2);
+  assert.equal(G.loadState({...legacy,energy:-1}),null);assert.equal(G.loadState({...legacy,inventory:{...legacy.inventory,eel:1}}),null);assert.equal(G.loadState({...G.initialState(),version:18}),null);});
+test('0.12: the kitchen scene has a thing to click for each tool held, the cookbook and the way back, and the main room has a way in',()=>{
+  const S=require('../src/scenes.js'),s=START(1),k=S.svg(G,s,'home-kitchen',{});for(const hot of ['cook:pot','cook:pan','cook:gridiron','board','cookbook','room:main'])assert.ok(k.includes(`data-hot="${hot}"`),hot);
+  assert.ok(S.svg(G,s,'home-main',{}).includes('data-hot="room:kitchen"'));assert.ok(S.list(G).includes('home-kitchen'));
+  const bare=S.svg(G,G.initialState(1),'home-kitchen',{});for(const hot of ['cook:pot','cook:pan','cook:gridiron','board'])assert.equal(bare.includes(`data-hot="${hot}"`),false,hot);assert.ok(bare.includes('data-hot="cookbook"'));});

@@ -21,6 +21,7 @@ File names are the scene's name in `src/scenes.js`, then `-day` or `-night`. Exa
 | Scene | Picture file | Base to attach |
 |---|---|---|
 | Cottage, main room | `home-main-day.png` | `home-main-day-base.png` |
+| Cottage, kitchen | `home-kitchen-day.png` | `home-kitchen-day-base.png` |
 | Cottage, workroom | `home-work-day.png` | `home-work-day-base.png` |
 | Cottage, sleeping corner | `home-sleep-day.png` | `home-sleep-day-base.png` |
 | Garden | `garden-day.png` | `garden-day-base.png` |
@@ -57,10 +58,18 @@ Night version: the same view exactly, but the sky is full of sharp, brilliant, c
 ### Cottage, main room, day. File: `home-main-day.png`
 
 ```text
-Scene: the main room of a small rustic herbalist's cottage, seen like a stage set with the back wall facing us. On the back wall, from left to right: an open arched doorway into a dark side room; a small shuttered window with a faint grey light resting against it; a stone hearth with a low fire and an iron kettle hanging over it on a pot hook; a second open arched doorway into a sleeping corner; and a plank door that leads outside, with a small wooden box with a slot fixed beside it. A wooden rocking chair stands below the window, and a broom leans against the wall beside it. In the front of the room is a small plain wooden table with exactly two simple wooden chairs. The room is tidy and sparse. Earth floor with rushes, exposed roof timbers.
+Scene: the main room of a small rustic herbalist's cottage, seen like a stage set with the back wall facing us. In the left side wall is a plain open doorway into the kitchen. On the back wall, from left to right: an open arched doorway into a dark side room; a small shuttered window with a faint grey light resting against it; a stone hearth with a low fire and an iron kettle hanging over it on a pot hook; a second open arched doorway into a sleeping corner; and a plank door that leads outside, with a small wooden box with a slot fixed beside it. A wooden rocking chair stands below the window, and a broom leans against the wall beside it. In the front of the room is a small plain wooden table with exactly two simple wooden chairs. The room is tidy and sparse. Earth floor with rushes, exposed roof timbers.
 ```
 
-Matches: `LOCATIONS.home.day` ("A faint grey light rests against the window. The cottage is quiet, with a few familiar belongings"), the rocking chair near the window in `LOCATIONS.home.night`, `ROOMS.main` (hearth, kettle, table, chairs, rocking chair, broom, order box), `PARTY` (small table, two chairs at the start), `ACTIVITIES.tidy`. The order box is outside the cottage (D-47); the diagram shows it at the door so it can be clicked. The big table and extra chairs are left out on purpose because the game draws them when they are bought.
+Matches: the doorway to `ROOMS.kitchen` in the left wall (0.12), `LOCATIONS.home.day` ("A faint grey light rests against the window. The cottage is quiet, with a few familiar belongings"), the rocking chair near the window in `LOCATIONS.home.night`, `ROOMS.main` (hearth, kettle, table, chairs, rocking chair, broom, order box), `PARTY` (small table, two chairs at the start), `ACTIVITIES.tidy`. The order box is outside the cottage (D-47); the diagram shows it at the door so it can be clicked. The big table and extra chairs are left out on purpose because the game draws them when they are bought.
+
+### Cottage, kitchen, day. File: `home-kitchen-day.png`
+
+```text
+Scene: a small kitchen in a rustic medieval cottage, seen like a stage set with the back wall facing us. On the left of the back wall is a wide stone hearth with a low fire, and an earthenware cooking pot hanging over the fire from a pot hook. An iron gridiron leans on the floor to the right of the hearth. A long-handled iron frying pan hangs from a peg on the wall. Further right is a small shuttered window with a faint grey light. Below the window stands a plain wooden work table with a wooden cutting board, a knife beside it, and one thick handwritten book lying closed. At the far right of the back wall, an open arched doorway leads back to the main room. Earth floor, exposed roof timbers.
+```
+
+Matches: `ROOMS.kitchen` (hearth, cooking pot, frying pan, gridiron, cutting board, cookbook), `KITCHEN.tools`, `TEST_KITCHEN` (a new game holds each tool). No food is on the table because the game does not draw ingredients in the room.
 
 ### Cottage, workroom, day. File: `home-work-day.png`
 
