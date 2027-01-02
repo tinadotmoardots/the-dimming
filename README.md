@@ -1,4 +1,4 @@
-# The Dimming — Three-herb potions prototype 0.10.4
+# The Dimming — Three-herb potions prototype 0.10.5
 
 A text-first, single-player cozy fantasy life simulation. This build removes the invented ingredients and makes every potion from real medieval herbs, fresh or dried. It adds a sleep potion and a healing potion, and renames the wardbush to bearbane.
 
@@ -139,6 +139,11 @@ Schema 7 and 8 saves load as schema 9 with nothing lost. Ground emberroot and gr
 - **Potions:** the repelling potion turns hostile animals away until you sleep. The hearing potion, drunk in a dangerous place, tells you how many animals are near, in which direction, and whether each is large or small.
 
 Schema 9 saves load as schema 10 with nothing lost. A love letter already received becomes the order.
+
+## 0.10.5 — Failed brews that teach
+
+- **Failed brews:** when a brew fails, the journal says which two of the three herbs belong together and which one does not fit, or that the three have nothing in common. The family book keeps the same line beside each failed brew, and the kettle shows it when you pick a mix you have already tried.
+- **Save:** unchanged, schema 17.
 
 ## 0.10.4 — Three-herb potions
 

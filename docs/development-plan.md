@@ -1,6 +1,6 @@
 # Development plan
 
-## Current milestone: 0.10.4 — Three-herb potions
+## Current milestone: 0.10.4 and 0.10.5 — Three-herb potions
 
 Built from the creator's notes of 2027-01-02 (`docs/creator-notes/notes-after-0.10.3.md`, Entry 1). Details and the recipe table are in GDD section 29.
 
@@ -8,11 +8,14 @@ Built from the creator's notes of 2027-01-02 (`docs/creator-notes/notes-after-0.
 - Only dried and ground ingredients brew, and a potion takes three different ones.
 - Sixteen potions, one recipe each: the twelve there were, and a ward potion, a nightmare draught, a merry table potion and an antidote. Any other three ingredients fail.
 - Poisons are on hold.
+- 0.10.5 (Entry 3): she chose to keep only the sixteen recipes and have failed brews teach. A failed brew names the two herbs that belong together.
 - Save schema 17; older saves keep everything they hold, and the book is rewritten.
 
 Not built, from the same notes: quests to help the town get ready for a festival (T-108), and Mitzie's nightmares returning with a real monster (T-109).
 
-Waiting on the creator: whether only named recipes should brew (Q-32), the third herbs (Q-33), what the four new potions do (Q-34), and the stand-in prices (Q-35).
+Next, by her word on 2027-01-02 ("then move on to the next task"): 0.11, fishing and flowers (T-67, T-68), the next milestone in the accepted order.
+
+Waiting on the creator: the third herbs (Q-33), what the four new potions do (Q-34), and the stand-in prices (Q-35).
 
 ## Previous milestone: 0.10.2 and 0.10.3 — Real herbs
 

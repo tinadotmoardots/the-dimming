@@ -128,7 +128,7 @@
   }
   const lower=id=>G.ITEMS[id].name.toLowerCase();
   let brewPick=['','',''];
-  function pairNote(...ids){const key=G.pairKey(...ids);if(state.recipes.includes(key))return `Makes ${lower(G.brewResult(...ids).potion)}`;if(state.failures.includes(key))return 'Known to fail';return 'Untried';}
+  function pairNote(...ids){const key=G.pairKey(...ids);if(state.recipes.includes(key))return `Makes ${lower(G.brewResult(...ids).potion)}`;if(state.failures.includes(key))return 'Known to fail. '+G.hintText(...ids);return 'Untried';}
   function renderWorkbench(){
     const panel=$('workbench-panel');panel.hidden=state.location!=='home';panel.replaceChildren();if(panel.hidden)return;
     const heading=element('div','section-heading');heading.append(element('h2','',room==='main'?'Hearth':'Workbench'));panel.append(heading);
@@ -288,7 +288,7 @@
     const ingredients=bookSection('ingredients',`Ingredients (${Object.keys(G.INGREDIENTS).length})`),known=G.knownProperties(state);
     for(const id of Object.keys(G.INGREDIENTS)){const row=element('p','book-row');row.append(element('span','',`${G.ITEMS[id].name} (${state.inventory[id]} held)`),element('small','muted',known[id].length?known[id].map(p=>G.PROPERTIES[p].name).join(', '):'Unknown'));ingredients.append(row);}
     page.append(ingredients);
-    if(state.failures.length){const failures=bookSection('failures',`Failed brews (${state.failures.length})`);for(const key of state.failures){const ids=key.split('+');failures.append(element('p','book-row muted',`${G.ITEMS[ids[0]].name} + ${ids.slice(1).map(lower).join(' + ')}`));}page.append(failures);}
+    if(state.failures.length){const failures=bookSection('failures',`Failed brews (${state.failures.length})`);for(const key of state.failures){const ids=key.split('+');const row=element('p','book-row muted');row.append(element('span','',`${G.ITEMS[ids[0]].name} + ${ids.slice(1).map(lower).join(' + ')}`),element('small','muted',G.hintText(...ids)));failures.append(row);}page.append(failures);}
   }
   function render(){
     const c=G.calendar(state.absoluteDay), p=G.PHASES[state.phase], loc=G.locationInfo(state.location);

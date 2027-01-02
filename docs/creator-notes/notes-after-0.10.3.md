@@ -120,3 +120,34 @@ Everything below is the assistant's, not Kristina's.
 ### Where this was recorded
 
 `docs/task-breakdown.md` Q-32.
+
+---
+
+# Entry 3: 2027-01-02, 03:16 UTC
+
+Kristina wrote this in the project chat after reading the four suggestions in Entry 2. Every sentence of the message is below, and each appears once.
+
+## Kristina's words
+
+### 1. The fix for the number of combinations
+
+- Let’s go with option 1 for the potions, then move on to the next task.
+
+## Assistant's notes
+
+Everything below is the assistant's, not Kristina's.
+
+### Readings the assistant made
+
+- "option 1" is the first suggestion in Entry 2, as it was put to her: "Keep only the sixteen recipes, and make failures teach. A failed brew would tell you when two of its three herbs belong together." So that only the named recipes brew is now hers (Q-32 is answered).
+- "belong together" is built as: some recipe holds both herbs. The failed brew names the two, and names the third that does not fit. When two different pairs belong together it names both. When no two do it says "These three have nothing in common." Naming the herbs, and the wording, are the assistant's.
+- "the next task" is read as the next milestone in the accepted order, 0.11, fishing and flowers (T-67, T-68). The assistant named it to her and did not start it.
+
+### What was built from it (0.10.5)
+
+- A failed brew says which two of its herbs belong together. The same line shows at the kettle when a known failure is picked again, and beside each failed brew in the family book.
+- Nothing new is saved: the hint is worked out from the recipes, so the save schema is still 17.
+
+### Where this was recorded
+
+`docs/game-design.md` D-146 and section 29; `docs/task-breakdown.md` Q-32; `docs/development-plan.md`; `docs/test-report.md`.
