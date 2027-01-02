@@ -91,6 +91,8 @@
         hot(o,'panel:party-panel',x-10,y-30,w+20,104,`${items.table.name} · ${seats} chair${seats===1?'':'s'}`,{ly:y+92});
       }
       hot(o,'room:work',80,200,84,200,'Workroom',{exit:true,ly:192});hot(o,'room:sleep',650,200,84,200,'Sleeping corner',{exit:true,ly:192});
+      // The kitchen (0.12) opens through a doorway in the left wall.
+      o.art.push(poly('10,566 10,232 50,214 50,424',C.dark,C.woodLine,{'stroke-width':3}));hot(o,'room:kitchen',4,210,54,360,'Kitchen',{exit:true,lx:36,ly:204,size:12});
       exit(o,'garden',762,190,66,210,'Garden →',{ly:182});
     }else if(key==='work'){
       o.art.push(opening(740,200,84,200),rect(440,330,270,14,C.wood,C.woodLine,{rx:2}),rect(452,344,10,56,C.wood,C.woodLine),rect(688,344,10,56,C.wood,C.woodLine));
@@ -103,6 +105,16 @@
       // Scraps from drying, grinding and brewing (creator, after 0.9).
       [[200,470],[520,450],[330,520],[640,500],[420,560],[140,540],[580,560],[260,430],[700,440],[460,490]].slice(0,state.mess).forEach(([x,y],i)=>o.extra.push(poly(`${x},${y} ${x+10},${y-5} ${x+18},${y+2} ${x+8},${y+6}`,i%2?C.plant:C.dead),line(x-8,y+6,x-2,y+2,C.woodLine,2),circle(x+26,y+4,2,C.plant)));
       if(items.recipeBook){o.start.push(rect(610,308,70,22,'#6b4a3a',C.accent,{rx:2}),line(618,319,672,319,C.accent,1));hot(o,'book',602,298,86,36,'Family recipe book',{ly:290,size:12});}
+      hot(o,'room:main',740,200,84,200,'Main room',{exit:true,ly:192});
+    }else if(key==='kitchen'){
+      // The kitchen (0.12, creator 2027-01-02). Each tool is drawn when the player holds one and opens its own screen (creator D-107).
+      o.art.push(windowAt(600,110,90,80,night),opening(740,200,84,200),rect(420,330,290,14,C.wood,C.woodLine,{rx:2}),rect(432,344,10,56,C.wood,C.woodLine),rect(688,344,10,56,C.wood,C.woodLine));
+      if(items.cookHearth)o.start.push(rect(100,130,260,270,C.stone,C.stoneLine,{rx:4}),rect(140,230,180,170,C.dark,C.stoneLine),poly('190,400 215,350 232,378 250,342 272,400',C.fire),line(150,244,310,244,C.stoneLine,4));
+      if(items.cookPot){o.start.push(line(230,244,230,268,C.stoneLine,3),path('M204 282 Q230 256 256 282',C.stoneLine,3),ellipse(230,300,34,26,'#8a5238',C.woodLine),ellipse(230,282,26,7,C.dark,C.woodLine));hot(o,'cook:pot',186,250,88,84,'Cooking pot',{ly:216,size:12});}
+      if(items.gridiron){o.start.push(rect(372,356,56,44,'none',C.snow,{'stroke-width':3}));for(const x of [386,400,414])o.start.push(line(x,356,x,400,C.snow,2));hot(o,'cook:gridiron',364,348,72,60,'Gridiron',{ly:424,size:12});}
+      if(items.fryPan){o.start.push(line(480,120,480,168,C.snow,4),circle(480,120,3,C.accent),circle(480,192,25,'#3a3d45',C.snow));hot(o,'cook:pan',448,112,64,110,'Frying pan',{ly:238,size:12});}
+      if(items.cutBoard){o.start.push(rect(456,318,96,12,'#a8845a',C.woodLine,{rx:2}),line(566,322,586,322,C.wood,5),line(586,322,612,322,C.snow,3));hot(o,'board',448,298,172,38,'Cutting board',{lx:520,ly:290,size:12});}
+      if(items.cookbook){o.start.push(rect(640,308,56,22,'#5a3a4a',C.accent,{rx:2}),line(648,319,688,319,C.accent,1));hot(o,'cookbook',632,298,72,36,'Cookbook',{ly:290,size:12});}
       hot(o,'room:main',740,200,84,200,'Main room',{exit:true,ly:192});
     }else{
       o.art.push(windowAt(560,140,80,70,night),opening(740,200,84,200));

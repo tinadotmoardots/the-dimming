@@ -48,6 +48,8 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | T-109 | Mitzie's nightmares return and this time the monster may be real, with the nightmare draught as the way in (creator 2027-01-02). Design first | M | The creator's say; Q-34 | The creator has accepted a written outline |
 | T-110 | Give the merry table potion its effect at a dinner party | S | Q-34 | Drinking or serving it changes a party's result |
 | T-111 | Remove the test rod, hooks, worms and bread from a new game when the creator has finished testing (`TEST_TACKLE`) | S | Q-43 | A new game starts without them |
+| T-112 | The kitchen as a house upgrade: a new game has no kitchen, and it is saved up for and built (creator 2027-01-02, `docs/creator-notes/notes-after-0.11.md`, Entry 1, section 4) | M | T-88, Q-48 | A new game has no kitchen until it is bought; a save that has one keeps it |
+| T-113 | Remove the test kitchen tools and larder from a new game when the creator has finished testing (`TEST_KITCHEN`, `TEST_LARDER`) | S | Q-51 | A new game starts without them |
 | Q-32 | With three ingredients there are 969 combinations. Should only the named recipes brew, with every other three failing? (0.10.4) | Yes, as built. The other way, an unnamed potion for every combination, gives 953 of them. On 2027-01-02 she agreed the count went up (notes after 0.10.3, Entry 2). **Answered the same day (Entry 3): option 1, only the sixteen recipes, and a failed brew says which two herbs belong together. Built in 0.10.5** | T-101, T-103 |
 | Q-33 | Are the third herbs right, and the new recipe for the bitter draught? (0.10.4; the table is in GDD section 29) | As built | T-103 |
 | Q-34 | What do the ward potion, nightmare draught, merry table potion and antidote do, and are those names right? (0.10.4) | Nothing yet; names as built | T-108, T-109, T-110 |
@@ -60,6 +62,15 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | Q-41 | Which flowers? (0.11) | Rose, lily, violet, iris, columbine and marigold, each sourced. Lavender, peony and primrose wait for a source. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-68 |
 | Q-42 | Do picked flowers wilt, and can one be given to a person outside a meal? (0.11) | No to both, as built. **Answered 2027-01-02: "those are all fine for now." (`docs/creator-notes/notes-after-0.11.md`, Entry 1)** | T-68, T-74 |
 | Q-43 | When should the test rod, hooks, worms and bread leave the starting basket? (0.11; she asked for them on 2027-01-02, `docs/creator-notes/notes-after-0.10.5.md`, Entry 1) | Keep them until she says | T-111 |
+| Q-44 | Which source and which recipes? (0.12) | The Forme of Cury, about 1390, and the seventeen plainer dishes in GDD section 31. A court cookbook later than the period; no village cookbook was found | T-71 |
+| Q-45 | May a game recipe leave out part of the real one? (0.12) | Yes: broth, saffron and the spice mixes are left out, as listed in `docs/historical-reference.md` section 14 | T-71 |
+| Q-46 | How much does a recipe take and make, and what does cooking cost? (0.12) | One of each ingredient, two meals, 8 energy to cook and 2 to cut, no mess, no clock | T-70, T-71 |
+| Q-47 | What do the new ingredients cost and who sells them? (0.12) | As in `docs/items-and-economy.md` section 7, all estimates; wine from Bram, olive oil from Dell, pork and goose at the farm in autumn and winter | T-71 |
+| Q-48 | Is the kitchen its own room, and what is in it? (0.12) | A fourth room off the main room with a hearth, pot, frying pan, gridiron, cutting board and cookbook | T-70 |
+| Q-49 | Which animals do the recipes add? (0.12) | Geese at the farm; hare, partridge and pheasant in the wilds, calm and not hunted. Sheep, kid, calf, mallard and the other birds wait | T-63, T-78 |
+| Q-50 | Which fish? (0.12) | Roach (small), tench (medium), pike or eel (large). Salmon, lamprey, trout and carp wait; sea fish are left out | T-67 |
+| Q-51 | When should the kitchen tools and the five of each ingredient leave a new game? (0.12) | Keep them until she says. The tools are there because she asked that the kitchen be usable; the ingredients are the assistant's addition | T-113 |
+| Q-52 | At a meal with company, which food is served? (0.12) | Cooked dishes first, then pantry meals. To be replaced when guests have likes (T-74) | T-76 |
 
 ### Answers, 2026-12-30
 
@@ -77,7 +88,7 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 |---|---|---|---|
 | R-01 | Daily life by settlement size: hamlet, village, market village, market town. Who lived there, the working day, the working year, who ran things | M | T-64, Q-01, Q-02 |
 | R-02 | Second pass done in 0.10: wheat, honey and butter found (`docs/historical-reference.md` section 3); the rest still not found. Prices not found on the first pass: raw and tanned hides, tallow, beef and pork by the pound, furs by the pelt, salt, flour, honey, wool, knives, fishhooks | M | T-61, T-81 |
-| R-03 | Food and cooking: daily dishes, feast dishes, what was eaten in each season, how food was kept. End with 20 real dishes written as game recipes | M | T-71 |
+| R-03 | Partly done 2027-01-02: The Forme of Cury read in summary and seventeen dishes written as game recipes (`docs/historical-reference.md` section 14). Daily village food, seasons and keeping are not researched. Food and cooking: daily dishes, feast dishes, what was eaten in each season, how food was kept. End with 20 real dishes written as game recipes | M | T-71 |
 | R-04 | Animals: carcass weights and yields for the nine animals in the build and for farm stock; which parts were used and by whom; who was allowed to hunt | M | T-81 |
 | R-05 | Hygiene and health for ordinary people: washing, bathing, soap, teeth, clean linen, privies, common remedies | S | T-89, T-90 |
 | R-06 | Craft chains with inputs, outputs and times: tanning and tawing, smithing, charcoal burning, sawing, candle and soap making | M | T-65, T-84 |
@@ -133,9 +144,9 @@ Each produces an update to `docs/historical-reference.md` with sources, and move
 
 | ID | Task | Size | Needs | Done when |
 |---|---|---|---|---|
-| T-70 | Kitchen hotspots and tool screens: cutting board and knife, pot on the hearth | M | T-55, T-59 | Clicking the board zooms to it; clicking the knife cuts; invalid steps change nothing |
-| T-71 | Recipe data, the first nine recipes, dishes as meals; mushrooms and herbs as food (D-95) | M | T-70, T-63, R-03 | Each recipe can be cooked start to finish; a dish can be eaten in a meal slot; energy rule unchanged |
-| T-72 | Ingredient-making tools: churn, cheese press, salting barrel | S | T-71 | Butter, cheese and salted food can be made |
+| T-70 | Built 0.12 (GDD section 31). Kitchen hotspots and tool screens: cutting board and knife, pot on the hearth | M | T-55, T-59 | Clicking the board zooms to it; clicking the knife cuts; invalid steps change nothing |
+| T-71 | Built 0.12 with seventeen recipes from The Forme of Cury; garden herbs are used as food, mushrooms are not. Recipe data, the first nine recipes, dishes as meals; mushrooms and herbs as food (D-95) | M | T-70, T-63, R-03 | Each recipe can be cooked start to finish; a dish can be eaten in a meal slot; energy rule unchanged |
+| T-72 | Not built in 0.12. Ingredient-making tools: churn, cheese press, salting barrel | S | T-71 | Butter, cheese and salted food can be made |
 
 ### F. Likes, gifts and parties
 
@@ -208,7 +219,7 @@ Laws and town politics (creator notes after 0.9, section 7; a reach goal: laws t
 | 0.9 Scenes | T-53 to T-57 (built; 0.9.1 acted on the creator's testing notes) | Fishing, cooking, combat and the cottage all open as a picture with things to click. Building that once comes first |
 | 0.10 Items and prices | T-59, T-61 to T-63, T-99, R-02 second pass (built; T-60 storage left for its own patch) | Every later system adds items. Likes need food, and food needs items |
 | 0.11 Fishing and flowers (built) | T-67, T-68, R-07, R-09 | The two smallest new sources of food and gifts |
-| 0.12 Cooking | T-70 to T-72, R-03 | Turns ingredients into dishes |
+| 0.12 Cooking (built, except T-72) | T-70 to T-72, R-03 | Turns ingredients into dishes |
 | 0.13 Likes and parties | T-74 to T-77 | The reason for the items. Closes roadmap item 1 |
 | 0.14 Town growth | T-64 to T-66, R-01, R-06, R-11 | Brings the smith, tanner, hunter and courier before they are needed |
 | 0.15 Stats and combat | T-73, T-78 to T-80 | Closes roadmap item 2's combat question |

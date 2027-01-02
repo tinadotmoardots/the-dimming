@@ -42,6 +42,8 @@
 - The generic pantry meal stays as the plain fallback.
 - First recipes (proposed): boiled eggs, pottage, fried fish, roast joint, meat stew, mushroom pottage, honey cakes, butter, cheese.
 
+**Built in 0.12** (GDD section 31), with these differences from the list above: the kitchen is a fourth room of the cottage; the recipes are seventeen real ones from The Forme of Cury and replace the nine proposed; a recipe is one step at its tool, with cutting as a separate step at the board; one cooking makes two meals; butter and cheese are not made yet.
+
 **Later:** cut styles (dice, julienne, slice) as choices that change the dish, recipe discovery, cooking skill, the taste potion's +5 (D-70), bread at the bakehouse or a home oven.
 
 ## 4. Likes, dislikes and gifts (D-93, D-102)

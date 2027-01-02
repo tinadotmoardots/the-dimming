@@ -24,7 +24,8 @@
 .town-map .place:focus-visible .map-label{fill:var(--focus);text-decoration:underline}
 .seed-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.seed-row button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .talk-prompt{margin-top:2px}
-#book-toggle[aria-pressed=true]{border-color:var(--accent)}
+#book-toggle[aria-pressed=true],#cookbook-toggle[aria-pressed=true]{border-color:var(--accent)}#cookbook-toggle{margin-top:6px}
+.board-view{width:100%;max-width:420px;justify-self:center}.board-view .knife{cursor:pointer}.board-view .knife.off{opacity:.45;cursor:default}.board-view .knife:hover path,.board-view .knife:focus path{fill:#d5b781}
 #main.book-open .scene,#main.book-open .main-content>*:not(#feedback):not(#book-page):not(#map-page){display:none}
 .book-page details{border:1px solid var(--line);border-radius:7px;padding:10px 14px;margin-top:12px}.book-page details[open] summary{margin-bottom:8px}
 .book-page .book-recipe{display:grid;grid-template-columns:1fr minmax(170px,220px);gap:12px;align-items:center;margin-bottom:8px}.book-page .book-recipe .book-row{margin:0}
@@ -54,3 +55,5 @@
 .item-icon{width:32px;height:32px}.item-count{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .item-name{display:inline-flex;align-items:center;gap:6px;min-width:0}.item-name .item-icon{width:16px;height:16px;flex:none}.activity>.item-icon{width:20px;height:20px;flex:none;margin-right:8px}
 .activity>.item-icon+span{margin-right:auto}
+.modal-box .book-row{display:flex;flex-direction:column;gap:1px;margin:0;font-size:13px;line-height:1.35}.modal-box .book-row small{font-size:12px}.modal-box .book-row small.ready{color:var(--green)}
+.modal-box .book-recipe{display:grid;grid-template-columns:1fr minmax(150px,200px);gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}

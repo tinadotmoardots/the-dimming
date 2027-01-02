@@ -326,6 +326,27 @@ Dell sells the metal goods because the town has no smith yet. They move to the f
 
 A seed always lists for more than one picked flower. Fishing uses the rod (Corin, 8) and the hooks (Dell, 2) listed under tools and tackle, and bread (Nell, 1) as bait. Fish are not food yet: they have the type Fish until cooking is built.
 
+### Cooking (0.12)
+
+Every price here is an estimate; none was checked against a source.
+
+| Item | Unit | Coins | Basis | From |
+|---|---|---|---|---|
+| Dried beans | pound | 1 | Estimate, level with dried peas | Petra |
+| Vinegar | quart | 1 | Estimate | Petra |
+| Pork | pound | 2 | Estimate, level with bacon | The farm, autumn and winter |
+| Goose | bird | 16 | Estimate, four times a chicken | The farm, autumn and winter |
+| Garlic | head | 1 | Estimate | The farm and Ansel, summer to winter |
+| Parsley | bunch | 1 | Estimate | The farm and Ansel, spring to autumn |
+| Apples | half dozen | 1 | Estimate | The farm and Ansel, autumn and winter |
+| Wine | gallon | 12 | Estimate, three times ale | Bram at the tavern |
+| Olive oil | pint | 6 | Estimate | Dell (an import) |
+| Eel | one | 8 | Estimate, level with the pike | The river bank |
+| Cut things (chopped onions and so on) | as the whole | the whole thing's price | Game | The cutting board |
+| A cooked dish | meal | half its ingredients, rounded up, plus 1 | Game | The kitchen; one cooking makes two meals |
+
+The small, medium and large fish of 0.11 are now named roach, tench and pike, at the same 1, 3 and 8 coins. Who sells each new thing and in which season are stand-ins.
+
 ### Where goods are bought
 
 | Place | Seller | Goods | Season |

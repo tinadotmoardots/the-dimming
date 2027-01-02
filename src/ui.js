@@ -35,11 +35,15 @@
     else if(kind==='order'){modal={kind,id:Number(arg)};renderModal();}
     else if(kind==='fish'){modal={kind,spot:Number(arg)};renderModal();}
     else if(kind==='plot')plotClick(Number(arg));
-    else if(kind==='book'){bookOpen=true;mapOpen=false;render();}
+    else if(kind==='book'||kind==='cookbook'){bookKind=kind==='book'?'family':'cook';bookOpen=true;mapOpen=false;render();}
+    else if(kind==='cook'){modal={kind,tool:arg};renderModal();}
+    else if(kind==='board'){modal={kind,item:null};renderModal();}
     else if(kind==='panel'){const p=$(arg);if(p&&!p.hidden){p.scrollIntoView({block:'nearest',behavior:'smooth'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');}}
   }
   // Pop ups (creator, after 0.9): the order box, a request pinned on the hearth, the drying rack, the mortar, and the bed's question.
   let modal=null;
+  // Which book the book page shows (0.12): the family recipe book or the cookbook.
+  let bookKind='family';
   function closeModal(){modal=null;renderModal();}
   function goToBed(){const why=G.available(state,{type:'sleep'});if(why){feedback(why,true);return;}if(G.tasksLeft(state).length){modal={kind:'bed'};renderModal();}else dispatch({type:'sleep'});}
   // Each item is a small shape (creator, after 0.9). From 0.10 the shape and the colour come from the item's record; only the outlines live here.
@@ -78,7 +82,7 @@
     if(modal&&modal.kind==='fish'&&!G.fishLeft(state).some(f=>f.spot===modal.spot))modal=null;
     if(modal&&modal.kind==='order'&&!G.pendingOrders(state).some(o=>o.id===modal.id&&o.status==='accepted'))modal=null;
     wrap.hidden=!modal;box.replaceChildren();if(!modal)return;
-    const title={dell:G.PEOPLE[G.SELL.buyer].name,mailbox:'Mailbox',orders:'Order box',order:'Request on the hearth',rack:'Drying rack',mortar:'Mortar and pestle',bed:'Go to bed now?',fish:'Cast a line'}[modal.kind],heading=element('div','section-heading'),h=element('h2','',title),close=element('button','secondary',modal.kind==='bed'?'Stay up':'Close');h.id='modal-title';close.type='button';close.addEventListener('click',closeModal);heading.append(h,close);box.append(heading);
+    const title={dell:G.PEOPLE[G.SELL.buyer].name,mailbox:'Mailbox',orders:'Order box',order:'Request on the hearth',rack:'Drying rack',mortar:'Mortar and pestle',bed:'Go to bed now?',fish:'Cast a line',board:'Cutting board',cook:modal.kind==='cook'?G.KITCHEN.tools[modal.tool].name:''}[modal.kind],heading=element('div','section-heading'),h=element('h2','',title),close=element('button','secondary',modal.kind==='bed'?'Stay up':'Close');h.id='modal-title';close.type='button';close.addEventListener('click',closeModal);heading.append(h,close);box.append(heading);
     if(modal.kind==='mailbox')box.append(mailboxBox());
     else if(modal.kind==='dell')dellBox(box);
     else if(modal.kind==='orders'){const open=G.pendingOrders(state).filter(o=>o.status==='open'),pinned=G.pendingOrders(state).length-open.length;box.append(element('p','muted',`${G.boxCount(state)} / ${G.ORDERS.capacity} requests · ${pinned} on the hearth`));if(!open.length)box.append(element('p','muted','The box is empty.'));const grid=element('div','workbench');for(const o of open)grid.append(orderCard(o));if(state.receipt)grid.append(receiptCard(`${G.PEOPLE[G.SELL.buyer].name}’s receipt · ${dayLabel(state.receipt.day)}`,state.receipt.lines));box.append(grid);}
@@ -86,6 +90,8 @@
       box.append(element('p','',`A ${f.size} fish holds in the current.`),element('p','muted',`Each cast uses one bait · −${F.cost} energy`));
       const missing=[F.rod,F.hook].filter(id=>!state.inventory[id]).map(id=>G.ITEMS[id].name.toLowerCase());if(missing.length)box.append(element('p','muted',`You need ${missing.join(' and ')}.`));
       for(const id of Object.keys(F.bait))box.append(checkedButton(`Bait with ${G.ITEMS[id].name.toLowerCase()}`,{type:'fish',spot:modal.spot,bait:id},`${state.inventory[id]} held`));}
+    else if(modal.kind==='cook'){const list=Object.keys(G.COOKBOOK).filter(id=>G.COOKBOOK[id].tool===modal.tool);box.append(element('p','muted',`−${G.KITCHEN.cookCost} energy · each dish makes ${G.KITCHEN.serves} meals`));for(const id of list)box.append(recipeRow(id));}
+    else if(modal.kind==='board')boardBox(box);
     else if(modal.kind==='order')box.append(orderCard(G.pendingOrders(state).find(o=>o.id===modal.id)));
     else if(modal.kind==='bed'){box.append(element('p','','The rest of the day will be skipped. Still to do today:'));const list=element('ul','task-list');for(const t of G.tasksLeft(state))list.append(element('li','',t));box.append(list);const go=element('button','primary');go.type='button';go.append(element('span','','Go to bed'),element('span','cost','Next day'));go.addEventListener('click',()=>{modal=null;dispatch({type:'sleep'});});box.append(go);}
     else{
@@ -98,6 +104,33 @@
     }
     const note=element('p','feedback');note.id='modal-feedback';note.setAttribute('role','status');box.append(note);
     if(!box.contains(document.activeElement))close.focus();
+  }
+  // Cooking (0.12). A recipe's row is the same in the cookbook and at the tool: what it needs, what is missing, and the button.
+  function recipeRow(id){
+    const r=G.COOKBOOK[id],tool=G.KITCHEN.tools[r.tool],missing=r.needs.filter(n=>!state.inventory[n]).map(lower),row=element('div','book-recipe'),text=element('p','book-row'),action={type:'cook',recipe:id},why=G.available(state,action);
+    text.append(element('strong','',r.name),element('small','muted',`${r.title} · ${tool.name.toLowerCase()}`),element('span','',r.needs.map((n,i)=>i?lower(n):G.ITEMS[n].name).join(', ')),element('small',missing.length?'muted':'ready',missing.length?`Need ${missing.join(', ')}`:'Have the ingredients'));
+    row.append(text,checkedButton(tool.verb[0].toUpperCase()+tool.verb.slice(1),action,why||`−${G.KITCHEN.cookCost} energy · ${G.KITCHEN.serves} meals`));return row;
+  }
+  // The cutting board (creator D-107): choose what goes on the board, see it up close, and click the knife to cut it.
+  function boardBox(box){
+    const K=G.KITCHEN,held=Object.keys(G.CUTS).filter(id=>state.inventory[id]>0);
+    if(modal.item&&!state.inventory[modal.item])modal.item=null;
+    const missing=[K.board,K.knife].filter(id=>!state.inventory[id]).map(lower);if(missing.length)box.append(element('p','muted',`You need a ${missing.join(' and a ')}.`));
+    if(!modal.item){
+      box.append(element('p','muted',held.length?'Choose what to put on the board.':'You hold nothing that is cut on the board.'));
+      const grid=element('div','item-grid');for(const id of held){const b=element('button','item-tile usable');b.type='button';b.title=G.ITEMS[id].name;b.setAttribute('aria-label',`${G.ITEMS[id].name}, ${state.inventory[id]} held. Put on the board`);b.append(itemIcon(id),element('span','item-count',String(state.inventory[id])));b.addEventListener('click',()=>{modal.item=id;renderModal();});grid.append(b);}
+      if(held.length)box.append(grid);
+    }else{
+      const id=modal.item,it=G.ITEMS[id],out=G.CUTS[id].item,action={type:'cut',item:id},why=G.available(state,action),view=svg('svg',{viewBox:'0 0 360 210',class:'board-view',role:'group','aria-label':`${it.name} on the cutting board`});
+      svg('rect',{x:20,y:30,width:250,height:160,rx:10,fill:'#a8845a',stroke:'#78542a','stroke-width':3},view);for(const y of [70,110,150])svg('path',{d:`M34 ${y} q110 -10 222 0`,fill:'none',stroke:'#8f6c44','stroke-width':1.5},view);
+      svg('path',{d:SHAPES[it.shape],fill:it.color,stroke:'#1d2027','stroke-width':.5,transform:'translate(81 46) scale(4)'},view);
+      const knife=svg('g',{class:'hot knife'+(why?' off':''),tabindex:0,role:'button','aria-label':why?`Knife. ${why}`:`Knife: cut the ${lower(id)}`},view);svg('title',{},knife,why||'Cut');
+      svg('rect',{x:280,y:20,width:70,height:180,fill:'transparent',class:'hit'},knife);svg('path',{d:'M306 30 q22 40 14 96 h-14 z',fill:'#aab0bb',stroke:'#e6e3dc','stroke-width':1.5},knife);svg('rect',{x:304,y:126,width:18,height:62,rx:5,fill:'#6b5a3a',stroke:'#8c7a58'},knife);
+      const cut=()=>{if(!why)dispatch(action);else feedback(why,true);};knife.addEventListener('click',cut);knife.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cut();}});
+      box.append(view,element('p','muted',`${it.name} · ${state.inventory[id]} held · ${G.ITEMS[out].name.toLowerCase()} ${state.inventory[out]} · click the knife to cut · −${K.cutCost} energy`));
+      const off=element('button','secondary','Take it off the board');off.type='button';off.addEventListener('click',()=>{modal.item=null;renderModal();});box.append(off);
+    }
+    for(const id of Object.keys(G.COOKBOOK).filter(id=>G.COOKBOOK[id].tool==='board'))box.append(recipeRow(id));
   }
   function renderScene(){
     if(state.party&&state.location==='home')room='main';
@@ -250,7 +283,7 @@
       box.append(line,element('span','',`${mine?(p.place==='home'?'Your cottage':'The tavern'):G.PLACES[p.place].name} · with ${G.nameList(p.guests)}`));
       if(mine){
         if(p.place==='tavern'){box.append(element('span','muted',p.reserved?'Table reserved and paid for':`Needs a reservation before the day · ${coins(G.tavernCost(p))}`));if(here==='tavern'&&!p.reserved){const a={type:'reserve',id:p.id};box.append(checkedButton('Reserve a table',a,G.available(state,a)||coins(G.tavernCost(p))));}}
-        else box.append(element('span','muted',`Needs ${p.guests.length+1} pantry meals · ${state.pantry} held`));
+        else box.append(element('span','muted',`Needs ${p.guests.length+1} meals · ${state.pantry} in the pantry, ${G.dishCount(state)} cooked`));
         if(p.day===state.absoluteDay&&here===p.place){const a={type:'startParty',id:p.id};box.append(checkedButton('Sit down to the meal',a,G.available(state,a)||'The day waits while you eat'));}
       }else{
         box.append(element('span','muted',`A gift gives +${G.PARTY.full} friendship with each · without one +${G.PARTY.half}`));
@@ -276,16 +309,21 @@
     }
     return box;
   }
-  let bookOpen=false;const bookSections={recipes:true,ingredients:false,failures:false};
+  let bookOpen=false;const bookSections={recipes:true,ingredients:false,failures:false,'cook-pot':true,'cook-pan':true,'cook-gridiron':true,'cook-board':true};
   function bookSection(id,title){const d=element('details');d.open=bookSections[id];d.append(element('summary','',title));d.addEventListener('toggle',()=>{bookSections[id]=d.open;});return d;}
   function renderBook(){
     const page=$('book-page');page.hidden=!bookOpen;page.replaceChildren();$('main').classList.toggle('book-open',bookOpen||mapOpen);
-    const toggle=$('book-toggle');toggle.setAttribute('aria-pressed',String(bookOpen));
+    $('book-toggle').setAttribute('aria-pressed',String(bookOpen&&bookKind==='family'));$('cookbook-toggle').setAttribute('aria-pressed',String(bookOpen&&bookKind==='cook'));page.setAttribute('aria-label',bookKind==='cook'?'Cookbook':'Family recipe book');
     if(!bookOpen)return;
+    if(bookKind==='cook'){
+      const heading=element('div','section-heading');heading.append(element('h2','','Cookbook'));const close=element('button','secondary','Close');close.type='button';close.addEventListener('click',()=>{bookOpen=false;render();});heading.append(close);page.append(heading);
+      for(const [tool,t] of Object.entries(G.KITCHEN.tools)){const list=Object.keys(G.COOKBOOK).filter(id=>G.COOKBOOK[id].tool===tool),section=bookSection('cook-'+tool,`${t.name} (${list.length})`);for(const id of list)section.append(recipeRow(id));page.append(section);}
+      return;
+    }
     const heading=element('div','section-heading');heading.append(element('h2','','Family recipe book'));const close=element('button','secondary','Close');close.type='button';close.addEventListener('click',()=>{bookOpen=false;render();});heading.append(close);page.append(heading);
-    const byPotion={};for(const key of state.recipes){const ids=key.split('+'),potion=G.brewResult(...ids).potion;(byPotion[potion]=byPotion[potion]||[]).push(ids);}
-    const recipes=bookSection('recipes',`Recipes (${state.recipes.length})`);
-    if(!state.recipes.length)recipes.append(element('p','muted','No recipes recorded.'));
+    // Every recipe is in the book (creator 2027-01-02), whether or not it has been brewed.
+    const byPotion={};for(const key of Object.keys(G.RECIPES)){const ids=key.split('+'),potion=G.brewResult(...ids).potion;(byPotion[potion]=byPotion[potion]||[]).push(ids);}
+    const recipes=bookSection('recipes',`Recipes (${Object.keys(G.RECIPES).length})`);
     for(const [potion,pairs] of Object.entries(byPotion)){
       const entry=element('div','book-entry');entry.append(element('strong','',G.ITEMS[potion].name),element('p','muted',G.POTIONS[potion].description));
       for(const ids of pairs){const ready=ids.every(id=>state.inventory[id]>0),missing=ids.filter(id=>!state.inventory[id]).map(lower);const row=element('div','book-recipe'),text=element('p','book-row');text.append(element('span','',`${G.ITEMS[ids[0]].name} + ${ids.slice(1).map(lower).join(' + ')}`),element('small',ready?'ready':'muted',ready?'Have the ingredients':`Need ${missing.join(' and ')}`));const action={type:'brew',ingredients:ids},why=G.available(state,action);row.append(text,checkedButton('Brew',action,why||`−${G.BREW.cost} energy`));entry.append(row);}
@@ -327,6 +365,7 @@
     if(state.party)next.append(element('p','muted','The day waits until the meal ends.'));
     else if(state.phase<3){const meal=p.meal;
       if(state.location==='home'&&state.pantry>0)next.append(button(`Eat ${meal.toLowerCase()} at home`,'primary',{type:'meal',source:'pantry'},'Full energy'));
+      if(state.location==='home')for(const id of G.DISHES)if(state.inventory[id])next.append(button(`Eat ${lower(id)} for ${meal.toLowerCase()}`,'primary',{type:'meal',source:'dish',item:id},`Full energy · ${state.inventory[id]} held`));
       if(state.location==='parents')next.append(button(`Share ${meal.toLowerCase()} with your parents`,'primary',{type:'meal',source:'parents'},'Full energy'));
       if(state.location!=='parents')next.append(travelButton('parents',`Visit your parents for ${meal.toLowerCase()}`,state.pantry===0||state.location!=='home'?'primary':'secondary'));
       if(state.location!=='home'&&state.pantry>0)next.append(travelButton('home','Return home to eat'));
@@ -344,7 +383,7 @@
   $('reset').addEventListener('click',()=>{if(!resetPending){resetPending=true;$('reset').textContent='Confirm new game';feedback('This replaces the current game. Click Confirm new game again to proceed, or continue playing to cancel. Export first to keep a backup.');return;}resetPending=false;$('reset').textContent='New game';state=G.initialState(newSeed());persist();render();feedback('A new chapter begins.');});
   document.addEventListener('click',e=>{if(resetPending&&e.target!==$('reset')){resetPending=false;$('reset').textContent='New game';}});
   $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)closeModal();});
-  $('book-toggle').addEventListener('click',()=>{bookOpen=!bookOpen;if(bookOpen)mapOpen=false;render();if(bookOpen)$('book-page').scrollIntoView({block:'nearest'});});
+  for(const [id,kind] of [['book-toggle','family'],['cookbook-toggle','cook']])$(id).addEventListener('click',()=>{bookOpen=!(bookOpen&&bookKind===kind);bookKind=kind;if(bookOpen)mapOpen=false;render();if(bookOpen)$('book-page').scrollIntoView({block:'nearest'});});
   render();if(storageWarning)feedback(storageWarning,true);
   for(const id of ['export','import','scene-base','reset'])$(id).disabled=false;
   warning.hidden=true;

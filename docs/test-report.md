@@ -1,4 +1,13 @@
-# Test report — 0.11
+# Test report — 0.12
+
+- `node --test tests/game.test.cjs`: 162/162 passed. Fifteen of the 154 older tests failed when the rules changed and were brought into line: the schema is 19, a new game holds the kitchen tools and a larder, Petra also sells dried beans and vinegar, cut things and dishes are food that is not bought, a landed fish is named, and a loaded older save gains the kitchen tools it lacks. Eight tests are new: every recipe has a source title, a tool and ingredients that can be got; the cutting board; cooking with each tool and its refusals; a dish eaten as a meal and served at a meal with company; pike or eel by the seed; the new game's tools and larder cooking every recipe; a real 0.11 save loading; and the kitchen scene's things to click.
+- The schema 18 save in `tests/fixtures/saves-before-0.12.json` was made with the 0.11 source before any rule was changed.
+- Chrome (headless, Playwright) on the standalone HTML opened as a local file: in a new game the main room's doorway led to the kitchen; the cutting board pop up took an onion, and clicking the knife gave chopped onions; leeks and cabbage were cut the same way; the pot's pop up cooked cabbage pottage into two meals; the dish was eaten for breakfast and the clock moved to 7 AM; the cookbook listed 17 recipes and the family recipe book 16; a 0.11 save loaded with its fish shown as roach, tench and pike and with the kitchen tools in the room. No page errors apart from the optional picture files that are not there.
+- Not verified in the browser: the frying pan and the gridiron by hand, the salad, catching an eel, a meal with company served from dishes, selling a dish to Dell, the kitchen at night, and a narrow window. The tests cover the rules for each.
+- Not verified: Safari, and browser storage behaviour on the creator's Mac.
+- Not verified against sources: the wording of each recipe against the Middle English, and every price of the new ingredients (`docs/historical-reference.md` section 14).
+
+# Earlier report — 0.11
 
 - `node --test tests/game.test.cjs`: 154/154 passed. Ten of the 145 older tests failed when the rules changed and were brought into line: the schema is 18, the garden has 22 plants of which 16 are herbs, the map's bridge leads to the river bank, and worms have no price. Nine tests are new: the way to the river bank; the day's outlines following the seed and the fish rising roll; right and wrong bait; refused casts and bad `fished` data; digging worms and the fish records; the six flowers bought, planted, picked and sold; the test tackle in a new game; a real 0.10.5 save loading; and the river scene's outlines and empty base picture.
 - The schema 17 save in `tests/fixtures/saves-before-0.11.json` was made with the 0.10.5 source before any rule was changed.
