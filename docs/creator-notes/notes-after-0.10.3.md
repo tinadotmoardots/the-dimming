@@ -84,3 +84,39 @@ Everything below is the assistant's, not Kristina's.
 ### Where this was recorded
 
 `docs/game-design.md` D-139 to D-145 and section 29; `docs/development-plan.md` (current milestone and the planning notes); `docs/task-breakdown.md` Q-32 to Q-35 and T-107 to T-110; `docs/historical-reference.md` section 13; `docs/items-and-economy.md` section 7; `docs/test-report.md`.
+
+---
+
+# Entry 2: 2027-01-02, 03:13 UTC
+
+Kristina wrote this in the same thread after reading the assistant's report on 0.10.4, which said that three ingredients from nineteen give 969 combinations, more than the 630 pairs before. Every sentence of the message is below, and each appears once.
+
+## Kristina's words
+
+### 1. The number of combinations
+
+- Ah, youre right on the combinations leading to more.
+- Idk what the fix is here, maybe I should work through the other parts and see what inspiration strikes me.
+
+### 2. Suggestions, and closing the thread
+
+- Give me any suggestions you have, and then we can close out this thread.
+
+## Assistant's notes
+
+Everything below is the assistant's, not Kristina's.
+
+### Readings the assistant made
+
+- Section 1 is read as: how to keep the number of combinations down is undecided and hers to return to. 0.10.4 stays as built meanwhile, with only the sixteen named recipes brewing (Q-32 stays open).
+
+### Suggestions the assistant gave, none accepted
+
+1. Keep only the named recipes, and let a failed brew say when two of its three herbs belong together, so that experimenting becomes working things out.
+2. A base and two herbs: the third ingredient is what the herbs are steeped in (water, ale, wine, honey or grease, as the period books do), which gives 171 herb pairs and lets the base decide whether the result is a tea, a draught or a salve.
+3. Open the herbs up gradually, so that a new game has few combinations and each new seed adds some.
+4. Every mix that is no recipe makes the same one thing, in place of hundreds of unnamed potions.
+
+### Where this was recorded
+
+`docs/task-breakdown.md` Q-32.

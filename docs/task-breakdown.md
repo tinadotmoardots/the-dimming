@@ -47,7 +47,7 @@ A task that needs an answer is blocked until it has one. Each question has a def
 | T-108 | A series of quests helping the town get ready for a festival, with the ward potion in it (creator 2027-01-02). Design first | L | The creator's say on the festival; Q-34 | The creator has accepted a written outline |
 | T-109 | Mitzie's nightmares return and this time the monster may be real, with the nightmare draught as the way in (creator 2027-01-02). Design first | M | The creator's say; Q-34 | The creator has accepted a written outline |
 | T-110 | Give the merry table potion its effect at a dinner party | S | Q-34 | Drinking or serving it changes a party's result |
-| Q-32 | With three ingredients there are 969 combinations. Should only the named recipes brew, with every other three failing? (0.10.4) | Yes, as built. The other way, an unnamed potion for every combination, gives 953 of them | T-103 |
+| Q-32 | With three ingredients there are 969 combinations. Should only the named recipes brew, with every other three failing? (0.10.4) | Yes, as built. The other way, an unnamed potion for every combination, gives 953 of them. On 2027-01-02 she agreed the count went up and left the fix undecided (notes after 0.10.3, Entry 2, with four suggestions) | T-101, T-103 |
 | Q-33 | Are the third herbs right, and the new recipe for the bitter draught? (0.10.4; the table is in GDD section 29) | As built | T-103 |
 | Q-34 | What do the ward potion, nightmare draught, merry table potion and antidote do, and are those names right? (0.10.4) | Nothing yet; names as built | T-108, T-109, T-110 |
 | Q-35 | Stand-in numbers from 0.10.4: calming tea 11 coins, sleep potion 16, the four new potions 9 or 10, and friendship from orders (calming tea 27) | As built | T-62 |
